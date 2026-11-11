@@ -1,11 +1,7 @@
-![Version](https://img.shields.io/badge/Version-0.1.0-737373?style=flat-square)
-![License](https://img.shields.io/badge/License-MIT-737373?style=flat-square)
-![Languages](https://img.shields.io/badge/Languages-TypeScript%2C%20Python-737373?style=flat-square)
-![Frameworks](https://img.shields.io/badge/Frameworks-Obsidian-737373?style=flat-square)
-![Compatibility](https://img.shields.io/badge/Compatibility-Unknown-737373?style=flat-square)
-![Build](https://img.shields.io/badge/Build-Not%20verified-737373?style=flat-square)
-![Tests](https://img.shields.io/badge/Tests-Not%20measured-737373?style=flat-square)
-![Vulnerabilities](https://img.shields.io/badge/Vulnerabilities-Unknown-737373?style=flat-square)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](#8-license)
+
+[![CI](https://github.com/mayazrakib/beautiful-obsidian/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/mayazrakib/beautiful-obsidian/actions/workflows/check.yml)
+[![Security](https://github.com/mayazrakib/beautiful-obsidian/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/mayazrakib/beautiful-obsidian/actions/workflows/security.yml)
 
 ## 1. Introduction
 
