@@ -12,7 +12,7 @@ jobs:
         runs-on: [self-hosted, Linux, X64, olympus-wsl2-beautiful-obsidian]
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-            - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e
+            - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
               with:
                   version: 0.12.23
             - name: Check Repository Hygiene and Secrets
