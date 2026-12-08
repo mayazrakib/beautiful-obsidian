@@ -178,33 +178,42 @@ describe(
     }
 );
 
-describe("Native card action gesture guards", () => {
-    it("does not start a drag from native role buttons or clickable icon descendants", () => {
-        const action = document.createElement("div");
-        action.className = "clickable-icon extra-setting-button";
-        action.setAttribute(
-            "role",
-            "button"
+describe(
+    "Native card action gesture guards",
+    () => {
+        it(
+            "does not start a drag from native role buttons or clickable icon descendants",
+            () => {
+                const action = document.createElement("div");
+                action.className = "clickable-icon extra-setting-button";
+                action.setAttribute(
+                    "role",
+                    "button"
+                );
+                const icon = document.createElement("span");
+                action.append(icon);
+                expect(can_start_card_drag(icon)).toBe(false);
+                action.removeAttribute("role");
+                expect(can_start_card_drag(icon)).toBe(false);
+            }
         );
-        const icon = document.createElement("span");
-        action.append(icon);
-        expect(can_start_card_drag(icon)).toBe(false);
-        action.removeAttribute("role");
-        expect(can_start_card_drag(icon)).toBe(false);
-    });
 
-    it("allows the explicit move handle while leaving title buttons interactive", () => {
-        const handle = document.createElement("div");
-        handle.className = "clickable-icon";
-        handle.setAttribute(
-            "role",
-            "button"
+        it(
+            "allows the explicit move handle while leaving title buttons interactive",
+            () => {
+                const handle = document.createElement("div");
+                handle.className = "clickable-icon";
+                handle.setAttribute(
+                    "role",
+                    "button"
+                );
+                handle.dataset.canvasHandle = "move";
+                const icon = document.createElement("span");
+                handle.append(icon);
+                expect(can_start_card_drag(icon)).toBe(true);
+                expect(can_start_card_drag(document.createElement("button"))).toBe(false);
+                expect(can_start_card_drag(document.createElement("div"))).toBe(true);
+            }
         );
-        handle.dataset.canvasHandle = "move";
-        const icon = document.createElement("span");
-        handle.append(icon);
-        expect(can_start_card_drag(icon)).toBe(true);
-        expect(can_start_card_drag(document.createElement("button"))).toBe(false);
-        expect(can_start_card_drag(document.createElement("div"))).toBe(true);
-    });
-});
+    }
+);
