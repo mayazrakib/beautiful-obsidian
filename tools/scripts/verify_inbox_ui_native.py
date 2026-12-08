@@ -15,7 +15,6 @@ from verify_inbox_canvas_native import CanvasVerification, center
 
 DRAFT_KEY = "beautiful_inbox_modal_capture"
 
-
 class NativeUiVerification(CanvasVerification):
     def __init__(self, native):
         super().__init__(native)
@@ -242,7 +241,6 @@ class NativeUiVerification(CanvasVerification):
             self.report["appearance_file_restored"] = appearance_path.read_text(encoding="utf-8") == original_file
             self.check("Original appearance file restored", self.report["appearance_file_restored"])
 
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli")
@@ -270,7 +268,6 @@ def main():
         path.write_text(json.dumps(verification.report, indent=4) + "\n", encoding="utf-8")
     print(json.dumps({"passed": verification.report["passed"], "evidence": str(path), "error": verification.report.get("error")}))
     return 0 if verification.report["passed"] else 1
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

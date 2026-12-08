@@ -9,7 +9,6 @@ import subprocess
 import sys
 import uuid
 
-
 RESULT_MARKER = "BEAUTIFUL_INBOX_BENCHMARK_RESULT:"
 TEST_VAULT_NAME = "Obsidian_Tests"
 DEFAULT_WINDOWS_CLI = "/mnt/c/Users/Mayaz/AppData/Local/Programs/Obsidian/Obsidian.com"
@@ -340,7 +339,6 @@ RENDERER_SOURCE = r"""
 })()
 """
 
-
 def resolve_cli(configured_path):
     if configured_path:
         executable = Path(configured_path)
@@ -359,7 +357,6 @@ def resolve_cli(configured_path):
         raise ValueError("Obsidian CLI was not found. Pass --cli with the native Obsidian.com path.")
 
     return executable
-
 
 def parse_report(output):
     for original_line in reversed(output.splitlines()):
@@ -391,10 +388,8 @@ def parse_report(output):
 
     raise ValueError("Obsidian did not return a structured benchmark result.")
 
-
 def create_eval_guard():
     return 'if(app.vault.getName()!=="Obsidian_Tests"){throw new Error("Wrong benchmark vault.");}'
-
 
 def create_chunk_command(
     source_chunk,
@@ -414,7 +409,6 @@ def create_chunk_command(
     )
 
     return code, acknowledgement
-
 
 def create_source_chunks(
     source,
@@ -448,7 +442,6 @@ def create_source_chunks(
 
     return commands
 
-
 def execute_cli(
     executable,
     vault,
@@ -477,7 +470,6 @@ def execute_cli(
         check=False
     )
 
-
 def has_acknowledgement(
     output,
     expected
@@ -501,7 +493,6 @@ def has_acknowledgement(
 
     return False
 
-
 def send_idempotent_step(
     executable,
     vault,
@@ -522,7 +513,6 @@ def send_idempotent_step(
 
         if attempt == 1:
             raise ValueError("The native CLI did not acknowledge an indexed benchmark source chunk.")
-
 
 def run_benchmark(arguments):
     if arguments.vault != TEST_VAULT_NAME:
@@ -638,7 +628,6 @@ def run_benchmark(arguments):
 
     return report
 
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--vault", default=TEST_VAULT_NAME)
@@ -700,7 +689,6 @@ def main():
     sys.stdout.write(serialized)
 
     return 0 if report.get("passed") else 1
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

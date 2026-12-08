@@ -7,13 +7,11 @@ from pathlib import Path
 import uuid
 import wave
 
-
 def write_new(path, content):
     path.parent.mkdir(parents=True, exist_ok=True)
 
     if not path.exists():
         path.write_text(content, encoding="utf-8")
-
 
 def create_vault(vault_path, count):
     vault_path.mkdir(parents=True, exist_ok=True)
@@ -77,7 +75,6 @@ def create_vault(vault_path, count):
         write_new(vault_path / f"Beautiful/Inbox/Items/Fixture {index:05d}.md", serialized)
 
     print(f"Prepared {count} synthetic captures in {vault_path}.")
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

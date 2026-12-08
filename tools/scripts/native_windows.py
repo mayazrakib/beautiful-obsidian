@@ -72,7 +72,6 @@ $foreground = [BeautifulCanvasWindow]::GetForegroundWindow()
 @{ target_handle=$target.ToInt64(); title=$target_title.ToString(); foreground_handle=$foreground.ToInt64(); foreground=($foreground -eq $target -or [BeautifulCanvasWindow]::GetAncestor($foreground, 3) -eq $target); visible=[BeautifulCanvasWindow]::IsWindowVisible($target) } | ConvertTo-Json -Compress
 """
 
-
 def focus_test_vault():
     """Focus only the named vault. Call in the same blocking process as input."""
     completed = subprocess.run(
@@ -89,18 +88,15 @@ def focus_test_vault():
         raise RuntimeError("The exact Obsidian_Tests window is not foreground.")
     return metadata
 
-
 def resolve_cli(configured_path=None):
     executable = configured_path or (DEFAULT_CLI if Path(DEFAULT_CLI).is_file() else shutil.which("Obsidian.com"))
     if not executable or not Path(executable).is_file():
         raise ValueError("Obsidian CLI was not found. Pass --cli with the native Obsidian.com path.")
     return str(executable)
 
-
 def validate_vault_path(value):
     if ntpath.normcase(ntpath.normpath(value.strip())) != ntpath.normcase(WINDOWS_VAULT):
         raise ValueError("Native verification is restricted to the exact Obsidian_Tests vault path.")
-
 
 def parse_result(output):
     for line in reversed(output.splitlines()):
@@ -114,7 +110,6 @@ def parse_result(output):
         if RESULT_MARKER in line:
             return json.loads(line.split(RESULT_MARKER, 1)[1])
     raise ValueError(f"Native CLI returned no structured result: {output[-600:]}")
-
 
 class NativeVault:
     def __init__(self, cli=None, timeout_seconds=30):

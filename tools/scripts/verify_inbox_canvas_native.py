@@ -30,14 +30,11 @@ return {cards,viewport:rect(canvas),transform:canvas.querySelector('.beautiful_i
 guides:canvas.querySelectorAll('.beautiful_inbox_alignment_guide').length,visible:doc.visibilityState,focused:doc.hasFocus()};
 """
 
-
 def center(rectangle):
     return (rectangle["x"] + rectangle["width"] / 2, rectangle["y"] + rectangle["height"] / 2)
 
-
 def frame_matches(first, second, tolerance=0.2):
     return all(math.isclose(first[key], second[key], abs_tol=tolerance) for key in ("x", "y", "width", "height"))
-
 
 def is_snapped(frame, others, grid):
     for position, size in (("x", "width"), ("y", "height")):
@@ -48,7 +45,6 @@ def is_snapped(frame, others, grid):
         if not any(math.isclose(anchor, target, abs_tol=0.2) for anchor in anchors for target in targets):
             return False
     return True
-
 
 def parse_persisted_frame(content, item_id):
     """Read only the four numeric properties in stringifyYaml's UUID card map."""
@@ -70,13 +66,11 @@ def parse_persisted_frame(content, item_id):
         raise ValueError("The persisted card geometry is incomplete or not numeric.")
     return result
 
-
 def parse_camera_transform(transform):
     match = re.fullmatch(r"translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\) scale\(([\d.]+)\)", transform)
     if not match:
         raise ValueError("Unexpected canvas camera transform.")
     return dict(zip(("x", "y", "zoom"), map(float, match.groups())))
-
 
 def has_persisted_camera(content, camera):
     match = re.search(r"(?m)^(\s*)beautiful_canvas_camera:\s*$", content)
@@ -94,7 +88,6 @@ def has_persisted_camera(content, camera):
             fields[field.group(1)] = float(field.group(2))
     return all(key in fields and math.isclose(value, fields[key], abs_tol=0.001) for key, value in camera.items())
 
-
 def summarize_timings(values):
     ordered = sorted(values)
     if not ordered:
@@ -105,7 +98,6 @@ def summarize_timings(values):
         "p95_ms": ordered[min(len(ordered) - 1, math.ceil(len(ordered) * 0.95) - 1)],
         "maximum_ms": ordered[-1]
     }
-
 
 def classify_long_tasks(tasks, phases):
     result = []
@@ -121,7 +113,6 @@ def classify_long_tasks(tasks, phases):
             phase = "gesture_start"
         result.append({**task, "phase": phase})
     return result
-
 
 class CanvasVerification:
     def __init__(self, native):
@@ -375,7 +366,6 @@ class CanvasVerification:
         self.report["passed_scope"] = "Required native functional checks. Smoothness acceptance is reported separately."
         self.report["passed"] = True
 
-
 class HarnessTests(unittest.TestCase):
     def test_guard_rejects_other_vault(self):
         validate_vault_path(WINDOWS_VAULT)
@@ -404,7 +394,6 @@ class HarnessTests(unittest.TestCase):
         tasks = [{"start": 10, "duration": 60}, {"start": 90, "duration": 60}, {"start": 200, "duration": 70}]
         result = classify_long_tasks(tasks, {"drag": 5, "up": 100})
         self.assertEqual([task["phase"] for task in result], ["drag", "drag_to_drop_boundary", "drop_commit_or_post_drop"])
-
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -435,7 +424,6 @@ def main():
         path.write_text(json.dumps(verification.report, indent=4) + "\n", encoding="utf-8")
     print(json.dumps({"passed": verification.report["passed"], "evidence": str(path), "error": verification.report.get("error")}))
     return 0 if verification.report["passed"] else 1
-
 
 if __name__ == "__main__":
     raise SystemExit(main())
