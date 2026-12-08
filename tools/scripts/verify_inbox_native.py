@@ -26,7 +26,7 @@ RENDERER_SOURCE = r"""
         sample_count: options.samples, required_items: options.minimum_items,
         acceptance_target_items: 10000, captures_are_retained: true,
         groups: {}, capture_ids: [], search_states: [], failed_samples: [], errors: [],
-        maximum_mounted_items: 0, overview_samples: 0, overview_dom_checks: 0, interactive_dom_checks: 0, passed: false,
+        maximum_mounted_items: 0, overview_samples: 0, overview_dom_checks: 0, interactive_dom_checks: 0, passed: false
     };
     const check_running = () => {
         if (options.vault !== "Obsidian_Tests" || app.vault.getName() !== "Obsidian_Tests") {
@@ -44,7 +44,7 @@ RENDERER_SOURCE = r"""
             const win = doc.defaultView ?? window;
             report.last_frame_environment = {
                 visibility: doc.visibilityState, has_focus: doc.hasFocus(), title: doc.title,
-                is_main_document: doc === document,
+                is_main_document: doc === document
             };
             if (doc.visibilityState !== "visible" || !doc.hasFocus()) {
                 throw new Error(`Native test-vault renderer is not foreground: visibility=${doc.visibilityState}, focus=${doc.hasFocus()}. Environmental failure.`);
@@ -123,7 +123,7 @@ RENDERER_SOURCE = r"""
             samples_ms: [...samples], p95_ms, minimum_ms: ordered[0] ?? null,
             maximum_ms: ordered[ordered.length - 1] ?? null, threshold_ms,
             slow_samples: samples.map((duration_ms, index) => ({ index, duration_ms })).filter((sample) => sample.duration_ms > threshold_ms),
-            passed: samples.length >= 30 && p95_ms !== null && p95_ms <= threshold_ms,
+            passed: samples.length >= 30 && p95_ms !== null && p95_ms <= threshold_ms
         };
     };
     const focus_render_window = async (scenario) => {
@@ -199,7 +199,7 @@ RENDERER_SOURCE = r"""
             main_document_visibility: document.visibilityState, main_document_has_focus: document.hasFocus(),
             owner_is_main_document: doc === document,
             viewport: { width: win.innerWidth, height: win.innerHeight, device_pixel_ratio: win.devicePixelRatio },
-            inbox_size: { width: root.clientWidth, height: root.clientHeight },
+            inbox_size: { width: root.clientWidth, height: root.clientHeight }
         };
         for (const [label, value] of [["Inbox status", "unprocessed"], ["Capture kind", "all"]]) {
             const select = root.querySelector(`select[aria-label="${label}"]`);
@@ -313,7 +313,7 @@ RENDERER_SOURCE = r"""
                 title: `Native benchmark ${options.run_id} ${index + 1}`,
                 body: "Synthetic capture created by the native Inbox performance harness.",
                 kind: "text", tags: ["native-benchmark"], source_id: "native-benchmark",
-                external_id: `${options.run_id}:${index + 1}`,
+                external_id: `${options.run_id}:${index + 1}`
             });
             report.capture_ids.push(captured.item.id);
             await wait_until(() => [...get_root().querySelectorAll(".beautiful_inbox_item")].some((card) => card.dataset.itemId === captured.item.id && (() => { const card_rect = card.getBoundingClientRect(); const viewport_rect = get_canvas().getBoundingClientRect(); return card_rect.width > 0 && card_rect.left < viewport_rect.right && card_rect.right > viewport_rect.left && card_rect.top < viewport_rect.bottom && card_rect.bottom > viewport_rect.top; })()), `capture ${index + 1} visible in the canvas`);
