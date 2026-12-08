@@ -10,7 +10,7 @@ import type {
     InboxSettings,
     InboxStatus,
     ItemPatch,
-    OperationReport,
+    OperationReport
 } from "../contracts";
 
 import { ensure_folder, ensure_inbox_base } from "./base";
@@ -26,7 +26,7 @@ import {
     serialize_document,
     validate_capture,
     validate_text,
-    validate_timestamp,
+    validate_timestamp
 } from "./schema";
 
 interface UndoEntry {
@@ -71,7 +71,7 @@ export class InboxStore implements InboxRepository {
 
     constructor(
         app: App,
-        get_settings: () => InboxSettings,
+        get_settings: () => InboxSettings
     ) {
         this.app = app;
         this.get_settings = get_settings;
@@ -88,7 +88,7 @@ export class InboxStore implements InboxRepository {
         for (const file of this.app.vault.getMarkdownFiles()) {
             this.index_file(
                 file,
-                this.app.metadataCache.getFileCache(file),
+                this.app.metadataCache.getFileCache(file)
             );
         }
 
@@ -99,17 +99,17 @@ export class InboxStore implements InboxRepository {
                 (
                     file,
                     data,
-                    cache,
+                    cache
                 ) => {
                     this.index_file(
                         file,
                         cache,
-                        data,
+                        data
                     );
 
                     this.notify();
-                },
-            ),
+                }
+            )
         });
 
         this.event_refs.push({
@@ -119,8 +119,8 @@ export class InboxStore implements InboxRepository {
                 (file) => {
                     this.remove_path(file.path);
                     this.notify();
-                },
-            ),
+                }
+            )
         });
 
         this.event_refs.push({
@@ -129,20 +129,20 @@ export class InboxStore implements InboxRepository {
                 "rename",
                 (
                     file,
-                    old_path,
+                    old_path
                 ) => {
                     this.remove_path(old_path);
 
                     if (file instanceof TFile && file.extension === "md") {
                         this.index_file(
                             file,
-                            this.app.metadataCache.getFileCache(file),
+                            this.app.metadataCache.getFileCache(file)
                         );
                     }
 
                     this.notify();
-                },
-            ),
+                }
+            )
         });
 
         this.event_refs.push({
@@ -153,13 +153,13 @@ export class InboxStore implements InboxRepository {
                     if (file instanceof TFile && file.extension === "md") {
                         this.index_file(
                             file,
-                            this.app.metadataCache.getFileCache(file),
+                            this.app.metadataCache.getFileCache(file)
                         );
 
                         this.notify();
                     }
-                },
-            ),
+                }
+            )
         });
 
         this.notify();
@@ -197,7 +197,7 @@ export class InboxStore implements InboxRepository {
     list_items(): InboxItem[] {
         return [...this.items.values()].sort((
             first,
-            second,
+            second
         ) => second.captured_at.localeCompare(first.captured_at) || first.id.localeCompare(second.id));
     }
 
@@ -212,7 +212,7 @@ export class InboxStore implements InboxRepository {
         if (!this.snapshots.has(id)) {
             this.cache_snapshot(
                 id,
-                content,
+                content
             );
         }
 
@@ -221,7 +221,7 @@ export class InboxStore implements InboxRepository {
         if (item && !this.content_fingerprints.has(id)) {
             this.cache_fingerprint(
                 item,
-                content,
+                content
             );
         }
 
@@ -235,13 +235,13 @@ export class InboxStore implements InboxRepository {
     update_item(
         id: string,
         patch: ItemPatch,
-        expected_revision?: string,
+        expected_revision?: string
     ): Promise<InboxItem> {
         return this.enqueue(async () => {
             const result = await this.write_item(
                 id,
                 patch,
-                expected_revision,
+                expected_revision
             );
 
             this.remember_undo([result.undo]);
@@ -253,7 +253,7 @@ export class InboxStore implements InboxRepository {
     process_items(
         ids: string[],
         status: InboxStatus,
-        review_at?: string,
+        review_at?: string
     ): Promise<OperationReport> {
         return this.enqueue(async () => {
             if (!INBOX_STATUSES.includes(status)) {
@@ -266,12 +266,12 @@ export class InboxStore implements InboxRepository {
 
             const patch: ItemPatch = {
                 status,
-                review_at: status === "deferred" ? validate_timestamp(review_at) : null,
+                review_at: status === "deferred" ? validate_timestamp(review_at) : null
             };
 
             const report: OperationReport = {
                 succeeded: [],
-                failed: [],
+                failed: []
             };
 
             const undo_entries: UndoEntry[] = [];
@@ -282,7 +282,7 @@ export class InboxStore implements InboxRepository {
                 try {
                     const result = await this.write_item(
                         id,
-                        patch,
+                        patch
                     );
 
                     if (can_undo) {
@@ -301,7 +301,7 @@ export class InboxStore implements InboxRepository {
                 } catch (error) {
                     report.failed.push({
                         id,
-                        message: create_error_message(error),
+                        message: create_error_message(error)
                     });
                 }
             }
@@ -319,7 +319,7 @@ export class InboxStore implements InboxRepository {
 
             const report: OperationReport = {
                 succeeded: [],
-                failed: [],
+                failed: []
             };
 
             for (const entry of [...entries].reverse()) {
@@ -334,19 +334,19 @@ export class InboxStore implements InboxRepository {
                             }
 
                             return entry.before;
-                        },
+                        }
                     );
 
                     this.index_content(
                         file,
-                        entry.before,
+                        entry.before
                     );
 
                     report.succeeded.push(entry.id);
                 } catch (error) {
                     report.failed.push({
                         id: entry.id,
-                        message: create_error_message(error),
+                        message: create_error_message(error)
                     });
                 }
             }
@@ -361,7 +361,7 @@ export class InboxStore implements InboxRepository {
         return this.enqueue(async () => {
             const report: OperationReport = {
                 succeeded: [],
-                failed: [],
+                failed: []
             };
 
             for (const id of new Set(ids)) {
@@ -376,7 +376,7 @@ export class InboxStore implements InboxRepository {
 
                     await this.app.vault.trash(
                         file,
-                        false,
+                        false
                     );
 
                     this.remove_path(old_path);
@@ -384,7 +384,7 @@ export class InboxStore implements InboxRepository {
                 } catch (error) {
                     report.failed.push({
                         id,
-                        message: create_error_message(error),
+                        message: create_error_message(error)
                     });
                 }
             }
@@ -410,13 +410,13 @@ export class InboxStore implements InboxRepository {
                         item.id,
                         {
                             status: "unprocessed",
-                            review_at: null,
-                        },
+                            review_at: null
+                        }
                     );
                 } catch (error) {
                     this.diagnostics.set(
                         item.path,
-                        `${item.path}: ${create_error_message(error)}`,
+                        `${item.path}: ${create_error_message(error)}`
                     );
                 }
             }
@@ -426,13 +426,13 @@ export class InboxStore implements InboxRepository {
     ensure_base(): Promise<TFile> {
         return this.enqueue(() => ensure_inbox_base(
             this.app,
-            this.get_settings(),
+            this.get_settings()
         ));
     }
 
     import_files(
         files: File[],
-        input: CaptureInput = {},
+        input: CaptureInput = {}
     ): Promise<CaptureResult[]> {
         return this.enqueue(async () => {
             this.validate_files(files);
@@ -442,7 +442,7 @@ export class InboxStore implements InboxRepository {
                 validate_capture({
                     ...input,
                     title: input.title ?? file.name,
-                    kind: "file",
+                    kind: "file"
                 });
 
                 const duplicate_key = this.get_external_key(input);
@@ -452,7 +452,7 @@ export class InboxStore implements InboxRepository {
                 if (duplicate) {
                     results.push({
                         status: "duplicate",
-                        item: duplicate,
+                        item: duplicate
                     });
 
                     continue;
@@ -466,14 +466,14 @@ export class InboxStore implements InboxRepository {
                         ...input,
                         title: input.title ?? file.name,
                         kind,
-                        body: `${input.body ?? ""}${input.body ? "\n\n" : ""}${this.create_attachment_link(attachment_path)}`,
+                        body: `${input.body ?? ""}${input.body ? "\n\n" : ""}${this.create_attachment_link(attachment_path)}`
                     });
 
                     results.push(result);
                 } catch (error) {
                     this.diagnostics.set(
                         attachment_path,
-                        `An imported file was retained at ${attachment_path}: ${create_error_message(error)}`,
+                        `An imported file was retained at ${attachment_path}: ${create_error_message(error)}`
                     );
 
                     this.notify();
@@ -487,7 +487,7 @@ export class InboxStore implements InboxRepository {
 
     attach_files(
         id: string,
-        files: File[],
+        files: File[]
     ): Promise<InboxItem> {
         return this.enqueue(async () => {
             this.require_file(id);
@@ -511,7 +511,7 @@ export class InboxStore implements InboxRepository {
                 const result = await this.write_item(
                     id,
                     { body: `${current_body}${current_body.endsWith("\n") ? "" : "\n"}${additions}\n` },
-                    expected_revision,
+                    expected_revision
                 );
 
                 this.remember_undo([result.undo]);
@@ -521,7 +521,7 @@ export class InboxStore implements InboxRepository {
                 for (const path of attachment_paths) {
                     this.diagnostics.set(
                         path,
-                        `An imported attachment was retained at ${path}: ${create_error_message(error)}`,
+                        `An imported attachment was retained at ${path}: ${create_error_message(error)}`
                     );
                 }
 
@@ -537,7 +537,7 @@ export class InboxStore implements InboxRepository {
 
         const references = this.find_attachments(
             body,
-            file.path,
+            file.path
         );
 
         const paths = [...new Set(references.map((reference) => reference.path))];
@@ -552,7 +552,7 @@ export class InboxStore implements InboxRepository {
                     name: attachment.name,
                     kind: this.get_attachment_kind(path),
                     resource_url: this.app.vault.getResourcePath(attachment),
-                    size_bytes: attachment.stat.size,
+                    size_bytes: attachment.stat.size
                 });
             }
         }
@@ -563,7 +563,7 @@ export class InboxStore implements InboxRepository {
     remove_attachment(
         id: string,
         path: string,
-        should_trash_file = false,
+        should_trash_file = false
     ): Promise<InboxItem> {
         return this.enqueue(async () => {
             const note = this.require_file(id);
@@ -578,7 +578,7 @@ export class InboxStore implements InboxRepository {
 
             const references = this.find_attachments(
                 body,
-                note.path,
+                note.path
             ).filter((reference) => reference.path === normalized_path);
 
             if (!references.length) {
@@ -588,7 +588,7 @@ export class InboxStore implements InboxRepository {
             if (should_trash_file) {
                 await this.assert_attachment_unshared(
                     normalized_path,
-                    note.path,
+                    note.path
                 );
             }
 
@@ -596,18 +596,18 @@ export class InboxStore implements InboxRepository {
 
             for (const reference of [...references].sort((
                 first,
-                second,
+                second
             ) => second.start - first.start)) {
                 updated_body = updated_body.slice(
                     0,
-                    reference.start,
+                    reference.start
                 ) + updated_body.slice(reference.end);
             }
 
             const result = await this.write_item(
                 id,
                 { body: updated_body },
-                expected_revision,
+                expected_revision
             );
 
             if (!should_trash_file) {
@@ -621,22 +621,22 @@ export class InboxStore implements InboxRepository {
                     try {
                         await this.assert_attachment_unshared(
                             normalized_path,
-                            note.path,
+                            note.path
                         );
 
                         await this.app.vault.trash(
                             attachment,
-                            false,
+                            false
                         );
                     } catch (error) {
                         this.diagnostics.set(
                             normalized_path,
-                            `The link was removed, but the file was retained: ${create_error_message(error)}`,
+                            `The link was removed, but the file was retained: ${create_error_message(error)}`
                         );
 
                         throw Object.assign(
                             new Error("The attachment link was removed, but the file could not be safely moved to trash."),
-                            { cause: error },
+                            { cause: error }
                         );
                     }
                 }
@@ -685,7 +685,7 @@ export class InboxStore implements InboxRepository {
         if (duplicate) {
             return {
                 status: "duplicate",
-                item: duplicate,
+                item: duplicate
             };
         }
 
@@ -697,12 +697,12 @@ export class InboxStore implements InboxRepository {
 
         const folder = normalize_vault_path(
             settings.capture_folder,
-            true,
+            true
         );
 
         await ensure_folder(
             this.app,
-            folder,
+            folder
         );
 
         const id = globalThis.crypto.randomUUID();
@@ -712,7 +712,7 @@ export class InboxStore implements InboxRepository {
 
         const title = validated.title || create_preview(body).slice(
             0,
-            80,
+            80
         ) || "Capture";
 
         const metadata: Record<string, unknown> = {
@@ -726,7 +726,7 @@ export class InboxStore implements InboxRepository {
             tags: normalize_tags([...settings.default_tags, ...(validated.tags ?? [])]),
             inbox_preview: create_preview(body),
             system_created_at: now,
-            system_updated_at: now,
+            system_updated_at: now
         };
 
         for (const key of ["source_url", "source_note", "source_id", "external_id"] as const) {
@@ -741,34 +741,34 @@ export class InboxStore implements InboxRepository {
             "{date}",
             captured_at.slice(
                 0,
-                10,
-            ),
+                10
+            )
         ).replaceAll(
             "{title}",
-            title,
+            title
         ).replaceAll(
             "{id}",
-            id,
+            id
         ));
 
         const path = this.find_available_path(
             folder ? `${folder}/${filename}` : filename,
-            "md",
+            "md"
         );
 
         const content = serialize_document({
             metadata,
-            body,
+            body
         });
 
         const file = await this.app.vault.create(
             path,
-            content,
+            content
         );
 
         this.index_content(
             file,
-            content,
+            content
         );
 
         const item = this.items.get(id);
@@ -781,14 +781,14 @@ export class InboxStore implements InboxRepository {
 
         return {
             status: "created",
-            item,
+            item
         };
     }
 
     private async write_item(
         id: string,
         patch: ItemPatch,
-        expected_revision?: string,
+        expected_revision?: string
     ): Promise<{ item: InboxItem; undo: UndoEntry; }> {
         const item = this.items.get(id);
         const file = this.require_file(id);
@@ -841,7 +841,7 @@ export class InboxStore implements InboxRepository {
                     const title = validate_text(
                         patch.title,
                         "Capture title",
-                        256,
+                        256
                     ).trim();
 
                     if (!title) {
@@ -855,7 +855,7 @@ export class InboxStore implements InboxRepository {
                     document.body = validate_text(
                         patch.body,
                         "Capture content",
-                        2_000_000,
+                        2_000_000
                     );
 
                     document.metadata.inbox_preview = create_preview(document.body);
@@ -883,12 +883,12 @@ export class InboxStore implements InboxRepository {
                 after = serialize_document(document);
 
                 return after;
-            },
+            }
         );
 
         this.index_content(
             file,
-            after,
+            after
         );
 
         this.notify();
@@ -904,15 +904,15 @@ export class InboxStore implements InboxRepository {
             undo: {
                 id,
                 before,
-                after,
-            },
+                after
+            }
         };
     }
 
     private index_file(
         file: TFile,
         cache: CachedMetadata | null,
-        content?: string,
+        content?: string
     ): void {
         const was_inbox_item = this.entries.has(file.path);
         this.remove_path(file.path);
@@ -922,7 +922,7 @@ export class InboxStore implements InboxRepository {
             if (was_inbox_item && content?.includes("beautiful_inbox")) {
                 this.diagnostics.set(
                     file.path,
-                    `${file.path}: Inbox properties could not be read. Repair the note properties; its content was retained.`,
+                    `${file.path}: Inbox properties could not be read. Repair the note properties; its content was retained.`
                 );
             }
 
@@ -932,7 +932,7 @@ export class InboxStore implements InboxRepository {
         try {
             const item = parse_item(
                 file,
-                metadata as Record<string, unknown>,
+                metadata as Record<string, unknown>
             );
 
             if (!item) {
@@ -943,7 +943,7 @@ export class InboxStore implements InboxRepository {
 
             this.entries.set(
                 file.path,
-                item,
+                item
             );
 
             const paths = this.id_paths.get(item.id) ?? new Set<string>();
@@ -951,7 +951,7 @@ export class InboxStore implements InboxRepository {
 
             this.id_paths.set(
                 item.id,
-                paths,
+                paths
             );
 
             this.refresh_identity(item.id);
@@ -959,12 +959,12 @@ export class InboxStore implements InboxRepository {
             if (content !== undefined) {
                 this.cache_snapshot(
                     item.id,
-                    content,
+                    content
                 );
 
                 this.cache_fingerprint(
                     item,
-                    content,
+                    content
                 );
             }
 
@@ -973,20 +973,20 @@ export class InboxStore implements InboxRepository {
             if (external_key) {
                 this.external_items.set(
                     external_key,
-                    item.id,
+                    item.id
                 );
             }
         } catch (error) {
             this.diagnostics.set(
                 file.path,
-                `${file.path}: ${create_error_message(error)}`,
+                `${file.path}: ${create_error_message(error)}`
             );
         }
     }
 
     private index_content(
         file: TFile,
-        content: string,
+        content: string
     ): void {
         try {
             const document = parse_document(content);
@@ -994,14 +994,14 @@ export class InboxStore implements InboxRepository {
             this.index_file(
                 file,
                 { frontmatter: document.metadata } as CachedMetadata,
-                content,
+                content
             );
         } catch (error) {
             this.remove_path(file.path);
 
             this.diagnostics.set(
                 file.path,
-                `${file.path}: ${create_error_message(error)}`,
+                `${file.path}: ${create_error_message(error)}`
             );
         }
     }
@@ -1039,7 +1039,7 @@ export class InboxStore implements InboxRepository {
             if (item) {
                 this.items.set(
                     id,
-                    item,
+                    item
                 );
             }
         } else {
@@ -1092,7 +1092,7 @@ export class InboxStore implements InboxRepository {
         this.undo_bytes = 0;
         this.diagnostics.set(
             "undo",
-            "The last operation was saved, but exceeds the 8 MB undo budget. Recover earlier contents through Obsidian file recovery if needed.",
+            "The last operation was saved, but exceeds the 8 MB undo budget. Recover earlier contents through Obsidian file recovery if needed."
         );
     }
 
@@ -1100,9 +1100,9 @@ export class InboxStore implements InboxRepository {
         return entries.reduce(
             (
                 total,
-                entry,
+                entry
             ) => total + (entry.before.length + entry.after.length) * 2,
-            0,
+            0
         );
     }
 
@@ -1117,7 +1117,7 @@ export class InboxStore implements InboxRepository {
 
     private cache_snapshot(
         id: string,
-        content: string,
+        content: string
     ): void {
         this.remove_snapshot(id);
         const bytes = content.length * 2;
@@ -1128,7 +1128,7 @@ export class InboxStore implements InboxRepository {
 
         this.snapshots.set(
             id,
-            content,
+            content
         );
         this.snapshot_bytes += bytes;
 
@@ -1145,12 +1145,12 @@ export class InboxStore implements InboxRepository {
 
     private cache_fingerprint(
         item: InboxItem,
-        content: string,
+        content: string
     ): void {
         const hash = this.hash_content(content).catch((error: unknown) => {
             this.diagnostics.set(
                 item.path,
-                `${item.path}: Content verification is unavailable: ${create_error_message(error)}`,
+                `${item.path}: Content verification is unavailable: ${create_error_message(error)}`
             );
 
             return undefined;
@@ -1159,26 +1159,26 @@ export class InboxStore implements InboxRepository {
             item.id,
             {
                 revision: item.revision,
-                hash,
-            },
+                hash
+            }
         );
     }
 
     private async hash_content(content: string): Promise<string> {
         const digest = await globalThis.crypto.subtle.digest(
             "SHA-256",
-            new TextEncoder().encode(content),
+            new TextEncoder().encode(content)
         );
 
         return [...new Uint8Array(digest)].map((value) => value.toString(16).padStart(
             2,
-            "0",
+            "0"
         )).join("");
     }
 
     private find_available_path(
         stem: string,
-        extension: string,
+        extension: string
     ): string {
         let candidate = `${stem}.${extension}`;
         let suffix = 2;
@@ -1207,12 +1207,12 @@ export class InboxStore implements InboxRepository {
     private async save_attachment(file: File): Promise<string> {
         const folder = normalize_vault_path(
             this.get_settings().attachment_folder,
-            true,
+            true
         );
 
         await ensure_folder(
             this.app,
-            folder,
+            folder
         );
 
         const safe_name = sanitize_filename(file.name);
@@ -1221,19 +1221,19 @@ export class InboxStore implements InboxRepository {
 
         const stem = dot_index > 0 ? safe_name.slice(
             0,
-            dot_index,
+            dot_index
         ) : safe_name;
 
         const path = this.find_available_path(
             folder ? `${folder}/${stem}` : stem,
-            extension,
+            extension
         );
 
         const binary = await file.arrayBuffer();
 
         await this.app.vault.createBinary(
             path,
-            binary,
+            binary
         );
 
         return path;
@@ -1256,10 +1256,10 @@ export class InboxStore implements InboxRepository {
     private create_attachment_link(path: string): string {
         const encoded_path = path.split("/").map((segment) => encodeURIComponent(segment).replace(
             /\(/g,
-            "%28",
+            "%28"
         ).replace(
             /\)/g,
-            "%29",
+            "%29"
         )).join("/");
 
         return `![](<${encoded_path}>)`;
@@ -1267,7 +1267,7 @@ export class InboxStore implements InboxRepository {
 
     private find_attachments(
         body: string,
-        source_path: string,
+        source_path: string
     ): AttachmentReference[] {
         const references: AttachmentReference[] = [];
         const expressions = [/!?\[\[([^\]]+)\]\]/g, /!?\[[^\]]*\]\(([^)]+)\)/g];
@@ -1286,7 +1286,7 @@ export class InboxStore implements InboxRepository {
                 try {
                     decoded = decodeURIComponent(raw_path.replace(
                         /^<|>$/g,
-                        "",
+                        ""
                     ));
                 } catch {
                     continue;
@@ -1294,14 +1294,14 @@ export class InboxStore implements InboxRepository {
 
                 const destination = this.app.metadataCache.getFirstLinkpathDest(
                     decoded,
-                    source_path,
+                    source_path
                 ) ?? this.app.vault.getAbstractFileByPath(decoded);
 
                 if (destination instanceof TFile && destination.extension !== "md") {
                     references.push({
                         path: destination.path,
                         start: match.index ?? 0,
-                        end: (match.index ?? 0) + match[0].length,
+                        end: (match.index ?? 0) + match[0].length
                     });
                 }
             }
@@ -1312,7 +1312,7 @@ export class InboxStore implements InboxRepository {
 
     private async assert_attachment_unshared(
         attachment_path: string,
-        owner_path: string,
+        owner_path: string
     ): Promise<void> {
         const unresolved = this.app.metadataCache.unresolvedLinks;
 
@@ -1335,7 +1335,7 @@ export class InboxStore implements InboxRepository {
 
             if (this.find_attachments(
                 content,
-                note.path,
+                note.path
             ).some((reference) => reference.path === attachment_path)) {
                 throw new Error("Another note references this attachment. The shared file was retained.");
             }

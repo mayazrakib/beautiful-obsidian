@@ -19,10 +19,10 @@ vi.mock(
             TFolder: mocks.MockFolder,
             getFrontMatterInfo: mocks.parse_frontmatter,
             parseYaml: mocks.parse_yaml,
-            stringifyYaml: mocks.stringify_yaml,
+            stringifyYaml: mocks.stringify_yaml
 
         };
-    },
+    }
 );
 
 let fixture: ReturnType<typeof create_test_app>;
@@ -32,14 +32,14 @@ let store: InboxStore;
 beforeEach(async () => {
     vi.stubGlobal(
         "crypto",
-        webcrypto,
+        webcrypto
     );
     fixture = create_test_app();
     settings = structuredClone(DEFAULT_SETTINGS);
 
     store = new InboxStore(
         fixture.app,
-        () => settings,
+        () => settings
     );
 
     await store.start();
@@ -54,7 +54,7 @@ describe(
                 const result = await store.capture({
                     title: "Research",
                     body: "# Notes\n\nRead the source.",
-                    tags: ["#reading"],
+                    tags: ["#reading"]
 
                 });
 
@@ -64,7 +64,7 @@ describe(
                 expect(await store.read_body(result.item.id)).toBe("# Notes\n\nRead the source.");
                 expect(result.item.preview).toContain("Notes");
                 expect(store.list_items()).toHaveLength(1);
-            },
+            }
         );
 
         it(
@@ -73,7 +73,7 @@ describe(
                 const input = {
                     title: "Imported email",
                     source_id: "email:account",
-                    external_id: "message-1",
+                    external_id: "message-1"
 
                 };
 
@@ -81,7 +81,7 @@ describe(
                 expect(results.map((result) => result.status)).toEqual(["created", "duplicate"]);
                 expect(results[0]?.item.id).toBe(results[1]?.item.id);
                 expect(store.list_items()).toHaveLength(1);
-            },
+            }
         );
 
         it(
@@ -89,20 +89,20 @@ describe(
             async () => {
                 await expect(store.capture({
                     title: "",
-                    body: "",
+                    body: ""
 
                 })).rejects.toThrow("Enter a title");
 
                 await expect(store.capture({
                     title: "Unsafe",
-                    source_url: "javascript:alert(1)",
+                    source_url: "javascript:alert(1)"
 
                 })).rejects.toThrow("protocol");
 
                 settings.capture_folder = "../outside";
                 await expect(store.capture({ title: "Unsafe path" })).rejects.toThrow("path segments");
                 expect(store.list_items()).toHaveLength(0);
-            },
+            }
         );
 
         it(
@@ -110,7 +110,7 @@ describe(
             async () => {
                 const captured = await store.capture({
                     title: "Already there",
-                    body: "Existing body",
+                    body: "Existing body"
 
                 });
 
@@ -119,14 +119,14 @@ describe(
 
                 const reopened = new InboxStore(
                     fixture.app,
-                    () => settings,
+                    () => settings
                 );
 
                 await reopened.start();
                 expect(reopened.get_item(captured.item.id)?.title).toBe("Already there");
                 expect(fixture.vault.read_count).toBe(0);
                 reopened.dispose();
-            },
+            }
         );
 
         it(
@@ -137,21 +137,21 @@ describe(
 
                 fixture.vault.rename(
                     original,
-                    "Relocated.md",
+                    "Relocated.md"
                 );
 
                 expect(store.get_item(result.item.id)?.path).toBe("Relocated.md");
 
                 await fixture.vault.create(
                     "Duplicate.md",
-                    await fixture.vault.read(original),
+                    await fixture.vault.read(original)
                 );
 
                 expect(store.get_item(result.item.id)).toBeUndefined();
                 expect(store.get_diagnostics().join(" ")).toContain("Duplicate Inbox ID");
-            },
+            }
         );
-    },
+    }
 );
 
 describe(
@@ -162,7 +162,7 @@ describe(
             async () => {
                 const result = await store.capture({
                     title: "Changed identity",
-                    body: "Keep this note",
+                    body: "Keep this note"
 
                 });
                 const file = fixture.vault.getAbstractFileByPath(result.item.path) as MockFile;
@@ -170,14 +170,14 @@ describe(
                 document.metadata.beautiful_inbox = false;
                 fixture.vault.contents.set(
                     file.path,
-                    serialize_document(document),
+                    serialize_document(document)
                 );
                 const report = await store.trash_items([result.item.id]);
                 expect(report.succeeded).toHaveLength(0);
                 expect(report.failed[0]?.message).toContain("same Inbox item");
                 expect(fixture.vault.trashed).toHaveLength(0);
                 expect(fixture.vault.getAbstractFileByPath(file.path)).toBe(file);
-            },
+            }
         );
 
         it(
@@ -185,7 +185,7 @@ describe(
             async () => {
                 const first = await store.capture({
                     title: "First",
-                    body: "Initial content",
+                    body: "Initial content"
 
                 });
                 const revision = first.item.revision;
@@ -193,7 +193,7 @@ describe(
                 for (let index = 0; index < 130; index++) {
                     await store.capture({
                         title: `Capture ${index}`,
-                        body: "x".repeat(70_000),
+                        body: "x".repeat(70_000)
 
                     });
                 }
@@ -214,17 +214,17 @@ describe(
                     file.path,
                     original.replace(
                         "Initial content",
-                        "Changed content",
-                    ),
+                        "Changed content"
+                    )
                 );
                 await expect(store.update_item(
                     first.item.id,
                     { title: "Unsafe overwrite" },
-                    revision,
+                    revision
                 )).rejects.toThrow("changed outside");
                 expect(fixture.vault.contents.get(file.path)).toContain("Changed content");
                 expect(store.get_diagnostics().join(" ")).not.toContain("verification is unavailable");
-            },
+            }
         );
 
         it(
@@ -232,7 +232,7 @@ describe(
             async () => {
                 const result = await store.capture({
                     title: "Preserve",
-                    body: "\n# Heading\n\n- [ ] Leave this intact.\n",
+                    body: "\n# Heading\n\n- [ ] Leave this intact.\n"
 
                 });
 
@@ -242,18 +242,18 @@ describe(
 
                 fixture.vault.set_content(
                     file,
-                    serialize_document(document),
+                    serialize_document(document)
                 );
 
                 await store.process_items(
                     [result.item.id],
-                    "processed",
+                    "processed"
                 );
 
                 const updated = parse_document(await fixture.vault.read(file));
                 expect(updated.metadata.unrelated).toEqual({ nested: [1, 2, 3] });
                 expect(updated.body).toBe(document.body);
-            },
+            }
         );
 
         it(
@@ -261,7 +261,7 @@ describe(
             async () => {
                 const result = await store.capture({
                     title: "Before",
-                    body: "Initial",
+                    body: "Initial"
 
                 });
 
@@ -269,27 +269,27 @@ describe(
 
                 await store.update_item(
                     result.item.id,
-                    { title: "Changed" },
+                    { title: "Changed" }
                 );
 
                 await expect(store.update_item(
                     result.item.id,
                     { title: "Stale" },
-                    result.item.revision,
+                    result.item.revision
                 )).rejects.toThrow("changed");
 
                 fixture.vault.before_process = () => fixture.vault.set_content(
                     file,
-                    fixture.vault.contents.get(file.path) + "\nConcurrent edit",
+                    fixture.vault.contents.get(file.path) + "\nConcurrent edit"
                 );
 
                 await expect(store.update_item(
                     result.item.id,
-                    { title: "Race" },
+                    { title: "Race" }
                 )).rejects.toThrow("being saved");
 
                 expect(await store.read_body(result.item.id)).toContain("Concurrent edit");
-            },
+            }
         );
 
         it(
@@ -300,7 +300,7 @@ describe(
 
                 const report = await store.process_items(
                     [first.item.id, second.item.id, "missing"],
-                    "archived",
+                    "archived"
                 );
 
                 expect(report.succeeded).toHaveLength(2);
@@ -309,7 +309,7 @@ describe(
 
                 fixture.vault.set_content(
                     file,
-                    fixture.vault.contents.get(file.path) + "\nExternal change",
+                    fixture.vault.contents.get(file.path) + "\nExternal change"
                 );
 
                 const undo = await store.undo();
@@ -317,7 +317,7 @@ describe(
                 expect(undo.failed[0]?.id).toBe(second.item.id);
                 expect(store.get_item(first.item.id)?.status).toBe("unprocessed");
                 expect(store.get_item(second.item.id)?.status).toBe("archived");
-            },
+            }
         );
 
         it(
@@ -329,20 +329,20 @@ describe(
                 await store.process_items(
                     [first.item.id],
                     "deferred",
-                    new Date(Date.now() - 60_000).toISOString(),
+                    new Date(Date.now() - 60_000).toISOString()
                 );
 
                 await store.process_items(
                     [second.item.id],
                     "deferred",
-                    new Date(Date.now() + 86_400_000).toISOString(),
+                    new Date(Date.now() + 86_400_000).toISOString()
                 );
 
                 await store.restore_due();
                 expect(store.get_item(first.item.id)?.status).toBe("unprocessed");
                 expect(store.get_item(first.item.id)?.review_at).toBeUndefined();
                 expect(store.get_item(second.item.id)?.status).toBe("deferred");
-            },
+            }
         );
 
         it(
@@ -359,15 +359,15 @@ describe(
 
                 await fixture.vault.create(
                     "Unrelated.md",
-                    "Note",
+                    "Note"
                 );
 
                 await Promise.resolve();
                 expect(listener).not.toHaveBeenCalled();
                 await expect(store.capture({ title: "Disposed" })).rejects.toThrow("disposed");
-            },
+            }
         );
-    },
+    }
 );
 
 describe(
@@ -378,20 +378,20 @@ describe(
             async () => {
                 const result = await store.capture({
                     title: "Concurrent addition",
-                    body: "Original body",
+                    body: "Original body"
 
                 });
                 const file = fixture.vault.getAbstractFileByPath(result.item.path) as MockFile;
                 const read_body = store.read_body.bind(store);
                 vi.spyOn(
                     store,
-                    "read_body",
+                    "read_body"
                 ).mockImplementationOnce(async (id) => {
                     const body = await read_body(id);
                     const original = fixture.vault.contents.get(file.path) as string;
                     fixture.vault.set_content(
                         file,
-                        original + "\nConcurrent edit",
+                        original + "\nConcurrent edit"
                     );
 
                     return body;
@@ -399,13 +399,13 @@ describe(
 
                 await expect(store.attach_files(
                     result.item.id,
-                    [create_test_file("preserved.txt")],
+                    [create_test_file("preserved.txt")]
                 )).rejects.toThrow("changed");
                 expect(fixture.vault.contents.get(file.path)).toContain("Concurrent edit");
                 expect(fixture.vault.contents.get(file.path)).not.toContain("preserved.txt");
                 expect(fixture.vault.getAbstractFileByPath("Beautiful/Inbox/Attachments/preserved.txt")).toBeInstanceOf(MockFile);
                 expect(store.get_diagnostics().join(" ")).toContain("retained");
-            },
+            }
         );
 
         it(
@@ -417,13 +417,13 @@ describe(
                 const read_body = store.read_body.bind(store);
                 vi.spyOn(
                     store,
-                    "read_body",
+                    "read_body"
                 ).mockImplementationOnce(async (id) => {
                     const body = await read_body(id);
                     const original = fixture.vault.contents.get(file.path) as string;
                     fixture.vault.set_content(
                         file,
-                        original + "\nConcurrent edit",
+                        original + "\nConcurrent edit"
                     );
 
                     return body;
@@ -432,12 +432,12 @@ describe(
                 await expect(store.remove_attachment(
                     result!.item.id,
                     attachment!.path,
-                    true,
+                    true
                 )).rejects.toThrow("changed");
                 expect(fixture.vault.contents.get(file.path)).toContain("Concurrent edit");
                 expect(fixture.vault.contents.get(file.path)).toContain("retained.txt");
                 expect(fixture.vault.trashed).toHaveLength(0);
-            },
+            }
         );
 
         it(
@@ -455,18 +455,18 @@ describe(
 
                 fixture.vault.set_content(
                     file as unknown as MockFile,
-                    custom,
+                    custom
                 );
 
                 await store.ensure_base();
                 expect(await fixture.vault.read(file as unknown as MockFile)).toBe(custom);
                 fixture.vault.set_content(
                     file as unknown as MockFile,
-                    "Malformed YAML",
+                    "Malformed YAML"
                 );
                 await expect(store.ensure_base()).rejects.toThrow("invalid YAML");
                 expect(await fixture.vault.read(file as unknown as MockFile)).toBe("Malformed YAML");
-            },
+            }
         );
 
         it(
@@ -483,27 +483,27 @@ describe(
                             filters: "note.inbox_status == 'deferred'",
                             sort: [{
                                 property: "note.captured_at",
-                                direction: "ASC",
-                            }],
+                                direction: "ASC"
+                            }]
                         },
                         {
                             type: "beautiful_inbox_cards",
                             name: "Cards",
-                            column_count: 3,
+                            column_count: 3
                         },
                         {
                             type: "table",
                             name: "Table",
-                            order: ["file.name", "note.inbox_status", "note.inbox_kind", "note.captured_at", "note.tags"],
-                        },
-                    ],
+                            order: ["file.name", "note.inbox_status", "note.inbox_kind", "note.captured_at", "note.tags"]
+                        }
+                    ]
 
                 });
                 await fixture.vault.createFolder("Beautiful");
                 await fixture.vault.createFolder("Beautiful/Inbox");
                 const file = await fixture.vault.create(
                     "Beautiful/Inbox/Inbox.base",
-                    original,
+                    original
                 );
                 await store.ensure_base();
                 const migrated = JSON.parse(await fixture.vault.read(file));
@@ -513,7 +513,7 @@ describe(
                 expect(migrated.views[0].column_count).toBe(5);
                 expect(migrated.views[0].name).toBe("Cards 2");
                 expect([...fixture.vault.contents.entries()].some(([path, content]) => path.includes("/Backups/") && content === original)).toBe(true);
-            },
+            }
         );
 
         it(
@@ -530,7 +530,7 @@ describe(
                 expect(first_attachments[0]?.path).toBe("Beautiful/Inbox/Attachments/photo.png");
                 expect(second_attachments[0]?.path).toBe("Beautiful/Inbox/Attachments/photo 2.png");
                 expect(first_attachments[0]?.kind).toBe("image");
-            },
+            }
         );
 
         it(
@@ -542,24 +542,24 @@ describe(
 
                 await fixture.vault.create(
                     "Other.md",
-                    `![[${attachment!.path}]]`,
+                    `![[${attachment!.path}]]`
                 );
 
                 await expect(store.remove_attachment(
                     item.id,
                     attachment!.path,
-                    true,
+                    true
                 )).rejects.toThrow("shared file");
 
                 await store.remove_attachment(
                     item.id,
-                    attachment!.path,
+                    attachment!.path
                 );
 
                 expect(await store.list_attachments(item.id)).toHaveLength(0);
                 expect(fixture.vault.getAbstractFileByPath(attachment!.path)).toBeInstanceOf(MockFile);
                 expect(fixture.vault.trashed).toHaveLength(0);
-            },
+            }
         );
 
         it(
@@ -576,12 +576,12 @@ describe(
                 await store.remove_attachment(
                     result!.item.id,
                     attachment!.path,
-                    true,
+                    true
                 );
 
                 expect(fixture.vault.trashed[0]?.path).toBe(attachment?.path);
                 expect(fixture.vault.trashed[0]?.is_system).toBe(false);
-            },
+            }
         );
 
         it(
@@ -589,18 +589,18 @@ describe(
             async () => {
                 const input = {
                     source_id: "example",
-                    external_id: "one",
+                    external_id: "one"
 
                 };
 
                 await store.import_files(
                     [create_test_file("first.txt")],
-                    input,
+                    input
                 );
 
                 const duplicate = await store.import_files(
                     [create_test_file("second.txt")],
-                    input,
+                    input
                 );
 
                 expect(duplicate[0]?.status).toBe("duplicate");
@@ -608,11 +608,11 @@ describe(
 
                 await expect(store.import_files(
                     [create_test_file("bad.txt")],
-                    { source_url: "javascript:unsafe" },
+                    { source_url: "javascript:unsafe" }
                 )).rejects.toThrow("protocol");
 
                 expect(fixture.vault.getAbstractFileByPath("Beautiful/Inbox/Attachments/bad.txt")).toBeNull();
-            },
+            }
         );
 
         it(
@@ -621,7 +621,7 @@ describe(
                 settings.import_limit = 1;
                 await expect(store.import_files([create_test_file("one.txt"), create_test_file("two.txt")])).rejects.toThrow("between 1 and 1");
                 expect(fixture.vault.getAbstractFileByPath(settings.attachment_folder)).toBeNull();
-            },
+            }
         );
-    },
+    }
 );

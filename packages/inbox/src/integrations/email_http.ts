@@ -8,13 +8,13 @@ const ALLOWED_HOSTS = new Set([
     "gmail.googleapis.com",
     "oauth2.googleapis.com",
     "graph.microsoft.com",
-    "login.microsoftonline.com",
+    "login.microsoftonline.com"
 ]);
 
 export class EmailRequestError extends Error {
     constructor(
         readonly status: number,
-        readonly error_code: string,
+        readonly error_code: string
     ) {
         super(`Email request failed (${status}). Reconnect the account or try again.`);
     }
@@ -28,20 +28,20 @@ export function assert_not_cancelled(signal: AbortSignal): void {
 
 export function wait_for_delay(
     duration_ms: number,
-    signal: AbortSignal,
+    signal: AbortSignal
 ): Promise<void> {
     assert_not_cancelled(signal);
 
     return new Promise((
         resolve,
-        reject,
+        reject
     ) => {
         const on_abort = (): void => {
             clearTimeout(timer);
 
             signal.removeEventListener(
                 "abort",
-                on_abort,
+                on_abort
             );
 
             reject(new Error("Email operation cancelled."));
@@ -51,18 +51,18 @@ export function wait_for_delay(
             () => {
                 signal.removeEventListener(
                     "abort",
-                    on_abort,
+                    on_abort
                 );
 
                 resolve();
             },
-            duration_ms,
+            duration_ms
         );
 
         signal.addEventListener(
             "abort",
             on_abort,
-            { once: true },
+            { once: true }
         );
     });
 }
@@ -79,20 +79,20 @@ export function validate_email_url(url: string): URL {
 
 function wait_for_request<Result>(
     request: PromiseLike<Result>,
-    signal: AbortSignal,
+    signal: AbortSignal
 ): Promise<Result> {
     assert_not_cancelled(signal);
 
     return new Promise((
         resolve,
-        reject,
+        reject
     ) => {
         const cleanup = (): void => {
             clearTimeout(timer);
 
             signal.removeEventListener(
                 "abort",
-                on_abort,
+                on_abort
             );
         };
 
@@ -106,13 +106,13 @@ function wait_for_request<Result>(
                 cleanup();
                 reject(new Error("The email request timed out. Try again."));
             },
-            REQUEST_TIMEOUT_MS,
+            REQUEST_TIMEOUT_MS
         );
 
         signal.addEventListener(
             "abort",
             on_abort,
-            { once: true },
+            { once: true }
         );
 
         Promise.resolve(request).then(
@@ -128,14 +128,14 @@ function wait_for_request<Result>(
             () => {
                 cleanup();
                 reject(new Error("The email provider could not be reached. Check your connection."));
-            },
+            }
         );
     });
 }
 
 export async function request_email_json(
     options: RequestUrlParam,
-    signal: AbortSignal,
+    signal: AbortSignal
 ): Promise<Record<string, unknown>> {
     validate_email_url(options.url);
 
@@ -145,9 +145,9 @@ export async function request_email_json(
         const response = await wait_for_request(
             requestUrl({
                 ...options,
-                throw: false,
+                throw: false
             }),
-            signal,
+            signal
         );
 
         assert_not_cancelled(signal);
@@ -176,9 +176,9 @@ export async function request_email_json(
             await wait_for_delay(
                 Math.min(
                     retry_ms,
-                    MAX_RETRY_DELAY_MS,
+                    MAX_RETRY_DELAY_MS
                 ),
-                signal,
+                signal
             );
 
             continue;
@@ -189,7 +189,7 @@ export async function request_email_json(
 
         throw new EmailRequestError(
             response.status,
-            error_code,
+            error_code
         );
     }
 
@@ -198,7 +198,7 @@ export async function request_email_json(
 
 export function read_string(
     value: unknown,
-    fallback = "",
+    fallback = ""
 ): string {
     return typeof value === "string" ? value : fallback;
 }

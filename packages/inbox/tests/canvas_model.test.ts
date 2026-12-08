@@ -9,7 +9,7 @@ import {
     fit_camera,
     parse_canvas_layout,
     serialize_canvas_layout,
-    snap_frame,
+    snap_frame
 } from "../src/ui/canvas_model";
 
 function create_item(id: string): InboxItem {
@@ -22,26 +22,26 @@ function create_item(id: string): InboxItem {
         captured_at: "2026-10-25T00:00:00.000Z",
         tags: [],
         preview: "Preview",
-        revision: "revision",
+        revision: "revision"
     };
 }
 
 function intersects(
     first: CanvasFrame,
-    second: CanvasFrame,
+    second: CanvasFrame
 ): boolean {
     return first.x < second.x + second.width && first.x + first.width > second.x && first.y < second.y + second.height && first.y + first.height > second.y;
 }
 
 function create_node(
     id: string,
-    frame: CanvasFrame,
+    frame: CanvasFrame
 ): CanvasNode {
     return {
         item: create_item(id),
         frame,
         group_key: "all",
-        group_label: "All",
+        group_label: "All"
     };
 }
 
@@ -58,12 +58,12 @@ describe(
                     x: 10_000_000,
                     y: -10_000_000,
                     width: 220,
-                    height: 1600,
+                    height: 1600
                 }]]);
                 expect(JSON.stringify(source)).toBe(original);
                 expect(parse_canvas_layout({
                     version: 2,
-                    cards: {},
+                    cards: {}
                 }).size).toBe(0);
                 expect(parse_canvas_layout(null).size).toBe(0);
                 expect(parse_canvas_layout({
@@ -73,11 +73,11 @@ describe(
                             x: NaN,
                             y: 0,
                             width: 320,
-                            height: 200,
+                            height: 200
                         }
-                    },
+                    }
                 }).size).toBe(0);
-            },
+            }
         );
 
         it(
@@ -87,19 +87,19 @@ describe(
                     { length: 10_100 },
                     (
                         _,
-                        index,
+                        index
                     ) => [`id-${index}`, {
                         x: index,
                         y: 0,
                         width: 320,
-                        height: 200,
-                    }],
+                        height: 200
+                    }]
                 ));
                 expect(parse_canvas_layout({
                     version: 1,
-                    cards,
+                    cards
                 }).size).toBe(10_000);
-            },
+            }
         );
 
         it(
@@ -109,7 +109,7 @@ describe(
                     x: 16,
                     y: 32,
                     width: 320,
-                    height: 200,
+                    height: 200
                 };
                 const overrides = new Map([["b", frame], ["a", frame], ["__proto__", frame]]);
                 const serialized = serialize_canvas_layout(overrides);
@@ -118,9 +118,9 @@ describe(
                 expect(parse_canvas_layout(JSON.parse(JSON.stringify(serialized)))).toEqual(new Map([["a", frame], ["b", frame]]));
                 expect(serialized.cards.a).not.toBe(frame);
                 expect(overrides.size).toBe(3);
-            },
+            }
         );
-    },
+    }
 );
 
 describe(
@@ -136,22 +136,22 @@ describe(
                     x: -900,
                     y: -500,
                     width: 420,
-                    height: 280,
+                    height: 280
                 };
                 const overrides = new Map([[second.id, manual]]);
                 const groups = [{
                     key: "one",
                     label: "One",
-                    items: [first, second],
+                    items: [first, second]
                 }, {
                     key: "two",
                     label: "Two",
-                    items: [third],
+                    items: [third]
                 }];
                 const geometry = create_canvas_geometry(
                     groups,
                     overrides,
-                    2,
+                    2
                 );
                 expect(geometry.nodes.map((node) => node.item.id)).toEqual(["first", "second", "third"]);
                 expect(geometry.by_id.get(second.id)?.frame).toEqual(manual);
@@ -162,19 +162,19 @@ describe(
                 expect(create_canvas_geometry(
                     groups,
                     overrides,
-                    2,
+                    2
                 ).by_id.get(second.id)?.frame).toEqual(manual);
                 create_canvas_geometry(
                     [{
                         key: "one",
                         label: "One",
-                        items: [first],
+                        items: [first]
                     }],
                     overrides,
-                    2,
+                    2
                 );
                 expect(overrides.get(second.id)).toBe(manual);
-            },
+            }
         );
 
         it(
@@ -186,21 +186,21 @@ describe(
                         {
                             key: "first",
                             label: "First",
-                            items: [create_item("auto"), manual],
+                            items: [create_item("auto"), manual]
                         },
                         {
                             key: "second",
                             label: "Second",
-                            items: [create_item("next")],
-                        },
+                            items: [create_item("next")]
+                        }
                     ],
                     new Map([[manual.id, {
                         x: 32,
                         y: 64,
                         width: 320,
-                        height: 200,
+                        height: 200
                     }]]),
-                    2,
+                    2
                 );
                 expect(geometry.by_id.get("auto")?.frame.x).toBe(384);
                 for (const node of geometry.nodes) {
@@ -208,12 +208,12 @@ describe(
                         if (node !== other) {
                             expect(intersects(
                                 node.frame,
-                                other.frame,
+                                other.frame
                             )).toBe(false);
                         }
                     }
                 }
-            },
+            }
         );
 
         it(
@@ -224,33 +224,33 @@ describe(
                     [{
                         key: "all",
                         label: "",
-                        items: [item, item],
+                        items: [item, item]
                     }],
                     new Map(),
                     NaN,
                     NaN,
-                    Infinity,
+                    Infinity
                 );
                 expect(geometry.nodes).toHaveLength(1);
                 expect(geometry.nodes[0]?.frame).toEqual({
                     x: 32,
                     y: 32,
                     width: 320,
-                    height: 200,
+                    height: 200
                 });
                 expect(create_canvas_geometry(
                     [],
                     new Map(),
-                    3,
+                    3
                 ).bounds).toEqual({
                     x: 0,
                     y: 0,
                     width: 0,
-                    height: 0,
+                    height: 0
                 });
-            },
+            }
         );
-    },
+    }
 );
 
 describe(
@@ -263,26 +263,26 @@ describe(
                     { length: 10_000 },
                     (
                         _,
-                        index,
-                    ) => create_item(`item-${index}`),
+                        index
+                    ) => create_item(`item-${index}`)
                 );
                 const geometry = create_canvas_geometry(
                     [{
                         key: "all",
                         label: "All",
-                        items,
+                        items
                     }],
                     new Map(),
                     1,
                     1600,
-                    1600,
+                    1600
                 );
                 for (const node of geometry.nodes) {
                     expect(Math.abs(node.frame.x)).toBeLessThanOrEqual(10_000_000);
                     expect(Math.abs(node.frame.y)).toBeLessThanOrEqual(10_000_000);
                     expect(geometry.index.query(node.frame)).toEqual([node]);
                 }
-            },
+            }
         );
 
         it(
@@ -292,17 +292,17 @@ describe(
                     { length: 10_000 },
                     (
                         _,
-                        index,
-                    ) => create_item(`item-${index}`),
+                        index
+                    ) => create_item(`item-${index}`)
                 );
                 const geometry = create_canvas_geometry(
                     [{
                         key: "all",
                         label: "All",
-                        items,
+                        items
                     }],
                     new Map(),
-                    8,
+                    8
                 );
                 const started = performance.now();
                 let maximum_visible = 0;
@@ -311,21 +311,21 @@ describe(
                         x: -50 + index % 7 * 200,
                         y: index * 1300,
                         width: 1200,
-                        height: 900,
+                        height: 900
                     };
                     const visible = geometry.index.query(rectangle);
                     expect(visible).toEqual(geometry.nodes.filter((node) => intersects(
                         node.frame,
-                        rectangle,
+                        rectangle
                     )));
                     maximum_visible = Math.max(
                         maximum_visible,
-                        visible.length,
+                        visible.length
                     );
                 }
                 expect(maximum_visible).toBeLessThan(30);
                 expect(performance.now() - started).toBeLessThan(3000);
-            },
+            }
         );
 
         it(
@@ -337,8 +337,8 @@ describe(
                         x: -320,
                         y: -200,
                         width: 320,
-                        height: 200,
-                    },
+                        height: 200
+                    }
                 );
                 const giant = create_node(
                     "giant",
@@ -346,8 +346,8 @@ describe(
                         x: -1e12,
                         y: -1e12,
                         width: 2e12,
-                        height: 2e12,
-                    },
+                        height: 2e12
+                    }
                 );
                 const extreme = create_node(
                     "extreme",
@@ -355,43 +355,43 @@ describe(
                         x: 1e308,
                         y: 1e308,
                         width: 1e308,
-                        height: 1e308,
-                    },
+                        height: 1e308
+                    }
                 );
                 const index = new CanvasSpatialIndex([ordinary, giant, extreme, ordinary]);
                 expect(index.query({
                     x: 0,
                     y: 0,
                     width: 1,
-                    height: 1,
+                    height: 1
                 }).map((node) => node.item.id)).toEqual(["giant"]);
                 expect(index.query({
                     x: -400,
                     y: -300,
                     width: 200,
-                    height: 200,
+                    height: 200
                 }).map((node) => node.item.id)).toEqual(["ordinary", "giant"]);
                 expect(index.query({
                     x: -1e13,
                     y: -1e13,
                     width: 2e13,
-                    height: 2e13,
+                    height: 2e13
                 })).toHaveLength(2);
                 expect(index.query({
                     x: NaN,
                     y: 0,
                     width: 1,
-                    height: 1,
+                    height: 1
                 })).toEqual([]);
                 expect(index.query({
                     x: 0,
                     y: 0,
                     width: 0,
-                    height: 1,
+                    height: 1
                 })).toEqual([]);
-            },
+            }
         );
-    },
+    }
 );
 
 describe(
@@ -404,17 +404,17 @@ describe(
                     x: 17,
                     y: 35,
                     width: 320,
-                    height: 200,
+                    height: 200
                 };
                 expect(snap_frame(
                     original,
                     [],
                     16,
-                    8,
+                    8
                 ).frame).toEqual({
                     ...original,
                     x: 16,
-                    y: 32,
+                    y: 32
                 });
                 const guided = snap_frame(
                     original,
@@ -422,28 +422,28 @@ describe(
                         x: 18,
                         y: 36,
                         width: 320,
-                        height: 200,
+                        height: 200
                     }],
                     0,
-                    8,
+                    8
                 );
                 expect(guided.frame).toEqual({
                     ...original,
                     x: 18,
-                    y: 36,
+                    y: 36
                 });
                 expect(guided.guides).toEqual([{
                     axis: "x",
-                    value: 338,
+                    value: 338
                 }, {
                     axis: "y",
-                    value: 236,
+                    value: 236
                 }]);
                 expect(original).toEqual({
                     x: 17,
                     y: 35,
                     width: 320,
-                    height: 200,
+                    height: 200
                 });
                 expect(snap_frame(
                     original,
@@ -451,12 +451,12 @@ describe(
                         x: 1000,
                         y: 1000,
                         width: 320,
-                        height: 200,
+                        height: 200
                     }],
                     0,
-                    8,
+                    8
                 ).frame).toEqual(original);
-            },
+            }
         );
 
         it(
@@ -466,40 +466,40 @@ describe(
                     x: 32,
                     y: 48,
                     width: 323,
-                    height: 203,
+                    height: 203
                 };
                 expect(snap_frame(
                     original,
                     [],
                     16,
                     8,
-                    true,
+                    true
                 ).frame).toEqual({
                     x: 32,
                     y: 48,
                     width: 320,
-                    height: 208,
+                    height: 208
                 });
                 const normalized = snap_frame(
                     {
                         x: 2e7,
                         y: -2e7,
                         width: 1,
-                        height: 9000,
+                        height: 9000
                     },
                     [],
                     0,
                     8,
-                    true,
+                    true
                 );
                 expect(normalized.frame).toEqual({
                     x: 1e7,
                     y: -1e7,
                     width: 220,
-                    height: 1600,
+                    height: 1600
                 });
                 expect(normalized.guides).toEqual([]);
-            },
+            }
         );
 
         it(
@@ -509,22 +509,22 @@ describe(
                     { length: 10_000 },
                     (
                         _,
-                        index,
-                    ) => create_item(`item-${index}`),
+                        index
+                    ) => create_item(`item-${index}`)
                 );
                 const { bounds } = create_canvas_geometry(
                     [{
                         key: "all",
                         label: "All",
-                        items,
+                        items
                     }],
                     new Map(),
-                    3,
+                    3
                 );
                 const camera = fit_camera(
                     bounds,
                     1200,
-                    800,
+                    800
                 );
                 expect(camera.zoom).toBeLessThan(0.01);
                 expect(camera.zoom).toBeGreaterThanOrEqual(0.0001);
@@ -532,7 +532,7 @@ describe(
                 expect(bounds.y * camera.zoom + camera.y).toBeGreaterThanOrEqual(31.99);
                 expect((bounds.x + bounds.width) * camera.zoom + camera.x).toBeLessThanOrEqual(1168.01);
                 expect((bounds.y + bounds.height) * camera.zoom + camera.y).toBeLessThanOrEqual(768.01);
-            },
+            }
         );
 
         it(
@@ -543,50 +543,50 @@ describe(
                         x: -100,
                         y: -100,
                         width: 10,
-                        height: 10,
+                        height: 10
                     },
                     1200,
-                    800,
+                    800
                 ).zoom).toBe(2);
                 expect(fit_camera(
                     {
                         x: 0,
                         y: 0,
                         width: 1e12,
-                        height: 1e12,
+                        height: 1e12
                     },
                     1200,
-                    800,
+                    800
                 ).zoom).toBe(0.0001);
                 expect(fit_camera(
                     {
                         x: 0,
                         y: 0,
                         width: 0,
-                        height: 0,
+                        height: 0
                     },
                     1200,
-                    800,
+                    800
                 )).toEqual({
                     x: 32,
                     y: 32,
-                    zoom: 1,
+                    zoom: 1
                 });
                 expect(fit_camera(
                     {
                         x: 0,
                         y: 0,
                         width: 320,
-                        height: 200,
+                        height: 200
                     },
                     NaN,
-                    800,
+                    800
                 )).toEqual({
                     x: 32,
                     y: 32,
-                    zoom: 1,
+                    zoom: 1
                 });
-            },
+            }
         );
-    },
+    }
 );

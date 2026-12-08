@@ -15,12 +15,12 @@ function create_fixture() {
         tags: ["work"],
         captured_at: "2026-10-25T00:00:00Z",
         preview: "Details",
-        revision: "r1",
+        revision: "r1"
 
     };
     const process_items = vi.fn(async () => ({
         succeeded: [],
-        failed: [],
+        failed: []
 
     }));
     const repository = {
@@ -29,11 +29,11 @@ function create_fixture() {
         read_body: async () => "Details",
         capture: async () => ({
             status: "created",
-            item,
+            item
 
         }),
         update_item: async () => item,
-        process_items,
+        process_items
 
     } as unknown as InboxRepository;
 
@@ -43,8 +43,8 @@ function create_fixture() {
         repository,
         api: create_inbox_api(
             repository,
-            () => DEFAULT_SETTINGS,
-        ),
+            () => DEFAULT_SETTINGS
+        )
 
     };
 }
@@ -58,7 +58,7 @@ describe(
                 const { api, item } = create_fixture();
                 const records = [api.list().items[0], api.get_item("capture"), (await api.read("capture")).item, (await api.capture({ title: "Capture" })).item, await api.update(
                     "capture",
-                    { title: "Updated" },
+                    { title: "Updated" }
                 ), (await api.import([{ title: "Import" }]))[0]?.item];
 
                 for (const record of records) {
@@ -69,7 +69,7 @@ describe(
 
                 expect(item.path).toBe("Capture.md");
                 expect(item.tags).toEqual(["work"]);
-            },
+            }
         );
 
         it(
@@ -78,7 +78,7 @@ describe(
                 const { repository } = create_fixture();
                 const capture = vi.spyOn(
                     repository,
-                    "capture",
+                    "capture"
                 );
                 let finish_indexing: () => void = () => { };
                 const ready = new Promise<void>((resolve) => {
@@ -87,7 +87,7 @@ describe(
                 const api = create_inbox_api(
                     repository,
                     () => DEFAULT_SETTINGS,
-                    () => ready,
+                    () => ready
                 );
                 const pending = api.capture({ title: "Early capture" });
 
@@ -96,7 +96,7 @@ describe(
                 finish_indexing();
                 await pending;
                 expect(capture).toHaveBeenCalledExactlyOnceWith({ title: "Early capture" });
-            },
+            }
         );
 
         it(
@@ -105,17 +105,17 @@ describe(
                 const { repository } = create_fixture();
                 const capture = vi.spyOn(
                     repository,
-                    "capture",
+                    "capture"
                 );
                 const api = create_inbox_api(
                     repository,
                     () => DEFAULT_SETTINGS,
-                    async () => { throw new Error("Index unavailable"); },
+                    async () => { throw new Error("Index unavailable"); }
                 );
 
                 await expect(api.capture({ title: "Early capture" })).rejects.toThrow("Index unavailable");
                 expect(capture).not.toHaveBeenCalled();
-            },
+            }
         );
 
         it(
@@ -128,12 +128,12 @@ describe(
                 await expect(api.process(
                     Array.from(
                         { length: 501 },
-                        () => "capture",
+                        () => "capture"
                     ),
-                    "processed",
+                    "processed"
                 )).rejects.toThrow();
                 expect(process_items).not.toHaveBeenCalled();
-            },
+            }
         );
-    },
+    }
 );

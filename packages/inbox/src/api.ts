@@ -7,7 +7,7 @@ const MAX_BULK_ITEMS = 500;
 function validate_integer(
     value: number,
     minimum: number,
-    maximum: number,
+    maximum: number
 ): number {
     if (!Number.isSafeInteger(value) || value < minimum || value > maximum) {
         throw new Error(`Use an integer from ${minimum} to ${maximum}.`);
@@ -19,7 +19,7 @@ function validate_integer(
 export function create_inbox_api(
     repository: InboxRepository,
     get_settings: () => InboxSettings,
-    when_ready: () => Promise<void> = async () => { },
+    when_ready: () => Promise<void> = async () => { }
 ): InboxApi {
     return {
         version: 1,
@@ -33,19 +33,19 @@ export function create_inbox_api(
 
             return {
                 item: structuredClone(repository.get_item(id)),
-                body,
+                body
             };
         },
         list: (options = {}) => {
             const limit = validate_integer(
                 options.limit ?? 50,
                 1,
-                MAX_PAGE_SIZE,
+                MAX_PAGE_SIZE
             );
             const offset = validate_integer(
                 options.offset ?? 0,
                 0,
-                Number.MAX_SAFE_INTEGER,
+                Number.MAX_SAFE_INTEGER
             );
 
             if (options.status !== undefined && !STATUSES.includes(options.status)) {
@@ -57,29 +57,29 @@ export function create_inbox_api(
             return {
                 items: structuredClone(items.slice(
                     offset,
-                    offset + limit,
+                    offset + limit
                 )),
                 total: items.length,
-                next_offset: offset + limit < items.length ? offset + limit : null,
+                next_offset: offset + limit < items.length ? offset + limit : null
 
             };
         },
         update: async (
             id: string,
             patch: ItemPatch,
-            expected_revision?: string,
+            expected_revision?: string
         ) => {
             await when_ready();
             return structuredClone(await repository.update_item(
                 id,
                 patch,
-                expected_revision,
+                expected_revision
             ));
         },
         process: async (
             ids: string[],
             status: InboxStatus,
-            review_at?: string,
+            review_at?: string
         ) => {
             if (!Array.isArray(ids) || ids.length > MAX_BULK_ITEMS || ids.some((id) => typeof id !== "string")) {
                 throw new Error("Process at most 500 capture IDs at a time.");
@@ -89,7 +89,7 @@ export function create_inbox_api(
             return repository.process_items(
                 ids,
                 status,
-                review_at,
+                review_at
             );
         },
         import: async (captures: CaptureInput[]) => {
@@ -106,7 +106,7 @@ export function create_inbox_api(
 
             return results;
         },
-        get_item: (id: string) => structuredClone(repository.get_item(id)),
+        get_item: (id: string) => structuredClone(repository.get_item(id))
 
     };
 }

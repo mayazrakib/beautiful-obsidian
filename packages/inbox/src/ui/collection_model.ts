@@ -19,7 +19,7 @@ export function filter_groups(
             revision: string;
             text: string;
         }
-    >,
+    >
 ): InboxGroup[] {
     const terms = query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
 
@@ -35,24 +35,24 @@ export function filter_groups(
             if (!indexed || indexed.revision !== item.revision) {
                 indexed = {
                     revision: item.revision,
-                    text: [item.title, item.preview, item.source_url, item.source_note, ...item.tags].join(" ").toLocaleLowerCase(),
+                    text: [item.title, item.preview, item.source_url, item.source_note, ...item.tags].join(" ").toLocaleLowerCase()
                 };
 
                 search_cache.set(
                     item.id,
-                    indexed,
+                    indexed
                 );
             }
 
             return terms.every((term) => indexed.text.includes(term));
-        }),
+        })
     })).filter((group) => group.items.length > 0);
 }
 
 export function resolve_active_item_id(
     collection: HTMLElement,
     active: Element | null,
-    fallback?: string,
+    fallback?: string
 ): string | undefined {
     if (!active || !collection.contains(active)) return undefined;
 
@@ -63,23 +63,23 @@ export const MAX_INTERACTIVE_CARDS = 200;
 
 export function should_render_overview(
     zoom: number,
-    visible_count: number,
+    visible_count: number
 ): boolean {
     return zoom < 0.35 || visible_count > MAX_INTERACTIVE_CARDS;
 }
 
 export function select_interactive_nodes<Node extends { item: { id: string; }; }>(
     visible: readonly Node[],
-    pinned: readonly Node[],
+    pinned: readonly Node[]
 ): Node[] {
     const chosen = new Map<string, Node>();
 
     for (const node of pinned.slice(
         0,
-        MAX_INTERACTIVE_CARDS,
+        MAX_INTERACTIVE_CARDS
     )) chosen.set(
         node.item.id,
-        node,
+        node
     );
 
     for (const node of visible) {
@@ -87,7 +87,7 @@ export function select_interactive_nodes<Node extends { item: { id: string; }; }
 
         chosen.set(
             node.item.id,
-            node,
+            node
         );
     }
 

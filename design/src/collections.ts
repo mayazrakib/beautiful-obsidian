@@ -10,19 +10,19 @@ export interface CardRegions {
 
 export function create_card(
     parent: DesignSurface,
-    label: string,
+    label: string
 ): CardRegions {
     require_label(label);
     const surface = parent.create_region("beautiful_card");
 
     surface.element.setAttribute(
         "aria-label",
-        label,
+        label
     );
 
     return {
         surface,
         content: surface.create_region("beautiful_card_content"),
-        actions: surface.create_region("beautiful_card_actions"),
+        actions: surface.create_region("beautiful_card_actions")
     };
 }

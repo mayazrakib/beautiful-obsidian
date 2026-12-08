@@ -17,20 +17,20 @@ export interface EmailAttachmentDescriptor {
 export function decode_base64_url(data: string): Uint8Array {
     const normalized = data.replaceAll(
         "-",
-        "+",
+        "+"
     ).replaceAll(
         "_",
-        "/",
+        "/"
     );
 
     const binary = atob(normalized.padEnd(
         Math.ceil(normalized.length / 4) * 4,
-        "=",
+        "="
     ));
 
     return Uint8Array.from(
         binary,
-        (character) => character.charCodeAt(0),
+        (character) => character.charCodeAt(0)
     );
 }
 
@@ -50,7 +50,7 @@ export function convert_html_to_text(html: string): string {
 
     return (content.textContent ?? "").replace(
         /\n{3,}/g,
-        "\n\n",
+        "\n\n"
     ).trim();
 }
 
@@ -67,7 +67,7 @@ export function get_gmail_parts(payload: unknown): Record<string, unknown>[] {
 
 function get_header(
     payload: Record<string, unknown>,
-    name: string,
+    name: string
 ): string {
     const header = read_objects(payload.headers).find((candidate) => read_string(candidate.name).toLowerCase() === name);
 
@@ -76,7 +76,7 @@ function get_header(
 
 export function create_email_identity(
     account: EmailAccount,
-    message_id: string,
+    message_id: string
 ): string {
     const mailbox = (account.account_address || account.id).toLowerCase();
 
@@ -93,23 +93,23 @@ export function read_email_identity(identity: string): { provider: string; mailb
     return {
         provider,
         mailbox: decodeURIComponent(mailbox),
-        message_id: decodeURIComponent(message_id),
+        message_id: decodeURIComponent(message_id)
     };
 }
 
 export function escape_email_text(value: string): string {
     return value.replaceAll(
         "\u0000",
-        "",
+        ""
     ).replace(
         /[\\`*_{}()[\]#+.!<>|~$=^-]/g,
-        "\\$&",
+        "\\$&"
     );
 }
 
 export function parse_email_capture(
     account: EmailAccount,
-    message: Record<string, unknown>,
+    message: Record<string, unknown>
 ): CaptureInput {
     const message_id = read_string(message.id);
 
@@ -135,12 +135,12 @@ export function parse_email_capture(
 
         title = get_header(
             payload,
-            "subject",
+            "subject"
         ) || "Untitled email";
 
         sender = get_header(
             payload,
-            "from",
+            "from"
         );
 
         const timestamp_ms = Number(message.internalDate);
@@ -151,7 +151,7 @@ export function parse_email_capture(
 
         body = read_string(
             content.content,
-            read_string(message.bodyPreview),
+            read_string(message.bodyPreview)
         );
 
         if (read_string(content.contentType).toLowerCase() === "html") {
@@ -160,7 +160,7 @@ export function parse_email_capture(
 
         title = read_string(
             message.subject,
-            "Untitled email",
+            "Untitled email"
         );
 
         const address = read_object(read_object(message.from).emailAddress);
@@ -173,10 +173,10 @@ export function parse_email_capture(
 
     const normalized_title = title.replaceAll(
         "\u0000",
-        "",
+        ""
     ).replace(
         /\s+/g,
-        " ",
+        " "
     ).trim();
     let display_title = "";
 
@@ -192,19 +192,19 @@ export function parse_email_capture(
 
     const safe_sender = sender.replace(
         /[\r\n]+/g,
-        " ",
+        " "
     ).slice(
         0,
-        MAX_EMAIL_HEADER_CHARACTERS,
+        MAX_EMAIL_HEADER_CHARACTERS
     );
     const full_subject = title.slice(
         0,
-        MAX_EMAIL_HEADER_CHARACTERS,
+        MAX_EMAIL_HEADER_CHARACTERS
     );
 
     const message_body = body.slice(
         0,
-        MAX_EMAIL_BODY_CHARACTERS,
+        MAX_EMAIL_BODY_CHARACTERS
     );
 
     return {
@@ -216,14 +216,14 @@ export function parse_email_capture(
         source_id: `email:${account.provider}:${encodeURIComponent((account.account_address || account.id).toLowerCase())}`,
         external_id: create_email_identity(
             account,
-            message_id,
-        ),
+            message_id
+        )
     };
 }
 
 export function get_email_attachment_descriptors(
     provider: "gmail" | "outlook",
-    response: Record<string, unknown>,
+    response: Record<string, unknown>
 ): EmailAttachmentDescriptor[] {
     if (provider === "gmail") {
         return get_gmail_parts(response.payload).filter((part) => read_string(part.filename)).map((part) => {
@@ -235,9 +235,9 @@ export function get_email_attachment_descriptors(
                 size_bytes: Number(body.size) || 0,
                 content_type: read_string(
                     part.mimeType,
-                    "application/octet-stream",
+                    "application/octet-stream"
                 ),
-                ...(typeof body.data === "string" ? { data: body.data } : {}),
+                ...(typeof body.data === "string" ? { data: body.data } : {})
             };
         });
     }
@@ -246,13 +246,13 @@ export function get_email_attachment_descriptors(
         id: read_string(attachment.id),
         name: read_string(
             attachment.name,
-            "attachment",
+            "attachment"
         ),
         size_bytes: Number(attachment.size) || 0,
         content_type: read_string(
             attachment.contentType,
-            "application/octet-stream",
+            "application/octet-stream"
         ),
-        ...(typeof attachment.contentBytes === "string" ? { data: attachment.contentBytes } : {}),
+        ...(typeof attachment.contentBytes === "string" ? { data: attachment.contentBytes } : {})
     }));
 }

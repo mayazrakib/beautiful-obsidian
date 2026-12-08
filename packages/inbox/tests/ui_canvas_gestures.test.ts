@@ -13,9 +13,9 @@ vi.mock(
     "obsidian",
     async (load_original) => ({
         ...await load_original<typeof import("obsidian")>(),
-        setIcon: vi.fn(),
+        setIcon: vi.fn()
 
-    }),
+    })
 );
 
 const OWNERS: Component[] = [];
@@ -28,17 +28,17 @@ function create_fixture() {
     let sequence = 0;
     vi.spyOn(
         window,
-        "requestAnimationFrame",
+        "requestAnimationFrame"
     ).mockImplementation((callback) => {
         callbacks.set(
             ++sequence,
-            callback,
+            callback
         );
         return sequence;
     });
     vi.spyOn(
         window,
-        "cancelAnimationFrame",
+        "cancelAnimationFrame"
     ).mockImplementation((id) => { callbacks.delete(id); });
     const item: InboxItem = {
         id: "capture_1",
@@ -49,7 +49,7 @@ function create_fixture() {
         captured_at: "2026-10-25T10:00:00Z",
         tags: [],
         preview: "Preview",
-        revision: "revision_1",
+        revision: "revision_1"
 
     };
     const configuration = new Map<
@@ -58,11 +58,11 @@ function create_fixture() {
     >();
     const write = vi.fn((
         key: string,
-        value: unknown,
+        value: unknown
     ) => {
         configuration.set(
             key,
-            structuredClone(value),
+            structuredClone(value)
         );
     });
     const listeners = new Map<
@@ -72,26 +72,26 @@ function create_fixture() {
     const workspace = {
         on: vi.fn((
             event: string,
-            callback: () => void,
+            callback: () => void
         ) => {
             listeners.set(
                 event,
-                callback,
+                callback
             );
             return { event };
         }),
-        offref: vi.fn((reference: { event: string }) => { listeners.delete(reference.event); }),
+        offref: vi.fn((reference: { event: string }) => { listeners.delete(reference.event); })
 
     };
     const host = {
         app: { workspace },
         repository: {
             get_item: () => item,
-            list_attachments: async () => [],
+            list_attachments: async () => []
 
         },
         get_settings: () => DEFAULT_SETTINGS,
-        notify: vi.fn(),
+        notify: vi.fn()
 
     } as unknown as InboxHost;
     const owner = new Component();
@@ -102,7 +102,7 @@ function create_fixture() {
     const canvas = new InboxCanvas(
         create_surface(
             owner,
-            container,
+            container
         ),
         host,
         {
@@ -110,9 +110,9 @@ function create_fixture() {
             write,
             selected: new Set(),
             on_selection: vi.fn(),
-            on_open: vi.fn(),
+            on_open: vi.fn()
 
-        },
+        }
     );
     const captured = new Set<number>();
     Object.assign(
@@ -120,9 +120,9 @@ function create_fixture() {
         {
             setPointerCapture: (id: number) => { captured.add(id); },
             hasPointerCapture: (id: number) => captured.has(id),
-            releasePointerCapture: (id: number) => { captured.delete(id); },
+            releasePointerCapture: (id: number) => { captured.delete(id); }
 
-        },
+        }
     );
     const flush = () => {
         const pending = [...callbacks.values()];
@@ -132,7 +132,7 @@ function create_fixture() {
     canvas.set_groups([{
         key: "all",
         label: "",
-        items: [item],
+        items: [item]
 
     }]);
     flush();
@@ -142,7 +142,7 @@ function create_fixture() {
         x: Number.parseFloat(card.style.left),
         y: Number.parseFloat(card.style.top),
         width: Number.parseFloat(card.style.width),
-        height: Number.parseFloat(card.style.height),
+        height: Number.parseFloat(card.style.height)
 
     };
     const handle = (mode: "move" | "resize") => {
@@ -170,7 +170,7 @@ function create_fixture() {
         owner,
         configuration,
         workspace,
-        emit_theme: () => listeners.get("css-change")?.(),
+        emit_theme: () => listeners.get("css-change")?.()
 
     };
 }
@@ -180,7 +180,7 @@ function send_pointer(
     type: string,
     x: number,
     y: number,
-    should_snap = false,
+    should_snap = false
 ): void {
     const event = new MouseEvent(
         type,
@@ -191,14 +191,14 @@ function send_pointer(
             buttons: type === "pointerup" ? 0 : 1,
             clientX: x,
             clientY: y,
-            shiftKey: should_snap,
+            shiftKey: should_snap
 
-        },
+        }
     );
     Object.defineProperty(
         event,
         "pointerId",
-        { value: 7 },
+        { value: 7 }
     );
     target.dispatchEvent(event);
 }
@@ -220,13 +220,13 @@ describe(
                     fixture.handle("move"),
                     "pointerdown",
                     100,
-                    100,
+                    100
                 );
                 for (let index = 1; index <= 40; index++) send_pointer(
                     fixture.canvas.element,
                     "pointermove",
                     100 + index + 0.25,
-                    111.5,
+                    111.5
                 );
                 expect(fixture.callbacks.size).toBe(1);
                 expect(fixture.card.style.transform).toBe("");
@@ -239,12 +239,12 @@ describe(
                     fixture.canvas.element,
                     "pointerup",
                     140.25,
-                    111.5,
+                    111.5
                 );
                 expect(fixture.saved()?.x).toBe(fixture.original.x + 40.25);
                 expect(fixture.saved()?.y).toBe(fixture.original.y + 11.5);
                 expect(fixture.write).toHaveBeenCalledTimes(1);
-            },
+            }
         );
 
         it(
@@ -255,26 +255,26 @@ describe(
                     fixture.handle("move"),
                     "pointerdown",
                     100,
-                    100,
+                    100
                 );
                 send_pointer(
                     fixture.canvas.element,
                     "pointermove",
                     105,
-                    105,
+                    105
                 );
                 send_pointer(
                     fixture.canvas.element,
                     "pointerup",
                     129.25,
                     121.5,
-                    true,
+                    true
                 );
                 expect(fixture.saved()?.x).toBe(64);
                 expect(fixture.saved()?.y).toBe(48);
                 expect(fixture.card.style.transform).toBe("");
                 expect(fixture.write).toHaveBeenCalledTimes(1);
-            },
+            }
         );
 
         it(
@@ -285,13 +285,13 @@ describe(
                     fixture.handle("resize"),
                     "pointerdown",
                     100,
-                    100,
+                    100
                 );
                 send_pointer(
                     fixture.canvas.element,
                     "pointermove",
                     119.25,
-                    127.5,
+                    127.5
                 );
                 fixture.flush();
                 expect(fixture.card.style.width).toBe(`${fixture.original.width + 19.25}px`);
@@ -300,14 +300,14 @@ describe(
                     "keydown",
                     {
                         key: "Escape",
-                        bubbles: true,
+                        bubbles: true
 
-                    },
+                    }
                 ));
                 expect(fixture.card.style.width).toBe(`${fixture.original.width}px`);
                 expect(fixture.card.style.height).toBe(`${fixture.original.height}px`);
                 expect(fixture.write).not.toHaveBeenCalled();
-            },
+            }
         );
 
         it(
@@ -318,13 +318,13 @@ describe(
                     fixture.handle("move"),
                     "pointerdown",
                     100,
-                    100,
+                    100
                 );
                 send_pointer(
                     fixture.canvas.element,
                     "pointermove",
                     117.25,
-                    119.5,
+                    119.5
                 );
                 fixture.canvas.set_groups([{
                     key: "all",
@@ -332,9 +332,9 @@ describe(
                     items: [{
                         ...fixture.item,
                         title: "Background update",
-                        revision: "revision_2",
+                        revision: "revision_2"
 
-                    }],
+                    }]
 
                 }]);
                 fixture.flush();
@@ -344,12 +344,12 @@ describe(
                     fixture.canvas.element,
                     "pointerup",
                     117.25,
-                    119.5,
+                    119.5
                 );
                 fixture.flush();
                 expect(fixture.canvas.element.textContent).toContain("Background update");
                 expect(fixture.saved()?.x).toBe(fixture.original.x + 17.25);
-            },
+            }
         );
 
         it(
@@ -363,24 +363,24 @@ describe(
                     fillStyle: "",
                     globalAlpha: 1,
                     font: "",
-                    textAlign: "",
+                    textAlign: ""
 
                 };
                 vi.spyOn(
                     HTMLCanvasElement.prototype,
-                    "getContext",
+                    "getContext"
                 ).mockReturnValue(context as unknown as CanvasRenderingContext2D);
                 const fixture = create_fixture();
                 fixture.canvas.element.style.setProperty(
                     "--text-muted",
-                    "rgb(1, 2, 3)",
+                    "rgb(1, 2, 3)"
                 );
                 fixture.canvas.zoom_by(0.1);
                 fixture.flush();
                 expect(context.fillStyle).toBe("rgb(1, 2, 3)");
                 fixture.canvas.element.style.setProperty(
                     "--text-muted",
-                    "rgb(4, 5, 6)",
+                    "rgb(4, 5, 6)"
                 );
                 fixture.emit_theme();
                 expect(fixture.callbacks.size).toBe(1);
@@ -390,7 +390,7 @@ describe(
                 expect(fixture.workspace.offref).toHaveBeenCalledExactlyOnceWith({ event: "css-change" });
                 fixture.emit_theme();
                 expect(fixture.callbacks.size).toBe(0);
-            },
+            }
         );
 
         it(
@@ -401,19 +401,19 @@ describe(
                     fixture.handle("move"),
                     "pointerdown",
                     100,
-                    100,
+                    100
                 );
                 send_pointer(
                     fixture.canvas.element,
                     "pointermove",
                     180,
-                    130,
+                    130
                 );
                 fixture.owner.unload();
                 fixture.flush();
                 expect(fixture.write).not.toHaveBeenCalled();
                 expect(fixture.canvas.element.isConnected).toBe(false);
-            },
+            }
         );
-    },
+    }
 );

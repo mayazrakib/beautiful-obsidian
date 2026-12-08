@@ -11,13 +11,13 @@ export default typescript.config(
         languageOptions: {
             globals: {
                 ...globals.node,
-                ...globals.browser,
+                ...globals.browser
             }
         },
         rules: {
             "no-trailing-spaces": "error",
             "eol-last": ["error", "always"],
-            "no-multiple-empty-lines": ["error", { max: 1 }],
-        },
-    },
+            "no-multiple-empty-lines": ["error", { max: 1 }]
+        }
+    }
 );

@@ -32,7 +32,7 @@ export interface FeedbackOptions {
 
 export function create_toolbar(
     parent: DesignSurface,
-    label: string,
+    label: string
 ): ToolbarRegions {
     require_label(label);
 
@@ -40,24 +40,24 @@ export function create_toolbar(
 
     surface.element.setAttribute(
         "role",
-        "group",
+        "group"
     );
 
     surface.element.setAttribute(
         "aria-label",
-        label,
+        label
     );
 
     return {
         surface,
         filters: surface.create_region("beautiful_toolbar_filters"),
-        actions: surface.create_region("beautiful_toolbar_actions"),
+        actions: surface.create_region("beautiful_toolbar_actions")
     };
 }
 
 export function create_record_row(
     parent: DesignSurface,
-    options: RecordRowOptions,
+    options: RecordRowOptions
 ): RecordRowRegions {
     require_label(options.title);
 
@@ -85,13 +85,13 @@ export function create_record_row(
     return {
         surface,
         content,
-        actions: surface.create_region("beautiful_record_actions"),
+        actions: surface.create_region("beautiful_record_actions")
     };
 }
 
 export function create_detail_section(
     parent: DesignSurface,
-    title: string,
+    title: string
 ): DesignSurface {
     require_label(title);
 
@@ -105,7 +105,7 @@ export function create_detail_section(
 
 export function create_empty_state(
     parent: DesignSurface,
-    options: EmptyStateOptions,
+    options: EmptyStateOptions
 ): DesignSurface {
     require_label(options.title);
 
@@ -119,7 +119,7 @@ export function create_empty_state(
 
     surface.element.append(
         heading,
-        description,
+        description
     );
 
     return surface;
@@ -127,7 +127,7 @@ export function create_empty_state(
 
 export function create_feedback(
     parent: DesignSurface,
-    options: FeedbackOptions,
+    options: FeedbackOptions
 ): DesignSurface {
     require_label(options.message);
 
@@ -136,12 +136,12 @@ export function create_feedback(
 
     surface.element.setAttribute(
         "role",
-        options.state === "error" ? "alert" : "status",
+        options.state === "error" ? "alert" : "status"
     );
 
     surface.element.setAttribute(
         "aria-atomic",
-        "true",
+        "true"
     );
 
     surface.element.textContent = options.message;

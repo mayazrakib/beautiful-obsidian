@@ -23,14 +23,14 @@ export interface CheckboxOptions {
 
 export function create_text_area(
     surface: DesignSurface,
-    options: TextAreaOptions,
+    options: TextAreaOptions
 ): TextAreaComponent {
     require_label(options.label);
     const input = new TextAreaComponent(surface.element);
 
     input.inputEl.setAttribute(
         "aria-label",
-        options.label,
+        options.label
     );
 
     input.inputEl.rows = options.rows ?? 4;
@@ -40,7 +40,7 @@ export function create_text_area(
 
     input.onChange(bind_callback(
         surface,
-        options.on_change,
+        options.on_change
     ));
 
     surface.register(() => input.inputEl.remove());
@@ -50,7 +50,7 @@ export function create_text_area(
 
 export function create_checkbox(
     surface: DesignSurface,
-    options: CheckboxOptions,
+    options: CheckboxOptions
 ): HTMLInputElement {
     require_label(options.label);
     const checkbox = surface.element.ownerDocument.createElement("input");
@@ -60,7 +60,7 @@ export function create_checkbox(
 
     checkbox.setAttribute(
         "aria-label",
-        options.label,
+        options.label
     );
 
     surface.element.append(checkbox);
@@ -68,7 +68,7 @@ export function create_checkbox(
     surface.registerDomEvent(
         checkbox,
         "change",
-        () => options.on_change(checkbox.checked),
+        () => options.on_change(checkbox.checked)
     );
 
     return checkbox;

@@ -21,7 +21,7 @@ describe(
                 expect(load_settings({ default_tags: ["invalid tag"] }).default_tags).toEqual([]);
                 expect(validate_vault_folder("Beautiful\\Inbox/")).toBe("Beautiful/Inbox");
                 expect(validate_vault_folder("")).toBe("");
-            },
+            }
         );
 
         it(
@@ -35,7 +35,7 @@ describe(
                     should_show_grid: true,
                     snap_grid_size: 100,
                     import_limit: NaN,
-                    base_folder: "../escape",
+                    base_folder: "../escape"
 
                 });
                 expect(settings.card_columns).toBe(1);
@@ -44,7 +44,7 @@ describe(
                 expect(settings.snap_grid_size).toBe(64);
                 expect(settings.import_limit).toBe(500);
                 expect(settings.base_folder).toBe("Beautiful/Inbox");
-            },
+            }
         );
 
         it(
@@ -58,9 +58,9 @@ describe(
                         client_id: "public-app-id",
                         access_token: "sensitive-access",
                         refresh_token: "sensitive-refresh",
-                        secret_id: "beautiful-inbox-account-id",
+                        secret_id: "beautiful-inbox-account-id"
 
-                    }],
+                    }]
 
                 });
                 const serialized = JSON.stringify(settings);
@@ -68,7 +68,7 @@ describe(
                 expect(serialized).not.toContain("should-never-be-saved");
                 expect(settings.email_accounts[0]?.secret_id).toBe("beautiful-inbox-account-id");
                 expect(settings.email_accounts[0]?.initial_days).toBe(7);
-            },
+            }
         );
-    },
+    }
 );

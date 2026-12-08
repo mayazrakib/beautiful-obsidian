@@ -15,7 +15,7 @@ import {
     create_surface,
     create_text_input,
     create_toggle,
-    create_toolbar,
+    create_toolbar
 } from "../../design/src/index";
 import type { DesignSurface } from "../../design/src/index";
 
@@ -45,7 +45,7 @@ class GalleryView extends ItemView {
 
         this.surface = create_surface(
             this,
-            this.contentEl,
+            this.contentEl
         );
 
         const intro = this.contentEl.ownerDocument.createElement("p");
@@ -58,20 +58,20 @@ class GalleryView extends ItemView {
     private render_controls(surface: DesignSurface): void {
         const section = create_detail_section(
             surface,
-            "Native controls",
+            "Native controls"
         );
 
         const toolbar = create_toolbar(
             section,
-            "Example controls",
+            "Example controls"
         );
 
         create_button(
             toolbar.actions,
             {
                 label: "Default button",
-                on_click: () => new Notice("Default action selected."),
-            },
+                on_click: () => new Notice("Default action selected.")
+            }
         );
 
         create_button(
@@ -79,8 +79,8 @@ class GalleryView extends ItemView {
             {
                 label: "Primary action",
                 is_primary: true,
-                on_click: () => new Notice("Primary action selected."),
-            },
+                on_click: () => new Notice("Primary action selected.")
+            }
         );
 
         create_button(
@@ -88,8 +88,8 @@ class GalleryView extends ItemView {
             {
                 label: "Disabled",
                 is_disabled: true,
-                on_click: () => { },
-            },
+                on_click: () => { }
+            }
         );
 
         create_icon_button(
@@ -97,8 +97,8 @@ class GalleryView extends ItemView {
             {
                 label: "Open example dialog",
                 icon: "panel-top",
-                on_click: () => this.open_dialog(),
-            },
+                on_click: () => this.open_dialog()
+            }
         );
 
         const menu = create_menu(
@@ -106,8 +106,8 @@ class GalleryView extends ItemView {
             [{
                 label: "Example menu action",
                 icon: "check",
-                on_click: () => new Notice("Menu action selected."),
-            }],
+                on_click: () => new Notice("Menu action selected.")
+            }]
         );
 
         const menu_button = create_button(
@@ -119,10 +119,10 @@ class GalleryView extends ItemView {
 
                     menu.showAtPosition({
                         x: bounds.left,
-                        y: bounds.bottom,
+                        y: bounds.bottom
                     });
-                },
-            },
+                }
+            }
         );
 
         create_text_input(
@@ -130,8 +130,8 @@ class GalleryView extends ItemView {
             {
                 label: "Search examples",
                 placeholder: "Search examples",
-                on_change: () => { },
-            },
+                on_change: () => { }
+            }
         );
 
         create_dropdown(
@@ -141,10 +141,10 @@ class GalleryView extends ItemView {
                 value: "all",
                 options: {
                     all: "All examples",
-                    active: "Active examples",
+                    active: "Active examples"
                 },
-                on_change: () => { },
-            },
+                on_change: () => { }
+            }
         );
 
         create_toggle(
@@ -152,16 +152,16 @@ class GalleryView extends ItemView {
             {
                 label: "Standalone toggle example",
                 value: true,
-                on_change: () => { },
-            },
+                on_change: () => { }
+            }
         );
 
         create_setting_row(
             section,
             {
                 name: "Setting row",
-                description: "Uses Obsidian's standard setting layout and controls.",
-            },
+                description: "Uses Obsidian's standard setting layout and controls."
+            }
         ).addToggle((toggle) => toggle.setValue(true));
 
         create_setting_row(
@@ -169,15 +169,15 @@ class GalleryView extends ItemView {
             {
                 name: "Disabled setting",
                 description: "The setting and its control are disabled.",
-                is_disabled: true,
-            },
+                is_disabled: true
+            }
         ).addText((input) => input.setValue("Unavailable").setDisabled(true));
     }
 
     private render_patterns(surface: DesignSurface): void {
         const section = create_detail_section(
             surface,
-            "Layout and feedback patterns",
+            "Layout and feedback patterns"
         );
 
         const row = create_record_row(
@@ -185,24 +185,24 @@ class GalleryView extends ItemView {
             {
                 title: "Example record",
                 metadata: "Supporting information stays with the record.",
-                status: "Ready",
-            },
+                status: "Ready"
+            }
         );
 
         create_button(
             row.actions,
             {
                 label: "Open details",
-                on_click: () => this.open_dialog(),
-            },
+                on_click: () => this.open_dialog()
+            }
         );
 
         create_empty_state(
             section,
             {
                 title: "Nothing here yet",
-                description: "An empty state explains what to do next.",
-            },
+                description: "An empty state explains what to do next."
+            }
         );
 
         for (const state of ["loading", "success", "error", "info"] as const) {
@@ -210,8 +210,8 @@ class GalleryView extends ItemView {
                 section,
                 {
                     state,
-                    message: `${state.charAt(0).toUpperCase()}${state.slice(1)}: example feedback with a readable message.`,
-                },
+                    message: `${state.charAt(0).toUpperCase()}${state.slice(1)}: example feedback with a readable message.`
+                }
             );
         }
     }
@@ -226,8 +226,8 @@ class GalleryView extends ItemView {
                     {
                         label: "Example name",
                         placeholder: "Enter a name",
-                        on_change: () => { },
-                    },
+                        on_change: () => { }
+                    }
                 );
 
                 create_button(
@@ -235,10 +235,10 @@ class GalleryView extends ItemView {
                     {
                         label: "Done",
                         is_primary: true,
-                        on_click: () => modal.close(),
-                    },
+                        on_click: () => modal.close()
+                    }
                 );
-            },
+            }
         );
 
         this.surface?.register(() => modal.close());
@@ -255,7 +255,7 @@ export default class BeautifulGalleryPlugin extends Plugin {
     onload(): void {
         this.registerView(
             VIEW_TYPE,
-            (leaf) => new GalleryView(leaf),
+            (leaf) => new GalleryView(leaf)
         );
 
         this.addCommand({
@@ -268,12 +268,12 @@ export default class BeautifulGalleryPlugin extends Plugin {
                 if (!existing_leaf) {
                     await leaf.setViewState({
                         type: VIEW_TYPE,
-                        active: true,
+                        active: true
                     });
                 }
 
                 await this.app.workspace.revealLeaf(leaf);
-            },
+            }
         });
     }
 }

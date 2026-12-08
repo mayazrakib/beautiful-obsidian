@@ -68,14 +68,14 @@ const UNSAFE_KEYS = new Set(["__proto__", "prototype", "constructor"]);
 function clamp_number(
     value: number,
     minimum: number,
-    maximum: number,
+    maximum: number
 ): number {
     return Math.min(
         maximum,
         Math.max(
             minimum,
-            value,
-        ),
+            value
+        )
     );
 }
 
@@ -97,23 +97,23 @@ function normalize_frame(frame: CanvasFrame): CanvasFrame {
         x: clamp_number(
             Number.isFinite(frame.x) ? frame.x : 0,
             -COORDINATE_LIMIT,
-            COORDINATE_LIMIT,
+            COORDINATE_LIMIT
         ),
         y: clamp_number(
             Number.isFinite(frame.y) ? frame.y : 0,
             -COORDINATE_LIMIT,
-            COORDINATE_LIMIT,
+            COORDINATE_LIMIT
         ),
         width: clamp_number(
             Number.isFinite(frame.width) ? frame.width : DEFAULT_WIDTH,
             MINIMUM_WIDTH,
-            MAXIMUM_SIZE,
+            MAXIMUM_SIZE
         ),
         height: clamp_number(
             Number.isFinite(frame.height) ? frame.height : DEFAULT_HEIGHT,
             MINIMUM_HEIGHT,
-            MAXIMUM_SIZE,
-        ),
+            MAXIMUM_SIZE
+        )
     };
 }
 
@@ -148,7 +148,7 @@ export function parse_canvas_layout(value: unknown): Map<
     for (const id in document.cards) {
         if (!Object.prototype.hasOwnProperty.call(
             document.cards,
-            id,
+            id
         )) {
             continue;
         }
@@ -165,7 +165,7 @@ export function parse_canvas_layout(value: unknown): Map<
         if (is_safe_id(id) && is_finite_frame(frame)) {
             layout.set(
                 id,
-                normalize_frame(frame),
+                normalize_frame(frame)
             );
         }
     }
@@ -189,7 +189,7 @@ export function serialize_canvas_layout(layout: ReadonlyMap<
 
     for (const [id, frame] of [...layout].sort((
         [first],
-        [second],
+        [second]
     ) => first.localeCompare(second))) {
         if (is_safe_id(id) && is_finite_frame(frame)) {
             cards[id] = normalize_frame(frame);
@@ -198,13 +198,13 @@ export function serialize_canvas_layout(layout: ReadonlyMap<
 
     return {
         version: 1,
-        cards,
+        cards
     };
 }
 
 function does_intersect(
     first: CanvasFrame,
-    second: CanvasFrame,
+    second: CanvasFrame
 ): boolean {
     return first.x < second.x + second.width && first.x + first.width > second.x && first.y < second.y + second.height && first.y + first.height > second.y;
 }
@@ -222,7 +222,7 @@ function get_cell_bounds(frame: CanvasFrame): { left: number; top: number; right
         top,
         right,
         bottom,
-        count,
+        count
     };
 }
 
@@ -249,7 +249,7 @@ export class CanvasSpatialIndex {
             seen.add(node.item.id);
             this.order.set(
                 node,
-                this.nodes.length,
+                this.nodes.length
             );
             this.nodes.push(node);
             const bounds = get_cell_bounds(node.frame);
@@ -266,7 +266,7 @@ export class CanvasSpatialIndex {
                     bucket.push(node);
                     this.cells.set(
                         key,
-                        bucket,
+                        bucket
                     );
                 }
             }
@@ -283,7 +283,7 @@ export class CanvasSpatialIndex {
         if (bounds.count > MAXIMUM_QUERY_CELLS) {
             return this.nodes.filter((node) => does_intersect(
                 node.frame,
-                rectangle,
+                rectangle
             ));
         }
 
@@ -299,10 +299,10 @@ export class CanvasSpatialIndex {
 
         return [...candidates].filter((node) => does_intersect(
             node.frame,
-            rectangle,
+            rectangle
         )).sort((
             first,
-            second,
+            second
         ) => (this.order.get(first) ?? 0) - (this.order.get(second) ?? 0));
     }
 }
@@ -313,7 +313,7 @@ function get_bounds(frames: readonly CanvasFrame[]): CanvasFrame {
             x: 0,
             y: 0,
             width: 0,
-            height: 0,
+            height: 0
         };
     }
 
@@ -325,19 +325,19 @@ function get_bounds(frames: readonly CanvasFrame[]): CanvasFrame {
     for (const frame of frames) {
         left = Math.min(
             left,
-            frame.x,
+            frame.x
         );
         top = Math.min(
             top,
-            frame.y,
+            frame.y
         );
         right = Math.max(
             right,
-            frame.x + frame.width,
+            frame.x + frame.width
         );
         bottom = Math.max(
             bottom,
-            frame.y + frame.height,
+            frame.y + frame.height
         );
     }
 
@@ -345,7 +345,7 @@ function get_bounds(frames: readonly CanvasFrame[]): CanvasFrame {
         x: left,
         y: top,
         width: right - left,
-        height: bottom - top,
+        height: bottom - top
     };
 }
 
@@ -357,22 +357,22 @@ export function create_canvas_geometry(
     >,
     columns: number,
     default_width = DEFAULT_WIDTH,
-    default_height = DEFAULT_HEIGHT,
+    default_height = DEFAULT_HEIGHT
 ): CanvasGeometry {
     const defaults = normalize_frame({
         x: 0,
         y: 0,
         width: default_width,
-        height: default_height,
+        height: default_height
     });
     const block_height = Math.max(
         1,
-        Math.floor((COORDINATE_LIMIT - CANVAS_PADDING - defaults.height) / (defaults.height + CARD_GAP)),
+        Math.floor((COORDINATE_LIMIT - CANVAS_PADDING - defaults.height) / (defaults.height + CARD_GAP))
     ) * (defaults.height + CARD_GAP);
     const column_count = Number.isFinite(columns) ? clamp_number(
         Math.floor(columns),
         1,
-        32,
+        32
     ) : 3;
     const manual_nodes: CanvasNode[] = [];
     const seen_manual = new Set<string>();
@@ -387,7 +387,7 @@ export function create_canvas_geometry(
                     item,
                     frame: normalize_frame(frame),
                     group_key: group.key,
-                    group_label: group.label,
+                    group_label: group.label
                 });
             }
         }
@@ -426,7 +426,7 @@ export function create_canvas_geometry(
                         x: CANVAS_PADDING + ((slot % column_count) + block * column_count) * (defaults.width + CARD_GAP),
                         y: CANVAS_PADDING + (natural_y - CANVAS_PADDING) % block_height,
                         width: defaults.width,
-                        height: defaults.height,
+                        height: defaults.height
                     };
                     slot++;
                 } while (manual_index.query(frame).length > 0);
@@ -435,7 +435,7 @@ export function create_canvas_geometry(
                     item,
                     frame,
                     group_key: group.key,
-                    group_label: group.label,
+                    group_label: group.label
                 };
             } else {
                 slot++;
@@ -445,7 +445,7 @@ export function create_canvas_geometry(
             group_nodes.push(node);
             by_id.set(
                 item.id,
-                node,
+                node
             );
         }
 
@@ -458,12 +458,12 @@ export function create_canvas_geometry(
                     x: bounds.x,
                     y: bounds.y - label_height,
                     width: bounds.width,
-                    height: bounds.height + label_height,
-                },
+                    height: bounds.height + label_height
+                }
             });
             group_top += label_height + Math.max(
                 1,
-                Math.ceil(slot / column_count),
+                Math.ceil(slot / column_count)
             ) * (defaults.height + CARD_GAP) + GROUP_GAP;
         }
     }
@@ -473,7 +473,7 @@ export function create_canvas_geometry(
         bounds: get_bounds(group_regions.map((group) => group.frame)),
         groups: group_regions,
         by_id,
-        index: new CanvasSpatialIndex(nodes),
+        index: new CanvasSpatialIndex(nodes)
     };
 }
 
@@ -482,7 +482,7 @@ function find_axis_snap(
     targets: readonly number[],
     threshold: number,
     grid_delta: number,
-    has_grid: boolean,
+    has_grid: boolean
 ): AxisSnap {
     let best: AxisSnap = { delta: grid_delta };
     let nearest = has_grid ? Math.abs(grid_delta) : Infinity;
@@ -496,7 +496,7 @@ function find_axis_snap(
                 nearest = distance;
                 best = {
                     delta,
-                    value,
+                    value
                 };
             }
         }
@@ -510,13 +510,13 @@ export function snap_frame(
     other_frames: readonly CanvasFrame[],
     grid_size: number,
     threshold_world: number,
-    is_resize = false,
+    is_resize = false
 ): { frame: CanvasFrame; guides: SnapGuide[] } {
     const normalized = normalize_frame(frame);
     const grid = Number.isFinite(grid_size) && grid_size > 0 ? grid_size : 0;
     const threshold = Number.isFinite(threshold_world) ? Math.max(
         0,
-        threshold_world,
+        threshold_world
     ) : 0;
     const horizontal_targets: number[] = [];
     const vertical_targets: number[] = [];
@@ -526,12 +526,12 @@ export function snap_frame(
             horizontal_targets.push(
                 other.x,
                 other.x + other.width / 2,
-                other.x + other.width,
+                other.x + other.width
             );
             vertical_targets.push(
                 other.y,
                 other.y + other.height / 2,
-                other.y + other.height,
+                other.y + other.height
             );
         }
     }
@@ -547,20 +547,20 @@ export function snap_frame(
         horizontal_targets,
         threshold,
         grid_x_delta,
-        grid > 0,
+        grid > 0
     );
     const vertical = find_axis_snap(
         vertical_anchors,
         vertical_targets,
         threshold,
         grid_y_delta,
-        grid > 0,
+        grid > 0
     );
     const snapped = normalize_frame({
         x: normalized.x + (is_resize ? 0 : horizontal.delta),
         y: normalized.y + (is_resize ? 0 : vertical.delta),
         width: normalized.width + (is_resize ? horizontal.delta : 0),
-        height: normalized.height + (is_resize ? vertical.delta : 0),
+        height: normalized.height + (is_resize ? vertical.delta : 0)
     });
     const guides: SnapGuide[] = [];
     const applied_x = is_resize ? snapped.width - normalized.width : snapped.x - normalized.x;
@@ -569,56 +569,56 @@ export function snap_frame(
     if (horizontal.value !== undefined && Math.abs(applied_x - horizontal.delta) < 0.001) {
         guides.push({
             axis: "x",
-            value: horizontal.value,
+            value: horizontal.value
         });
     }
 
     if (vertical.value !== undefined && Math.abs(applied_y - vertical.delta) < 0.001) {
         guides.push({
             axis: "y",
-            value: vertical.value,
+            value: vertical.value
         });
     }
 
     return {
         frame: snapped,
-        guides,
+        guides
     };
 }
 
 export function fit_camera(
     bounds: CanvasFrame,
     viewport_width: number,
-    viewport_height: number,
+    viewport_height: number
 ): CanvasCamera {
     if (!is_finite_frame(bounds) || bounds.width <= 0 || bounds.height <= 0 || !Number.isFinite(viewport_width) || !Number.isFinite(viewport_height) || viewport_width <= 0 || viewport_height <= 0) {
         return {
             x: CANVAS_PADDING,
             y: CANVAS_PADDING,
-            zoom: 1,
+            zoom: 1
         };
     }
 
     const available_width = Math.max(
         1,
-        viewport_width - CANVAS_PADDING * 2,
+        viewport_width - CANVAS_PADDING * 2
     );
     const available_height = Math.max(
         1,
-        viewport_height - CANVAS_PADDING * 2,
+        viewport_height - CANVAS_PADDING * 2
     );
     const zoom = clamp_number(
         Math.min(
             available_width / bounds.width,
-            available_height / bounds.height,
+            available_height / bounds.height
         ),
         MINIMUM_ZOOM,
-        MAXIMUM_ZOOM,
+        MAXIMUM_ZOOM
     );
 
     return {
         x: (viewport_width - bounds.width * zoom) / 2 - bounds.x * zoom,
         y: (viewport_height - bounds.height * zoom) / 2 - bounds.y * zoom,
-        zoom,
+        zoom
     };
 }

@@ -8,7 +8,7 @@ import {
     MAX_INTERACTIVE_CARDS,
     resolve_active_item_id,
     select_interactive_nodes,
-    should_render_overview,
+    should_render_overview
 } from "../src/ui/collection_model";
 
 function create_item(index: number): InboxItem {
@@ -21,7 +21,7 @@ function create_item(index: number): InboxItem {
         captured_at: "2026-10-25T10:00:00Z",
         tags: index % 2 ? ["research"] : [],
         preview: `Preview ${index}`,
-        revision: "1",
+        revision: "1"
     };
 }
 
@@ -37,9 +37,9 @@ describe(
                         { length: 6 },
                         (
                             _value,
-                            index,
-                        ) => create_item(index),
-                    ),
+                            index
+                        ) => create_item(index)
+                    )
                 }];
 
                 const cache = new Map<string, { revision: string; text: string; }>();
@@ -49,13 +49,13 @@ describe(
                     "research preview",
                     "unprocessed",
                     "link",
-                    cache,
+                    cache
                 );
 
                 expect(filtered[0]?.label).toBe("Research");
                 expect(filtered[0]?.items.map((item) => item.id)).toEqual(["capture_1", "capture_3", "capture_5"]);
                 expect(cache.size).toBe(3);
-            },
+            }
         );
 
         it(
@@ -65,7 +65,7 @@ describe(
 
                 const group = {
                     label: "",
-                    items: [item],
+                    items: [item]
                 };
 
                 const cache = new Map<string, { revision: string; text: string; }>();
@@ -75,7 +75,7 @@ describe(
                     "updated",
                     "all",
                     "all",
-                    cache,
+                    cache
                 )).toEqual([]);
 
                 item.title = "Updated title";
@@ -86,11 +86,11 @@ describe(
                     "updated",
                     "all",
                     "all",
-                    cache,
+                    cache
                 )[0]?.items).toHaveLength(1);
-            },
+            }
         );
-    },
+    }
 );
 
 describe(
@@ -101,19 +101,19 @@ describe(
             () => {
                 expect(should_render_overview(
                     1,
-                    201,
+                    201
                 )).toBe(true);
 
                 expect(should_render_overview(
                     0.2,
-                    20,
+                    20
                 )).toBe(true);
 
                 expect(should_render_overview(
                     0.35,
-                    200,
+                    200
                 )).toBe(false);
-            },
+            }
         );
 
         it(
@@ -123,8 +123,8 @@ describe(
                     { length: 10000 },
                     (
                         _value,
-                        index,
-                    ) => ({ item: { id: `capture_${index}` } }),
+                        index
+                    ) => ({ item: { id: `capture_${index}` } })
                 );
 
                 const pinned = nodes[9999];
@@ -133,13 +133,13 @@ describe(
 
                 const selected = select_interactive_nodes(
                     nodes,
-                    [pinned],
+                    [pinned]
                 );
 
                 expect(selected.length).toBe(MAX_INTERACTIVE_CARDS);
                 expect(selected.some((node) => node.item.id === "capture_9999")).toBe(true);
                 expect(new Set(selected.map((node) => node.item.id)).size).toBe(selected.length);
-            },
+            }
         );
 
         it(
@@ -157,9 +157,9 @@ describe(
                 expect(resolve_active_item_id(
                     collection,
                     checkbox,
-                    "previous_title_capture",
+                    "previous_title_capture"
                 )).toBe("current_checkbox_capture");
-            },
+            }
         );
 
         it(
@@ -171,11 +171,11 @@ describe(
                 expect(resolve_active_item_id(
                     collection,
                     outside,
-                    "old_capture",
+                    "old_capture"
                 )).toBeUndefined();
-            },
+            }
         );
-    },
+    }
 );
 
 describe("Native card action gesture guards", () => {

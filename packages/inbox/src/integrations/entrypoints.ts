@@ -62,7 +62,7 @@ export function parse_capture_input(params: Record<
     if (params.tags !== undefined) {
         input.tags = params.tags.split(",").map((tag) => tag.trim().replace(
             /^#/,
-            "",
+            ""
         )).filter(Boolean);
     }
 
@@ -103,7 +103,7 @@ function parse_review_date(value: string): string {
 function parse_integer(
     value: string | undefined,
     fallback: number,
-    maximum: number,
+    maximum: number
 ): number {
     const result = value === undefined ? fallback : Number(value);
 
@@ -119,7 +119,7 @@ async function return_json(operation: () => unknown | Promise<unknown>): Promise
         return JSON.stringify({
             api_version: 1,
             ok: true,
-            result: await operation(),
+            result: await operation()
 
         });
     } catch (error) {
@@ -128,9 +128,9 @@ async function return_json(operation: () => unknown | Promise<unknown>): Promise
             ok: false,
             error: {
                 code: "operation_failed",
-                message: error instanceof Error ? error.message : "The Inbox operation failed.",
+                message: error instanceof Error ? error.message : "The Inbox operation failed."
 
-            },
+            }
 
         });
     }
@@ -138,7 +138,7 @@ async function return_json(operation: () => unknown | Promise<unknown>): Promise
 
 export function register_capture_entrypoints(
     plugin: Plugin,
-    host: InboxHost,
+    host: InboxHost
 ): void {
     const run_when_ready = (operation: () => unknown | Promise<unknown>) => return_json(async () => {
         await host.when_ready?.();
@@ -172,7 +172,7 @@ export function register_capture_entrypoints(
             } catch (error) {
                 host.notify(error instanceof Error ? error.message : "The Inbox capture could not be opened.");
             }
-        },
+        }
     );
 
     plugin.registerCliHandler(
@@ -181,47 +181,47 @@ export function register_capture_entrypoints(
         {
             title: {
                 description: "Capture title.",
-                value: "<text>",
+                value: "<text>"
 
             },
             body: {
                 description: "Capture Markdown body.",
-                value: "<markdown>",
+                value: "<markdown>"
 
             },
             url: {
                 description: "Source URL.",
-                value: "<url>",
+                value: "<url>"
 
             },
             kind: {
                 description: "Capture kind.",
-                value: "<kind>",
+                value: "<kind>"
 
             },
             tags: {
                 description: "Comma-separated tags.",
-                value: "<tags>",
+                value: "<tags>"
 
             },
             source_note: {
                 description: "Source note path inside the vault.",
-                value: "<path>",
+                value: "<path>"
 
             },
             source_id: {
                 description: "Source namespace for duplicate protection.",
-                value: "<id>",
+                value: "<id>"
 
             },
             external_id: {
                 description: "Unique identifier within the source.",
-                value: "<id>",
+                value: "<id>"
 
-            },
+            }
 
         },
-        (params) => run_when_ready(() => host.repository.capture(parse_capture_input(params))),
+        (params) => run_when_ready(() => host.repository.capture(parse_capture_input(params)))
     );
 
     plugin.registerCliHandler(
@@ -230,31 +230,31 @@ export function register_capture_entrypoints(
         {
             cursor: {
                 description: "Pagination cursor from a previous result.",
-                value: "<cursor>",
+                value: "<cursor>"
 
             },
             limit: {
                 description: "Page size, from 1 to 500.",
-                value: "<number>",
+                value: "<number>"
 
             },
             status: {
                 description: "Filter by processing status.",
-                value: "<status>",
+                value: "<status>"
 
             },
             query: {
                 description: "Filter titles, previews, and tags.",
-                value: "<text>",
+                value: "<text>"
 
-            },
+            }
 
         },
         (params) => run_when_ready(() => {
             const cursor = parse_integer(
                 params.cursor,
                 0,
-                1_000_000,
+                1_000_000
             );
 
             const limit = Math.max(
@@ -262,8 +262,8 @@ export function register_capture_entrypoints(
                 parse_integer(
                     params.limit,
                     100,
-                    MAX_PAGE_SIZE,
-                ),
+                    MAX_PAGE_SIZE
+                )
             );
 
             const status = params.status ? parse_status(params.status) : undefined;
@@ -273,13 +273,13 @@ export function register_capture_entrypoints(
             return {
                 items: items.slice(
                     cursor,
-                    cursor + limit,
+                    cursor + limit
                 ),
                 total: items.length,
-                next_cursor: cursor + limit < items.length ? String(cursor + limit) : null,
+                next_cursor: cursor + limit < items.length ? String(cursor + limit) : null
 
             };
-        }),
+        })
     );
 
     plugin.registerCliHandler(
@@ -289,7 +289,7 @@ export function register_capture_entrypoints(
             id: {
                 description: "Capture ID.",
                 value: "<id>",
-                required: true,
+                required: true
             }
         },
         (params) => run_when_ready(async () => {
@@ -297,9 +297,9 @@ export function register_capture_entrypoints(
             const body = await host.repository.read_body(params.id);
             return {
                 item: structuredClone(host.repository.get_item(params.id)),
-                body,
+                body
             };
-        }),
+        })
     );
 
     plugin.registerCliHandler(
@@ -309,39 +309,39 @@ export function register_capture_entrypoints(
             id: {
                 description: "Capture ID.",
                 value: "<id>",
-                required: true,
+                required: true
 
             },
             title: {
                 description: "Replacement title.",
-                value: "<text>",
+                value: "<text>"
 
             },
             body: {
                 description: "Replacement Markdown body.",
-                value: "<markdown>",
+                value: "<markdown>"
 
             },
             status: {
                 description: "Processing status.",
-                value: "<status>",
+                value: "<status>"
 
             },
             tags: {
                 description: "Replacement comma-separated tags.",
-                value: "<tags>",
+                value: "<tags>"
 
             },
             review_at: {
                 description: "ISO review date, or an empty value to clear it.",
-                value: "<date>",
+                value: "<date>"
 
             },
             expected_revision: {
                 description: "Revision returned by list or capture.",
-                value: "<revision>",
+                value: "<revision>"
 
-            },
+            }
 
         },
         (params: CliData) => run_when_ready(() => {
@@ -375,9 +375,9 @@ export function register_capture_entrypoints(
             return host.repository.update_item(
                 params.id,
                 patch,
-                params.expected_revision,
+                params.expected_revision
             );
-        }),
+        })
     );
 
     plugin.registerCliHandler(
@@ -387,20 +387,20 @@ export function register_capture_entrypoints(
             ids: {
                 description: "Comma-separated capture IDs or a JSON array of IDs.",
                 value: "<ids>",
-                required: true,
+                required: true
 
             },
             status: {
                 description: "Destination processing status.",
                 value: "<status>",
-                required: true,
+                required: true
 
             },
             review_at: {
                 description: "ISO review date for deferred captures.",
-                value: "<date>",
+                value: "<date>"
 
-            },
+            }
 
         },
         (params) => run_when_ready(() => {
@@ -417,8 +417,8 @@ export function register_capture_entrypoints(
             return host.repository.process_items(
                 ids,
                 status,
-                review_at,
+                review_at
             );
-        }),
+        })
     );
 }

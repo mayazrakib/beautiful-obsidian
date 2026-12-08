@@ -5,7 +5,7 @@ export {
     create_menu,
     create_setting_row,
     create_text_input,
-    create_toggle,
+    create_toggle
 } from "./controls";
 export type {
     ButtonOptions,
@@ -14,7 +14,7 @@ export type {
     MenuAction,
     SettingOptions,
     TextInputOptions,
-    ToggleOptions,
+    ToggleOptions
 } from "./controls";
 export { BeautifulModal } from "./modal";
 export {
@@ -22,14 +22,14 @@ export {
     create_empty_state,
     create_feedback,
     create_record_row,
-    create_toolbar,
+    create_toolbar
 } from "./patterns";
 export type {
     EmptyStateOptions,
     FeedbackOptions,
     RecordRowOptions,
     RecordRowRegions,
-    ToolbarRegions,
+    ToolbarRegions
 } from "./patterns";
 export { create_surface, DesignSurface } from "./surface";
 export { create_card } from "./collections";

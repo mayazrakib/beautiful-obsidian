@@ -21,5 +21,5 @@ export const DEFAULT_SETTINGS: InboxSettings = {
     should_restore_due: true,
     attachment_limit_mb: 25,
     import_limit: 500,
-    email_accounts: [],
+    email_accounts: []
 };

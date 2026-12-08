@@ -7,7 +7,7 @@ export class DesignSurface extends Component {
     constructor(
         owner: Component,
         container: HTMLElement,
-        class_name = "",
+        class_name = ""
     ) {
         super();
         this.owner = owner;
@@ -27,7 +27,7 @@ export class DesignSurface extends Component {
         return new DesignSurface(
             this,
             this.element,
-            class_name,
+            class_name
         );
     }
 
@@ -38,11 +38,11 @@ export class DesignSurface extends Component {
 
 export function create_surface(
     owner: Component,
-    container: HTMLElement,
+    container: HTMLElement
 ): DesignSurface {
     return new DesignSurface(
         owner,
-        container,
+        container
     );
 }
 

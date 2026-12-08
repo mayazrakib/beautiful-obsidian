@@ -12,7 +12,7 @@ export function calculate_gesture_frame(
     dx_screen: number,
     dy_screen: number,
     start_zoom: number,
-    is_resize: boolean,
+    is_resize: boolean
 ): CanvasFrame {
     const zoom = Number.isFinite(start_zoom) && start_zoom > 0 ? start_zoom : 1;
     const delta_x = Number.isFinite(dx_screen) ? dx_screen / zoom : 0;
@@ -22,7 +22,7 @@ export function calculate_gesture_frame(
         return {
             ...origin,
             x: origin.x + delta_x,
-            y: origin.y + delta_y,
+            y: origin.y + delta_y
         };
     }
 
@@ -32,22 +32,22 @@ export function calculate_gesture_frame(
             220,
             Math.min(
                 1600,
-                origin.width + delta_x,
-            ),
+                origin.width + delta_x
+            )
         ),
         height: Math.max(
             120,
             Math.min(
                 1600,
-                origin.height + delta_y,
-            ),
-        ),
+                origin.height + delta_y
+            )
+        )
     };
 }
 
 export function should_snap_pointer(
     shift: boolean,
-    is_enabled: boolean,
+    is_enabled: boolean
 ): boolean {
     return shift && is_enabled;
 }

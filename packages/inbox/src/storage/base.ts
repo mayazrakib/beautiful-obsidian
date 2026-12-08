@@ -15,11 +15,11 @@ interface BaseConfiguration {
 
 export async function ensure_folder(
     app: App,
-    path: string,
+    path: string
 ): Promise<void> {
     const normalized = normalize_vault_path(
         path,
-        true,
+        true
     );
 
     if (!normalized) return;
@@ -52,7 +52,7 @@ function parse_configuration(content: string): BaseConfiguration {
     } catch (error) {
         throw Object.assign(
             new Error("The Inbox Base contains invalid YAML. Repair it or choose another Base location; its contents were preserved."),
-            { cause: error },
+            { cause: error }
         );
     }
 
@@ -74,14 +74,14 @@ function is_generated_fallback(
     view: Record<
         string,
         unknown
-    >,
+    >
 ): boolean {
     return configuration.filters === "note.beautiful_inbox == true" && view.type === "table" && view.name === "Table" && JSON.stringify(view.order) === JSON.stringify(["file.name", "note.inbox_status", "note.inbox_kind", "note.captured_at", "note.tags"]) && Object.keys(view).every((key) => ["type", "name", "order"].includes(key));
 }
 
 export async function upgrade_inbox_base(
     app: App,
-    file: TFile,
+    file: TFile
 ): Promise<Map<
     string,
     string
@@ -94,7 +94,7 @@ export async function upgrade_inbox_base(
     >();
     const has_legacy = configuration.views.some((view) => view.type === "beautiful_inbox_list" || is_generated_fallback(
         configuration,
-        view,
+        view
     ));
 
     if (!has_legacy) return renamed_views;
@@ -112,7 +112,7 @@ export async function upgrade_inbox_base(
                 unknown
             > = {
                 ...view,
-                type: "beautiful_inbox_cards",
+                type: "beautiful_inbox_cards"
 
             };
             const generated_name = view.name === "List";
@@ -131,7 +131,7 @@ export async function upgrade_inbox_base(
             if (equivalent) {
                 renamed_views.set(
                     String(view.name),
-                    String(equivalent.name),
+                    String(equivalent.name)
                 );
                 continue;
             }
@@ -148,7 +148,7 @@ export async function upgrade_inbox_base(
                 existing_names.add(name);
                 renamed_views.set(
                     "List",
-                    name,
+                    name
                 );
             }
 
@@ -156,27 +156,27 @@ export async function upgrade_inbox_base(
         } else {
             if (!is_generated_fallback(
                 configuration,
-                view,
+                view
             )) views.push(view);
         }
     }
 
     const parent = file.path.split("/").slice(
         0,
-        -1,
+        -1
     ).join("/");
     const backup_folder = parent ? `${parent}/Backups` : "Backups";
     await ensure_folder(
         app,
-        backup_folder,
+        backup_folder
     );
     const backup_name = `${backup_folder}/${sanitize_filename(file.basename)} pre-canvas ${Date.now()} ${crypto.randomUUID().slice(
         0,
-        8,
+        8
     )}.base.bak`;
     await app.vault.create(
         backup_name,
-        before,
+        before
     );
 
     await app.vault.process(
@@ -188,10 +188,10 @@ export async function upgrade_inbox_base(
 
             return stringifyYaml({
                 ...configuration,
-                views,
+                views
 
             });
-        },
+        }
     );
 
     return renamed_views;
@@ -199,15 +199,15 @@ export async function upgrade_inbox_base(
 
 export async function ensure_inbox_base(
     app: App,
-    settings: InboxSettings,
+    settings: InboxSettings
 ): Promise<TFile> {
     const folder = normalize_vault_path(
         settings.base_folder,
-        true,
+        true
     );
     const requested_name = settings.base_name.replace(
         /\.base$/i,
-        "",
+        ""
     ).trim();
     const name = sanitize_filename(requested_name);
 
@@ -219,7 +219,7 @@ export async function ensure_inbox_base(
     if (existing instanceof TFile) {
         await upgrade_inbox_base(
             app,
-            existing,
+            existing
         );
 
         return existing;
@@ -229,7 +229,7 @@ export async function ensure_inbox_base(
 
     await ensure_folder(
         app,
-        folder,
+        folder
     );
 
     const configuration = {
@@ -243,19 +243,19 @@ export async function ensure_inbox_base(
             should_show_grid: settings.should_show_grid,
             sort: [{
                 property: "note.captured_at",
-                direction: "DESC",
+                direction: "DESC"
 
             }],
-            order: ["file.name", "note.inbox_status", "note.captured_at"],
+            order: ["file.name", "note.inbox_status", "note.captured_at"]
 
-        }],
+        }]
 
     };
 
     try {
         return await app.vault.create(
             path,
-            stringifyYaml(configuration),
+            stringifyYaml(configuration)
         );
     } catch (error) {
         const created = app.vault.getAbstractFileByPath(path);

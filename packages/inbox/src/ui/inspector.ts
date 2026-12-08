@@ -6,7 +6,7 @@ import {
     create_feedback,
     create_text_area,
     create_text_input,
-    create_toolbar,
+    create_toolbar
 } from "@beautiful/design";
 import type { DesignSurface } from "@beautiful/design";
 
@@ -24,7 +24,7 @@ interface ItemDraft {
 
 function has_matching_fields(
     left: Partial<ItemDraft>,
-    right: ItemDraft,
+    right: ItemDraft
 ): boolean {
     return left.title === right.title && left.body === right.body && left.tags === right.tags && left.status === right.status;
 }
@@ -44,7 +44,7 @@ export class InboxInspector {
     constructor(
         parent: DesignSurface,
         host: InboxHost,
-        on_step: (direction: number) => void,
+        on_step: (direction: number) => void
     ) {
         this.parent = parent;
         this.host = host;
@@ -65,7 +65,7 @@ export class InboxInspector {
         } else if (item.revision !== this.revision) {
             if (this.is_dirty) this.set_message(
                 "This note changed elsewhere. Your draft is preserved. Saving will check for a conflict.",
-                true,
+                true
             );
             else void this.open_item(item);
         }
@@ -93,47 +93,47 @@ export class InboxInspector {
 
         const toolbar = create_toolbar(
             surface,
-            "Item processing",
+            "Item processing"
         );
 
         create_button(
             toolbar.filters,
             {
                 label: "Previous",
-                on_click: () => this.on_step(-1),
-            },
+                on_click: () => this.on_step(-1)
+            }
         );
 
         create_button(
             toolbar.filters,
             {
                 label: "Next",
-                on_click: () => this.on_step(1),
-            },
+                on_click: () => this.on_step(1)
+            }
         );
 
         create_button(
             toolbar.actions,
             {
                 label: "Open note",
-                on_click: () => { void this.host.open_note(item.id); },
-            },
+                on_click: () => { void this.host.open_note(item.id); }
+            }
         );
 
         create_button(
             toolbar.actions,
             {
                 label: "Close details",
-                on_click: () => this.close(),
-            },
+                on_click: () => this.close()
+            }
         );
 
         const loading = create_feedback(
             surface,
             {
                 state: "loading",
-                message: "Loading details…",
-            },
+                message: "Loading details…"
+            }
         );
 
         try {
@@ -152,22 +152,22 @@ export class InboxInspector {
                 body,
                 tags: item.tags.join(" "),
                 status: item.status,
-                revision: item.revision,
+                revision: item.revision
             };
 
             this.is_dirty = has_saved;
 
             this.render_fields(
                 surface,
-                item,
+                item
             );
 
             this.feedback = create_feedback(
                 surface,
                 {
                     state: "info",
-                    message: has_saved ? "Recovered your unsaved local draft." : "Edits are saved only when you choose Save changes.",
-                },
+                    message: has_saved ? "Recovered your unsaved local draft." : "Edits are saved only when you choose Save changes."
+                }
             );
 
             const attachments = await this.host.repository.list_attachments(item.id);
@@ -177,7 +177,7 @@ export class InboxInspector {
             this.render_attachments(
                 surface,
                 item,
-                attachments,
+                attachments
             );
         } catch (error) {
             if (generation !== this.generation) return;
@@ -188,15 +188,15 @@ export class InboxInspector {
                 surface,
                 {
                     state: "error",
-                    message: error instanceof Error ? error.message : "The item could not be loaded.",
-                },
+                    message: error instanceof Error ? error.message : "The item could not be loaded."
+                }
             );
         }
     }
 
     private render_fields(
         surface: DesignSurface,
-        item: InboxItem,
+        item: InboxItem
     ): void {
         const draft = this.draft;
 
@@ -212,8 +212,8 @@ export class InboxInspector {
                 on_change: (value) => {
                     draft.title = value;
                     this.save_draft();
-                },
-            },
+                }
+            }
         );
 
         create_text_input(
@@ -224,8 +224,8 @@ export class InboxInspector {
                 on_change: (value) => {
                     draft.tags = value;
                     this.save_draft();
-                },
-            },
+                }
+            }
         );
 
         create_dropdown(
@@ -237,13 +237,13 @@ export class InboxInspector {
                     unprocessed: "Unprocessed",
                     deferred: "Deferred",
                     processed: "Processed",
-                    archived: "Archived",
+                    archived: "Archived"
                 },
                 on_change: (value) => {
                     draft.status = value as InboxStatus;
                     this.save_draft();
-                },
-            },
+                }
+            }
         );
 
         const details = create_text_area(
@@ -255,13 +255,13 @@ export class InboxInspector {
                 on_change: (value) => {
                     draft.body = value;
                     this.save_draft();
-                },
-            },
+                }
+            }
         );
 
         const actions = create_toolbar(
             surface,
-            "Detail actions",
+            "Detail actions"
         );
 
         const save_button = create_button(
@@ -272,8 +272,8 @@ export class InboxInspector {
                 on_click: () => {
                     save_button.setDisabled(true);
                     void this.save_item(item).finally(() => save_button.setDisabled(false));
-                },
-            },
+                }
+            }
         );
 
         create_button(
@@ -292,8 +292,8 @@ export class InboxInspector {
                                 preview.dispose();
                                 details.inputEl.hidden = false;
                                 details.inputEl.focus();
-                            },
-                        },
+                            }
+                        }
                     );
 
                     const content = preview.create_region("beautiful_inbox_preview_content");
@@ -303,13 +303,13 @@ export class InboxInspector {
                         draft.body,
                         content.element,
                         item.path,
-                        content,
+                        content
                     ).catch((error: unknown) => this.set_message(
                         error instanceof Error ? error.message : "Preview unavailable.",
-                        true,
+                        true
                     ));
-                },
-            },
+                }
+            }
         );
 
         create_button(
@@ -319,19 +319,19 @@ export class InboxInspector {
                 on_click: () => {
                     if (this.is_dirty && this.draft) this.host.app.saveLocalStorage(
                         `${this.get_draft_key(item.id)}_previous`,
-                        this.draft,
+                        this.draft
                     );
 
                     this.host.app.saveLocalStorage(
                         this.get_draft_key(item.id),
-                        null,
+                        null
                     );
 
                     this.is_dirty = false;
                     this.revision = "";
                     void this.open_item(this.host.repository.get_item(item.id) ?? item);
-                },
-            },
+                }
+            }
         );
 
         const previous_draft: unknown = this.host.app.loadLocalStorage(`${this.get_draft_key(item.id)}_previous`);
@@ -344,13 +344,13 @@ export class InboxInspector {
                     on_click: () => {
                         this.host.app.saveLocalStorage(
                             this.get_draft_key(item.id),
-                            previous_draft,
+                            previous_draft
                         );
 
                         this.revision = "";
                         void this.open_item(this.host.repository.get_item(item.id) ?? item);
-                    },
-                },
+                    }
+                }
             );
         }
 
@@ -384,10 +384,10 @@ export class InboxInspector {
                     void this.host.app.workspace.openLinkText(
                         item.source_note ?? "",
                         item.path,
-                        true,
+                        true
                     );
-                },
-            },
+                }
+            }
         );
 
         if (item.kind === "email") create_button(
@@ -401,17 +401,17 @@ export class InboxInspector {
                         return this.open_item(this.host.repository.get_item(item.id) ?? item);
                     }).catch((error: unknown) => this.set_message(
                         error instanceof Error ? error.message : "Email attachments could not be imported.",
-                        true,
+                        true
                     ));
-                },
-            },
+                }
+            }
         );
     }
 
     private render_attachments(
         surface: DesignSurface,
         item: InboxItem,
-        attachments: InboxAttachment[],
+        attachments: InboxAttachment[]
     ): void {
         const region = surface.create_region("beautiful_inbox_attachments");
         const heading = region.element.ownerDocument.createElement("h3");
@@ -427,8 +427,8 @@ export class InboxInspector {
             region,
             {
                 label: "Attach files",
-                on_click: () => input.click(),
-            },
+                on_click: () => input.click()
+            }
         );
 
         region.registerDomEvent(
@@ -442,16 +442,16 @@ export class InboxInspector {
 
                 void this.host.repository.attach_files(
                     item.id,
-                    files,
+                    files
                 ).then(() => {
                     this.revision = "";
 
                     return this.open_item(this.host.repository.get_item(item.id) ?? item);
                 }).catch((error: unknown) => this.set_message(
                     error instanceof Error ? error.message : "Files could not be attached.",
-                    true,
+                    true
                 ));
-            },
+            }
         );
 
         for (const attachment of attachments) {
@@ -465,10 +465,10 @@ export class InboxInspector {
                         void this.host.app.workspace.openLinkText(
                             attachment.path,
                             item.path,
-                            true,
+                            true
                         );
-                    },
-                },
+                    }
+                }
             );
 
             if (attachment.kind === "image") {
@@ -485,7 +485,7 @@ export class InboxInspector {
 
                 audio.setAttribute(
                     "aria-label",
-                    attachment.name,
+                    attachment.name
                 );
 
                 row.element.append(audio);
@@ -505,17 +505,17 @@ export class InboxInspector {
                         void this.host.repository.remove_attachment(
                             item.id,
                             attachment.path,
-                            false,
+                            false
                         ).then(() => {
                             this.revision = "";
 
                             return this.open_item(this.host.repository.get_item(item.id) ?? item);
                         }).catch((error: unknown) => this.set_message(
                             error instanceof Error ? error.message : "Attachment reference could not be removed.",
-                            true,
+                            true
                         ));
-                    },
-                },
+                    }
+                }
             );
         }
     }
@@ -532,12 +532,12 @@ export class InboxInspector {
         try {
             this.host.app.saveLocalStorage(
                 this.get_draft_key(this.current_id),
-                this.draft,
+                this.draft
             );
         } catch {
             this.set_message(
                 "The local draft could not be saved. Save changes to preserve your edits in the vault.",
-                true,
+                true
             );
         }
     }
@@ -557,31 +557,31 @@ export class InboxInspector {
                     title: submitted.title,
                     body: submitted.body,
                     tags: parse_tags(submitted.tags),
-                    status: submitted.status,
+                    status: submitted.status
                 },
-                submitted.revision,
+                submitted.revision
             );
             const has_newer_edits = !has_matching_fields(
                 draft,
-                submitted,
+                submitted
             );
             const saved: unknown = this.host.app.loadLocalStorage(this.get_draft_key(item.id));
             const stored = saved && typeof saved === "object" ? saved as Partial<ItemDraft> : undefined;
             const owns_stored_draft = !stored || (stored.revision === submitted.revision && has_matching_fields(
                 stored,
-                draft,
+                draft
             ));
             draft.revision = result.revision;
 
             if (has_newer_edits) {
                 if (owns_stored_draft) this.host.app.saveLocalStorage(
                     this.get_draft_key(item.id),
-                    draft,
+                    draft
                 );
             } else if (owns_stored_draft) {
                 this.host.app.saveLocalStorage(
                     this.get_draft_key(item.id),
-                    null,
+                    null
                 );
             }
 
@@ -595,14 +595,14 @@ export class InboxInspector {
 
             this.set_message(
                 error instanceof Error ? error.message : "The item could not be saved. Your draft is preserved.",
-                true,
+                true
             );
         }
     }
 
     private set_message(
         message: string,
-        is_error = false,
+        is_error = false
     ): void {
         if (!this.feedback) return;
 
@@ -611,7 +611,7 @@ export class InboxInspector {
 
         this.feedback.element.setAttribute(
             "role",
-            is_error ? "alert" : "status",
+            is_error ? "alert" : "status"
         );
     }
 }

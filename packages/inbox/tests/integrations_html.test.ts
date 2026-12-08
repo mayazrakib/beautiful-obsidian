@@ -6,7 +6,7 @@ import { convert_html_to_text, parse_email_capture, read_email_identity } from "
 
 vi.mock(
     "obsidian",
-    () => ({ requestUrl: vi.fn() }),
+    () => ({ requestUrl: vi.fn() })
 );
 
 function create_account(id: string): EmailAccount {
@@ -21,7 +21,7 @@ function create_account(id: string): EmailAccount {
         initial_days: 7,
         is_polling_enabled: false,
         poll_interval_minutes: 15,
-        account_address: "Mailbox@Example.com",
+        account_address: "Mailbox@Example.com"
     };
 }
 
@@ -37,7 +37,7 @@ describe(
             () => {
                 const parser = vi.spyOn(
                     DOMParser.prototype,
-                    "parseFromString",
+                    "parseFromString"
                 ).mockImplementation(() => {
                     throw new Error("A resource-capable document parser must not be used.");
                 });
@@ -46,7 +46,7 @@ describe(
                 expect(text).toContain("Readable message");
                 expect(text).toContain("After malformed markup");
                 expect(parser).not.toHaveBeenCalled();
-            },
+            }
         );
 
         it(
@@ -57,7 +57,7 @@ describe(
                 expect(text).not.toContain("hidden_");
                 expect(text).not.toContain("example.invalid");
                 expect(document.querySelector('img[src*="example.invalid"]')).toBeNull();
-            },
+            }
         );
 
         it(
@@ -66,9 +66,9 @@ describe(
                 const text = convert_html_to_text('<template><img src="https://example.invalid/nested">Hidden template</template><ul><li>First</li><li>Second</li></ul>');
                 expect(text).toContain("First\nSecond");
                 expect(text).not.toContain("Hidden template");
-            },
+            }
         );
-    },
+    }
 );
 
 describe(
@@ -87,18 +87,18 @@ describe(
                             mimeType: "text/plain",
                             headers: [{
                                 name: "Subject",
-                                value: subject,
+                                value: subject
                             }],
-                            body: { data: btoa("Body\u0000 text") },
-                        },
-                    },
+                            body: { data: btoa("Body\u0000 text") }
+                        }
+                    }
                 );
 
                 expect(capture.title).toHaveLength(256);
                 expect(capture.body).toContain(`Subject: ${"S".repeat(300)}`);
                 expect(capture.body).toContain("Body text");
                 expect(capture.body).not.toContain("\u0000");
-            },
+            }
         );
 
         it(
@@ -113,21 +113,21 @@ describe(
                             headers: [
                                 {
                                     name: "Subject",
-                                    value: "*".repeat(200_000),
+                                    value: "*".repeat(200_000)
                                 },
                                 {
                                     name: "From",
-                                    value: "*".repeat(200_000),
-                                },
+                                    value: "*".repeat(200_000)
+                                }
                             ],
-                            body: { data: btoa("*".repeat(200_000)) },
-                        },
-                    },
+                            body: { data: btoa("*".repeat(200_000)) }
+                        }
+                    }
                 );
 
                 expect(capture.body?.length).toBeLessThan(2_000_000);
                 expect(capture.body).toContain("Email content shortened");
-            },
+            }
         );
 
         it(
@@ -141,11 +141,11 @@ describe(
                             mimeType: "text/plain",
                             headers: [{
                                 name: "From",
-                                value: "![sender](https://example.invalid/sender) <sender@example.com>",
+                                value: "![sender](https://example.invalid/sender) <sender@example.com>"
                             }],
-                            body: { data: btoa('![pixel](https://example.invalid/pixel)\n<img src="https://example.invalid/html">\n![[Private note]]\n$$x$$\n`code`') },
-                        },
-                    },
+                            body: { data: btoa('![pixel](https://example.invalid/pixel)\n<img src="https://example.invalid/html">\n![[Private note]]\n$$x$$\n`code`') }
+                        }
+                    }
                 );
 
                 expect(capture.body).not.toContain("![pixel](");
@@ -157,7 +157,7 @@ describe(
                 expect(capture.body).toContain("\\!\\[\\[Private note\\]\\]");
                 expect(capture.body).toContain("\\`code\\`");
                 expect(capture.body).toContain("\\<sender@example\\.com\\>");
-            },
+            }
         );
 
         it(
@@ -170,26 +170,26 @@ describe(
                         mimeType: "text/plain",
                         headers: [{
                             name: "Subject",
-                            value: "Subject",
+                            value: "Subject"
                         }],
-                        body: { data: btoa("Message body") },
-                    },
+                        body: { data: btoa("Message body") }
+                    }
                 };
 
                 const first = parse_email_capture(
                     create_account("account-old"),
-                    message,
+                    message
                 );
 
                 const second = parse_email_capture(
                     create_account("account-new"),
-                    message,
+                    message
                 );
 
                 expect(first.source_id).toBe("email:gmail:mailbox%40example.com");
                 expect(first.source_id).toBe(second.source_id);
                 expect(first.external_id).toBe(second.external_id);
-            },
+            }
         );
 
         it(
@@ -198,9 +198,9 @@ describe(
                 expect(read_email_identity("gmail:mailbox%40example.com:message%2F1")).toEqual({
                     provider: "gmail",
                     mailbox: "mailbox@example.com",
-                    message_id: "message/1",
+                    message_id: "message/1"
                 });
-            },
+            }
         );
-    },
+    }
 );

@@ -30,14 +30,14 @@ function has_control_characters(value: string): boolean {
 
 export function normalize_vault_path(
     path: string,
-    can_be_root = false,
+    can_be_root = false
 ): string {
     const normalized = path.replace(
         /\\/g,
-        "/",
+        "/"
     ).trim().replace(
         /\/+$/,
-        "",
+        ""
     );
 
     if (!normalized && can_be_root) {
@@ -60,13 +60,13 @@ export function normalize_vault_path(
 export function sanitize_filename(name: string): string {
     let normalized = [...name].map((character) => character.charCodeAt(0) < CONTROL_CHARACTER_LIMIT ? " " : character).join("").replace(
         /[<>:"/\\|?*]/g,
-        " ",
+        " "
     ).replace(
         /\s+/g,
-        " ",
+        " "
     ).trim().replace(
         /[. ]+$/,
-        "",
+        ""
     );
 
     if (!normalized || normalized.startsWith(".")) {
@@ -79,17 +79,17 @@ export function sanitize_filename(name: string): string {
 
     return normalized.slice(
         0,
-        120,
+        120
     ).replace(
         /[. ]+$/,
-        "",
+        ""
     );
 }
 
 export function validate_text(
     value: unknown,
     label: string,
-    maximum: number,
+    maximum: number
 ): string {
     if (typeof value !== "string" || value.length > maximum || value.includes("\u0000")) {
         throw new Error(`${label} must be text within the supported size limit.`);
@@ -120,7 +120,7 @@ export function normalize_tags(tags: unknown): string[] {
 
         const value = tag.replace(
             /^#/,
-            "",
+            ""
         ).trim();
 
         if (!value || value.length > 128 || /[\s#,[\]]/.test(value)) {
@@ -139,13 +139,13 @@ export function validate_capture(input: CaptureInput): CaptureInput {
     const body = validate_text(
         input.body ?? "",
         "Capture content",
-        MAX_BODY_CHARACTERS,
+        MAX_BODY_CHARACTERS
     );
 
     const title = validate_text(
         input.title ?? "",
         "Capture title",
-        MAX_TITLE_CHARACTERS,
+        MAX_TITLE_CHARACTERS
     ).trim();
 
     const kind = input.kind ?? "text";
@@ -167,7 +167,7 @@ export function validate_capture(input: CaptureInput): CaptureInput {
             validate_text(
                 value,
                 "External capture identity",
-                MAX_SOURCE_CHARACTERS,
+                MAX_SOURCE_CHARACTERS
             );
 
             if (!value.trim()) {
@@ -180,7 +180,7 @@ export function validate_capture(input: CaptureInput): CaptureInput {
         validate_text(
             input.source_url,
             "Source URL",
-            MAX_SOURCE_CHARACTERS,
+            MAX_SOURCE_CHARACTERS
         );
 
         let parsed_url: URL;
@@ -206,23 +206,23 @@ export function validate_capture(input: CaptureInput): CaptureInput {
         body,
         kind,
         tags: normalize_tags(input.tags ?? []),
-        ...(input.captured_at ? { captured_at: validate_timestamp(input.captured_at) } : {}),
+        ...(input.captured_at ? { captured_at: validate_timestamp(input.captured_at) } : {})
     };
 }
 
 export function create_preview(body: string): string {
     return body.replace(
         /!\[\[[^\]]*\]\]/g,
-        " ",
+        " "
     ).replace(
         /[#*`>]/g,
-        "",
+        ""
     ).replace(
         /\s+/g,
-        " ",
+        " "
     ).trim().slice(
         0,
-        PREVIEW_CHARACTERS,
+        PREVIEW_CHARACTERS
     );
 }
 
@@ -241,7 +241,7 @@ export function parse_document(content: string): NoteDocument {
 
     return {
         metadata: { ...parsed as Record<string, unknown> },
-        body: content.slice(info.contentStart),
+        body: content.slice(info.contentStart)
     };
 }
 
@@ -251,14 +251,14 @@ export function serialize_document(document: NoteDocument): string {
 
 export function create_revision(
     file: TFile,
-    metadata: Record<string, unknown>,
+    metadata: Record<string, unknown>
 ): string {
     return `${file.stat.mtime}:${file.stat.size}:${String(metadata.system_updated_at ?? "")}`;
 }
 
 export function parse_item(
     file: TFile,
-    metadata: Record<string, unknown>,
+    metadata: Record<string, unknown>
 ): InboxItem | undefined {
     if (metadata.beautiful_inbox !== true) {
         return undefined;
@@ -289,12 +289,12 @@ export function parse_item(
         tags: normalize_tags(metadata.tags ?? []),
         preview: typeof metadata.inbox_preview === "string" ? metadata.inbox_preview.slice(
             0,
-            PREVIEW_CHARACTERS,
+            PREVIEW_CHARACTERS
         ) : "",
         revision: create_revision(
             file,
-            metadata,
-        ),
+            metadata
+        )
     };
 
     if (metadata.review_at !== undefined) {

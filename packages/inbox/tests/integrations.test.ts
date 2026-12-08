@@ -20,16 +20,16 @@ vi.mock(
     () => ({
         requestUrl: REQUESTS.request,
         Platform: { isDesktopApp: true },
-        MarkdownView: class { },
+        MarkdownView: class { }
 
-    }),
+    })
 );
 
 const CLEANUPS: (() => void)[] = [];
 
 function create_item(
     id: string,
-    input: CaptureInput = {},
+    input: CaptureInput = {}
 ): InboxItem {
     return {
         id,
@@ -42,7 +42,7 @@ function create_item(
         preview: input.body ?? "",
         revision: "revision-1",
         ...(input.source_id ? { source_id: input.source_id } : {}),
-        ...(input.external_id ? { external_id: input.external_id } : {}),
+        ...(input.external_id ? { external_id: input.external_id } : {})
 
     };
 }
@@ -50,7 +50,7 @@ function create_item(
 function create_fixture(accounts: EmailAccount[] = []) {
     const settings: InboxSettings = {
         ...DEFAULT_SETTINGS,
-        email_accounts: accounts,
+        email_accounts: accounts
 
     };
 
@@ -75,7 +75,7 @@ function create_fixture(accounts: EmailAccount[] = []) {
         extension: "webm",
         checkPermission: vi.fn(async () => true),
         onStartRecording: vi.fn(async () => { }),
-        onStopRecording: vi.fn(() => { }),
+        onStopRecording: vi.fn(() => { })
 
     };
 
@@ -85,24 +85,24 @@ function create_fixture(accounts: EmailAccount[] = []) {
         if (duplicate) {
             return {
                 status: "duplicate" as const,
-                item: duplicate,
+                item: duplicate
 
             };
         }
 
         const item = create_item(
             String(items.size + 1),
-            input,
+            input
         );
 
         items.set(
             item.id,
-            item,
+            item
         );
 
         return {
             status: "created" as const,
-            item,
+            item
 
         };
     });
@@ -114,11 +114,11 @@ function create_fixture(accounts: EmailAccount[] = []) {
                 getSecret: (id: string) => secrets.get(id) ?? null,
                 setSecret: (
                     id: string,
-                    value: string,
+                    value: string
                 ) => secrets.set(
                     id,
-                    value,
-                ),
+                    value
+                )
 
             },
             workspace: {
@@ -127,12 +127,12 @@ function create_fixture(accounts: EmailAccount[] = []) {
                     editor: {
                         lastLine: () => 1,
                         getLine: () => "",
-                        setCursor: vi.fn(),
+                        setCursor: vi.fn()
 
-                    },
+                    }
 
-                }),
-            },
+                })
+            }
 
         },
         repository: {
@@ -149,9 +149,9 @@ function create_fixture(accounts: EmailAccount[] = []) {
             update_item: vi.fn(async () => undefined),
             process_items: vi.fn(async () => ({
                 succeeded: [],
-                failed: [],
+                failed: []
 
-            })),
+            }))
 
         },
         get_settings: () => settings,
@@ -160,7 +160,7 @@ function create_fixture(accounts: EmailAccount[] = []) {
         open_capture: vi.fn(),
         open_note: vi.fn(async (id: string) => { active_item = items.get(id); }),
         notify: vi.fn(),
-        show_auth_code: vi.fn(),
+        show_auth_code: vi.fn()
 
     } as unknown as InboxHost;
 
@@ -172,7 +172,7 @@ function create_fixture(accounts: EmailAccount[] = []) {
         attachments,
         repository_listeners,
         core,
-        capture,
+        capture
 
     };
 }
@@ -190,7 +190,7 @@ function create_account(provider: "gmail" | "outlook" = "gmail"): EmailAccount {
         is_polling_enabled: false,
         poll_interval_minutes: 15,
         account_address: "test@example.com",
-        secret_id: "beautiful-inbox-gmail-test",
+        secret_id: "beautiful-inbox-gmail-test"
 
     };
 }
@@ -200,12 +200,12 @@ function respond(
         string,
         unknown
     >,
-    status = 200,
+    status = 200
 ) {
     return Promise.resolve({
         status,
         headers: {},
-        text: JSON.stringify(body),
+        text: JSON.stringify(body)
 
     });
 }
@@ -221,16 +221,16 @@ function gmail_message(id: string): Record<
             mimeType: "text/plain",
             headers: [{
                 name: "Subject",
-                value: `Message ${id}`,
+                value: `Message ${id}`
 
             }, {
                 name: "From",
-                value: "Sender <sender@example.com>",
+                value: "Sender <sender@example.com>"
 
             }],
-            body: { data: btoa("Plain email body") },
+            body: { data: btoa("Plain email body") }
 
-        },
+        }
 
     };
 }
@@ -243,7 +243,7 @@ function use_gmail_fixture(message_ids: string[]): void {
             return respond({
                 access_token: "ephemeral-access-token",
                 refresh_token: "rotated-refresh-token",
-                expires_in: 3600,
+                expires_in: 3600
 
             });
         }
@@ -276,7 +276,7 @@ describe(
                 const fixture = create_fixture([account]);
                 fixture.secrets.set(
                     account.secret_id ?? "",
-                    JSON.stringify({ refresh_token: "refresh" }),
+                    JSON.stringify({ refresh_token: "refresh" })
                 );
                 use_gmail_fixture([]);
                 const service = new InboxEmailService(fixture.host);
@@ -295,7 +295,7 @@ describe(
                 expect(account.last_sync_at).toBe(old_sync);
                 await service.sync(account.id);
                 expect(account.sync_scope).not.toBe(old_scope);
-            },
+            }
         );
 
         it(
@@ -305,7 +305,7 @@ describe(
                 const fixture = create_fixture([account]);
                 fixture.secrets.set(
                     account.secret_id ?? "",
-                    JSON.stringify({ refresh_token: "refresh" }),
+                    JSON.stringify({ refresh_token: "refresh" })
                 );
                 use_gmail_fixture([]);
                 const service = new InboxEmailService(fixture.host);
@@ -321,7 +321,7 @@ describe(
                 const requests = REQUESTS.request.mock.calls.map((call) => call[0] as RequestUrlParam).filter((options) => options.url.includes("/messages?"));
                 const query = new URL(requests[requests.length - 1]?.url ?? "https://example.com").searchParams.get("q") ?? "";
                 expect(Number(query.match(/after:(\d+)/)?.[1])).toBeLessThan(Date.now() / 1000 - 29 * 86400);
-            },
+            }
         );
 
         it(
@@ -332,7 +332,7 @@ describe(
                 fixture.settings.import_limit = 2;
                 fixture.secrets.set(
                     account.secret_id ?? "",
-                    JSON.stringify({ refresh_token: "refresh" }),
+                    JSON.stringify({ refresh_token: "refresh" })
                 );
                 use_gmail_fixture(["one", "two", "three"]);
                 const service = new InboxEmailService(fixture.host);
@@ -343,7 +343,7 @@ describe(
                 await service.sync(account.id);
                 expect(fixture.items.size).toBe(3);
                 expect(account.cursor).toBeUndefined();
-            },
+            }
         );
 
         it(
@@ -354,7 +354,7 @@ describe(
 
                 fixture.secrets.set(
                     account.secret_id ?? "",
-                    JSON.stringify({ refresh_token: "old-refresh-token" }),
+                    JSON.stringify({ refresh_token: "old-refresh-token" })
                 );
 
                 use_gmail_fixture(["message-1"]);
@@ -370,7 +370,7 @@ describe(
                 expect(stored).toContain("rotated-refresh-token");
                 expect(stored).not.toContain("ephemeral-access-token");
                 expect(stored).not.toContain("access_token");
-            },
+            }
         );
 
         it(
@@ -381,7 +381,7 @@ describe(
 
                 fixture.secrets.set(
                     account.secret_id ?? "",
-                    JSON.stringify({ refresh_token: "refresh" }),
+                    JSON.stringify({ refresh_token: "refresh" })
                 );
 
                 use_gmail_fixture(["message-1", "message-2"]);
@@ -393,7 +393,7 @@ describe(
                 expect(service.get_state().duplicates).toBe(2);
                 expect(account.last_sync_at).toBeDefined();
                 expect(REQUESTS.request.mock.calls.every((call) => !["PATCH", "DELETE", "PUT"].includes((call[0] as RequestUrlParam).method ?? "GET"))).toBe(true);
-            },
+            }
         );
 
         it(
@@ -405,7 +405,7 @@ describe(
 
                 fixture.secrets.set(
                     account.secret_id ?? "",
-                    JSON.stringify({ refresh_token: "refresh" }),
+                    JSON.stringify({ refresh_token: "refresh" })
                 );
 
                 use_gmail_fixture(["one", "two", "three"]);
@@ -417,7 +417,7 @@ describe(
                 await service.sync(account.id);
                 expect(fixture.items.size).toBe(3);
                 expect(account.cursor).toBeUndefined();
-            },
+            }
         );
 
         it(
@@ -428,7 +428,7 @@ describe(
 
                 fixture.secrets.set(
                     account.secret_id ?? "",
-                    JSON.stringify({ refresh_token: "refresh" }),
+                    JSON.stringify({ refresh_token: "refresh" })
                 );
 
                 REQUESTS.request.mockImplementation(() => new Promise(() => { }));
@@ -438,7 +438,7 @@ describe(
                 service.cancel();
                 await expect(operation).rejects.toThrow("cancelled");
                 expect(fixture.capture).not.toHaveBeenCalled();
-            },
+            }
         );
 
         it(
@@ -449,7 +449,7 @@ describe(
 
                 fixture.secrets.set(
                     account.secret_id ?? "",
-                    JSON.stringify({ refresh_token: "refresh" }),
+                    JSON.stringify({ refresh_token: "refresh" })
                 );
 
                 account.cursor = JSON.stringify({
@@ -458,7 +458,7 @@ describe(
                     page: "",
                     offset: 0,
                     started_at: new Date().toISOString(),
-                    settings_key: JSON.stringify([account.provider, account.folder, account.query, account.initial_days, account.account_address]),
+                    settings_key: JSON.stringify([account.provider, account.folder, account.query, account.initial_days, account.account_address])
 
                 });
 
@@ -466,7 +466,7 @@ describe(
                 CLEANUPS.push(() => service.dispose());
                 await expect(service.preview(account.id)).rejects.toThrow("unsupported URL");
                 expect(REQUESTS.request).not.toHaveBeenCalled();
-            },
+            }
         );
 
         it(
@@ -477,7 +477,7 @@ describe(
 
                 fixture.secrets.set(
                     account.secret_id ?? "",
-                    JSON.stringify({ refresh_token: "refresh" }),
+                    JSON.stringify({ refresh_token: "refresh" })
                 );
 
                 REQUESTS.request.mockImplementation((options: RequestUrlParam) => {
@@ -485,7 +485,7 @@ describe(
                         return respond({
                             access_token: "access",
                             refresh_token: "refresh",
-                            expires_in: 3600,
+                            expires_in: 3600
 
                         });
                     }
@@ -499,11 +499,11 @@ describe(
                         subject: "Subject",
                         body: {
                             contentType: "text",
-                            content: "Body",
+                            content: "Body"
 
                         },
                         from: { emailAddress: { address: "sender@example.com" } },
-                        receivedDateTime: "2026-10-25T01:00:00Z",
+                        receivedDateTime: "2026-10-25T01:00:00Z"
 
                     });
                 });
@@ -515,7 +515,7 @@ describe(
                 const requests = REQUESTS.request.mock.calls.map((call) => call[0] as RequestUrlParam).filter((options) => options.url.startsWith("https://graph.microsoft.com/"));
                 expect(requests.every((options) => options.headers?.Prefer?.includes('IdType="ImmutableId"'))).toBe(true);
                 expect(requests.every((options) => options.headers?.Prefer?.includes('outlook.body-content-type="text"'))).toBe(true);
-            },
+            }
         );
 
         it(
@@ -527,12 +527,12 @@ describe(
 
                 fixture.secrets.set(
                     secret_id,
-                    JSON.stringify({ refresh_token: "refresh" }),
+                    JSON.stringify({ refresh_token: "refresh" })
                 );
 
                 fixture.items.set(
                     "existing",
-                    create_item("existing"),
+                    create_item("existing")
                 );
 
                 const service = new InboxEmailService(fixture.host);
@@ -541,7 +541,7 @@ describe(
                 expect(fixture.secrets.get(secret_id)).toBe("");
                 expect(account.secret_id).toBeUndefined();
                 expect(fixture.items.size).toBe(1);
-            },
+            }
         );
 
         it(
@@ -552,7 +552,7 @@ describe(
 
                 fixture.secrets.set(
                     account.secret_id ?? "",
-                    JSON.stringify({ refresh_token: "refresh" }),
+                    JSON.stringify({ refresh_token: "refresh" })
                 );
 
                 REQUESTS.request.mockImplementation((options: RequestUrlParam) => {
@@ -562,7 +562,7 @@ describe(
                         return respond({
                             access_token: "access",
                             refresh_token: "refresh",
-                            expires_in: 3600,
+                            expires_in: 3600
 
                         });
                     }
@@ -570,7 +570,7 @@ describe(
                     if (url.pathname.endsWith("/messages")) {
                         return respond(url.searchParams.has("pageToken") ? { messages: [{ id: "second" }] } : {
                             messages: [{ id: "first" }],
-                            nextPageToken: "page-two",
+                            nextPageToken: "page-two"
 
                         });
                     }
@@ -584,14 +584,14 @@ describe(
 
                 const second = await service.preview(
                     account.id,
-                    first.next_cursor,
+                    first.next_cursor
                 );
 
                 expect(first.captures[0]?.title).toBe("Message first");
                 expect(second.captures[0]?.title).toBe("Message second");
                 expect(account.cursor).toBeUndefined();
                 expect(fixture.capture).not.toHaveBeenCalled();
-            },
+            }
         );
 
         it(
@@ -609,7 +609,7 @@ describe(
                             user_code: "ABCD-EFGH",
                             verification_uri: "https://microsoft.com/devicelogin",
                             interval: 5,
-                            expires_in: 900,
+                            expires_in: 900
 
                         });
                     }
@@ -620,7 +620,7 @@ describe(
                         return respond({
                             access_token: "memory-only",
                             refresh_token: "refresh-only",
-                            expires_in: 3600,
+                            expires_in: 3600
 
                         });
                     }
@@ -634,14 +634,14 @@ describe(
 
                 await vi.waitFor(() => expect(fixture.host.show_auth_code).toHaveBeenCalledWith(
                     "https://microsoft.com/devicelogin",
-                    "ABCD-EFGH",
+                    "ABCD-EFGH"
                 ));
 
                 await vi.advanceTimersByTimeAsync(5000);
                 await connection;
                 expect(fixture.secrets.get(account.secret_id ?? "")).toBe(JSON.stringify({ refresh_token: "refresh-only" }));
                 expect(account.account_address).toBe("test@example.com");
-            },
+            }
         );
 
         it(
@@ -652,12 +652,12 @@ describe(
 
                 fixture.secrets.set(
                     account.secret_id ?? "",
-                    JSON.stringify({ refresh_token: "refresh" }),
+                    JSON.stringify({ refresh_token: "refresh" })
                 );
 
                 const capture = await fixture.capture(parse_email_capture(
                     account,
-                    gmail_message("message-1"),
+                    gmail_message("message-1")
                 ));
 
                 REQUESTS.request.mockImplementation((options: RequestUrlParam) => {
@@ -665,7 +665,7 @@ describe(
                         return respond({
                             access_token: "access",
                             refresh_token: "refresh",
-                            expires_in: 3600,
+                            expires_in: 3600
 
                         });
                     }
@@ -677,9 +677,9 @@ describe(
                                 mimeType: "text/plain",
                                 body: {
                                     data: btoa("attachment"),
-                                    size: 10,
+                                    size: 10
 
-                                },
+                                }
 
                             }]
                         }
@@ -691,9 +691,9 @@ describe(
                 expect(fixture.host.repository.attach_files).not.toHaveBeenCalled();
                 await service.import_attachments(capture.item.id);
                 expect(fixture.host.repository.attach_files).toHaveBeenCalledOnce();
-            },
+            }
         );
-    },
+    }
 );
 
 describe(
@@ -704,7 +704,7 @@ describe(
             async () => {
                 vi.stubGlobal(
                     "crypto",
-                    webcrypto,
+                    webcrypto
                 );
 
                 const first = await create_pkce();
@@ -712,7 +712,7 @@ describe(
                 expect(first.verifier.length).toBeGreaterThanOrEqual(43);
                 expect(first.challenge).toMatch(/^[A-Za-z0-9_-]{43}$/);
                 expect(first.state).not.toBe(second.state);
-            },
+            }
         );
 
         it(
@@ -723,7 +723,7 @@ describe(
                 expect(body).toContain("World");
                 expect(body).not.toContain("steal");
                 expect(body).not.toContain("remote.example");
-            },
+            }
         );
 
         it(
@@ -740,30 +740,30 @@ describe(
                                     mimeType: "application/pdf",
                                     body: {
                                         attachmentId: "attachment-id",
-                                        size: 123,
+                                        size: 123
 
-                                    },
+                                    }
 
-                                }],
+                                }]
 
                             }]
                         }
-                    },
+                    }
                 );
 
                 expect(attachments).toEqual([{
                     id: "attachment-id",
                     name: "file.pdf",
                     size_bytes: 123,
-                    content_type: "application/pdf",
+                    content_type: "application/pdf"
 
                 }]);
 
                 expect(parse_email_capture(
                     create_account(),
-                    gmail_message("message-1"),
+                    gmail_message("message-1")
                 ).kind).toBe("email");
-            },
+            }
         );
 
         it(
@@ -774,24 +774,24 @@ describe(
                 REQUESTS.request.mockImplementation(() => respond(
                     {
                         error: "provider_error",
-                        detail: "secret-response-body",
+                        detail: "secret-response-body"
 
                     },
-                    503,
+                    503
                 ));
 
                 const operation = request_email_json(
                     { url: "https://gmail.googleapis.com/gmail/v1/users/me/messages" },
-                    new AbortController().signal,
+                    new AbortController().signal
                 );
 
                 const rejection = expect(operation).rejects.toThrow("Email request failed (503)");
                 await vi.runAllTimersAsync();
                 await rejection;
                 expect(REQUESTS.request).toHaveBeenCalledTimes(4);
-            },
+            }
         );
-    },
+    }
 );
 
 describe(
@@ -812,33 +812,33 @@ describe(
                 addCommand: vi.fn(),
                 registerObsidianProtocolHandler: (
                     action: string,
-                    callback: typeof uri_handler,
+                    callback: typeof uri_handler
                 ) => { void action; uri_handler = callback; },
                 registerCliHandler: (
                     name: string,
                     description: string,
                     flags: unknown,
-                    callback: (params: CliData) => string | Promise<string>,
+                    callback: (params: CliData) => string | Promise<string>
                 ) => {
                     void description; void flags;
 
                     cli.set(
                         name,
-                        callback,
+                        callback
                     );
-                },
+                }
 
             } as unknown as Plugin;
 
             register_capture_entrypoints(
                 plugin,
-                fixture.host,
+                fixture.host
             );
 
             return {
                 ...fixture,
                 cli,
-                get_uri_handler: () => uri_handler,
+                get_uri_handler: () => uri_handler
 
             };
         }
@@ -851,7 +851,7 @@ describe(
                 fixture.get_uri_handler()?.({
                     title: "Page",
                     text: "Selection",
-                    url: "https://example.com/page",
+                    url: "https://example.com/page"
 
                 });
 
@@ -859,12 +859,12 @@ describe(
                     title: "Page",
                     body: "Selection",
                     kind: "link",
-                    source_url: "https://example.com/page",
+                    source_url: "https://example.com/page"
 
                 });
 
                 expect(fixture.capture).not.toHaveBeenCalled();
-            },
+            }
         );
 
         it(
@@ -875,7 +875,7 @@ describe(
                 fixture.get_uri_handler()?.({ text: "Quick thought" });
                 await vi.waitFor(() => expect(fixture.capture).toHaveBeenCalledOnce());
                 expect(fixture.host.open_capture).not.toHaveBeenCalled();
-            },
+            }
         );
 
         it(
@@ -884,7 +884,7 @@ describe(
                 expect(() => parse_capture_input({ url: "javascript:alert(1)" })).toThrow("HTTP");
                 expect(() => parse_capture_input({ source_id: "external" })).toThrow("together");
                 expect(() => parse_capture_input({ kind: "unsupported" })).toThrow("supported");
-            },
+            }
         );
 
         it(
@@ -894,7 +894,7 @@ describe(
 
                 fixture.items.set(
                     "one",
-                    create_item("one"),
+                    create_item("one")
                 );
 
                 const callback = fixture.cli.get("beautiful-inbox:list");
@@ -904,9 +904,9 @@ describe(
                 const invalid = JSON.parse(await callback?.({ cursor: "-1" }) ?? "{}");
                 expect(invalid.ok).toBe(false);
                 expect(invalid.error.message).toContain("pagination");
-            },
+            }
         );
-    },
+    }
 );
 
 describe(
@@ -922,7 +922,7 @@ describe(
                 await expect(audio.start()).rejects.toThrow("already has an audio recording");
                 await expect(audio.stop()).rejects.toThrow("no Inbox-owned");
                 expect(fixture.core.onStopRecording).not.toHaveBeenCalled();
-            },
+            }
         );
 
         it(
@@ -934,7 +934,7 @@ describe(
                 await expect(audio.start()).rejects.toThrow("did not start");
                 expect(audio.get_state().phase).toBe("error");
                 expect(fixture.items.size).toBe(1);
-            },
+            }
         );
 
         it(
@@ -948,9 +948,9 @@ describe(
                     "state",
                     {
                         value: "recording",
-                        configurable: true,
+                        configurable: true
 
-                    },
+                    }
                 );
 
                 fixture.core.onStartRecording.mockImplementation(async () => {
@@ -978,9 +978,9 @@ describe(
                         name: "Recording.webm",
                         kind: "audio",
                         resource_url: "app://recording",
-                        size_bytes: 100,
+                        size_bytes: 100
 
-                    }],
+                    }]
                 );
 
                 for (const listener of fixture.repository_listeners) {
@@ -990,7 +990,7 @@ describe(
                 await operation;
                 expect(audio.get_state().phase).toBe("idle");
                 expect(fixture.host.open_note).toHaveBeenCalledTimes(2);
-            },
+            }
         );
 
         it(
@@ -1003,7 +1003,7 @@ describe(
                 Object.defineProperty(
                     recorder,
                     "state",
-                    { value: "recording" },
+                    { value: "recording" }
                 );
 
                 fixture.core.onStartRecording.mockImplementation(async () => {
@@ -1026,7 +1026,7 @@ describe(
                 expect(vi.getTimerCount()).toBe(0);
                 expect(fixture.repository_listeners.size).toBe(0);
                 expect(fixture.core.onStopRecording).toHaveBeenCalledOnce();
-            },
+            }
         );
-    },
+    }
 );

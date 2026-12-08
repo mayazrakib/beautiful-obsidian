@@ -5,7 +5,7 @@ import {
     Menu,
     Setting,
     TextComponent,
-    ToggleComponent,
+    ToggleComponent
 } from "obsidian";
 
 import type { DesignSurface } from "./surface";
@@ -19,7 +19,7 @@ class IconButton extends ExtraButtonComponent {
 
         this.extraSettingsEl.setAttribute(
             "aria-disabled",
-            String(is_disabled),
+            String(is_disabled)
         );
 
         return this;
@@ -79,7 +79,7 @@ export interface MenuAction {
 
 export function create_button(
     surface: DesignSurface,
-    options: ButtonOptions,
+    options: ButtonOptions
 ): ButtonComponent {
     require_label(options.label);
 
@@ -88,7 +88,7 @@ export function create_button(
     button.setDisabled(options.is_disabled ?? false);
     button.onClick(bind_callback(
         surface,
-        options.on_click,
+        options.on_click
     ));
 
     if (options.is_primary) {
@@ -108,7 +108,7 @@ export function create_button(
 
 export function create_icon_button(
     surface: DesignSurface,
-    options: IconButtonOptions,
+    options: IconButtonOptions
 ): ExtraButtonComponent {
     require_label(options.label);
 
@@ -118,19 +118,19 @@ export function create_icon_button(
 
     button.extraSettingsEl.setAttribute(
         "aria-label",
-        options.label,
+        options.label
     );
 
     button.extraSettingsEl.setAttribute(
         "role",
-        "button",
+        "button"
     );
 
     button.extraSettingsEl.tabIndex = 0;
     button.setDisabled(options.is_disabled ?? false);
     button.onClick(bind_callback(
         surface,
-        options.on_click,
+        options.on_click
     ));
 
     surface.registerDomEvent(
@@ -141,7 +141,7 @@ export function create_icon_button(
                 event.preventDefault();
                 button.extraSettingsEl.click();
             }
-        },
+        }
     );
 
     surface.register(() => {
@@ -153,7 +153,7 @@ export function create_icon_button(
 
 export function create_text_input(
     surface: DesignSurface,
-    options: TextInputOptions,
+    options: TextInputOptions
 ): TextComponent {
     require_label(options.label);
 
@@ -161,7 +161,7 @@ export function create_text_input(
 
     input.inputEl.setAttribute(
         "aria-label",
-        options.label,
+        options.label
     );
 
     input.setValue(options.value ?? "");
@@ -169,7 +169,7 @@ export function create_text_input(
     input.setDisabled(options.is_disabled ?? false);
     input.onChange(bind_callback(
         surface,
-        options.on_change,
+        options.on_change
     ));
 
     surface.register(() => {
@@ -181,7 +181,7 @@ export function create_text_input(
 
 export function create_toggle(
     surface: DesignSurface,
-    options: ToggleOptions,
+    options: ToggleOptions
 ): ToggleComponent {
     require_label(options.label);
 
@@ -189,14 +189,14 @@ export function create_toggle(
 
     toggle.toggleEl.setAttribute(
         "aria-label",
-        options.label,
+        options.label
     );
 
     toggle.setValue(options.value);
     toggle.setDisabled(options.is_disabled ?? false);
     toggle.onChange(bind_callback(
         surface,
-        options.on_change,
+        options.on_change
     ));
 
     surface.register(() => {
@@ -208,13 +208,13 @@ export function create_toggle(
 
 export function create_dropdown(
     surface: DesignSurface,
-    options: DropdownOptions,
+    options: DropdownOptions
 ): DropdownComponent {
     require_label(options.label);
 
     if (!Object.prototype.hasOwnProperty.call(
         options.options,
-        options.value,
+        options.value
     )) {
         throw new Error("The dropdown value must match an available option.");
     }
@@ -223,7 +223,7 @@ export function create_dropdown(
 
     dropdown.selectEl.setAttribute(
         "aria-label",
-        options.label,
+        options.label
     );
 
     dropdown.addOptions({ ...options.options });
@@ -231,7 +231,7 @@ export function create_dropdown(
     dropdown.setDisabled(options.is_disabled ?? false);
     dropdown.onChange(bind_callback(
         surface,
-        options.on_change,
+        options.on_change
     ));
 
     surface.register(() => {
@@ -243,7 +243,7 @@ export function create_dropdown(
 
 export function create_setting_row(
     surface: DesignSurface,
-    options: SettingOptions,
+    options: SettingOptions
 ): Setting {
     require_label(options.name);
 
@@ -258,7 +258,7 @@ export function create_setting_row(
 
 export function create_menu(
     surface: DesignSurface,
-    actions: readonly MenuAction[],
+    actions: readonly MenuAction[]
 ): Menu {
     for (const action of actions) {
         require_label(action.label);
@@ -272,7 +272,7 @@ export function create_menu(
             item.setDisabled(action.is_disabled ?? false);
             item.onClick(bind_callback(
                 surface,
-                action.on_click,
+                action.on_click
             ));
 
             if (action.icon) {

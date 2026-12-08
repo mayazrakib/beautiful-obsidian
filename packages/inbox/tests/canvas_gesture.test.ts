@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import {
     calculate_gesture_frame,
-    should_snap_pointer,
+    should_snap_pointer
 } from "../src/ui/canvas_gesture";
 
 const ORIGIN = Object.freeze({
     x: 100.125,
     y: -50.25,
     width: 320,
-    height: 200,
+    height: 200
 });
 
 describe(
@@ -23,17 +23,17 @@ describe(
                     0.75,
                     -0.375,
                     1.5,
-                    false,
+                    false
                 );
 
                 expect(frame).toEqual({
                     ...ORIGIN,
                     x: 100.625,
-                    y: -50.5,
+                    y: -50.5
                 });
 
                 expect(frame).not.toBe(ORIGIN);
-            },
+            }
         );
 
         it(
@@ -44,7 +44,7 @@ describe(
                     10,
                     10,
                     0.5,
-                    false,
+                    false
                 );
 
                 const latest = calculate_gesture_frame(
@@ -52,7 +52,7 @@ describe(
                     10.25,
                     10.125,
                     0.5,
-                    false,
+                    false
                 );
 
                 expect(latest.x - first.x).toBe(0.5);
@@ -62,9 +62,9 @@ describe(
                     x: 100.125,
                     y: -50.25,
                     width: 320,
-                    height: 200,
+                    height: 200
                 });
-            },
+            }
         );
 
         it(
@@ -75,13 +75,13 @@ describe(
                     7.5,
                     -3.25,
                     2,
-                    true,
+                    true
                 )).toEqual({
                     ...ORIGIN,
                     width: 323.75,
-                    height: 198.375,
+                    height: 198.375
                 });
-            },
+            }
         );
 
         it(
@@ -92,11 +92,11 @@ describe(
                     -10000,
                     -10000,
                     1,
-                    true,
+                    true
                 )).toEqual({
                     ...ORIGIN,
                     width: 220,
-                    height: 120,
+                    height: 120
                 });
 
                 expect(calculate_gesture_frame(
@@ -104,11 +104,11 @@ describe(
                     10000,
                     10000,
                     1,
-                    true,
+                    true
                 )).toEqual({
                     ...ORIGIN,
                     width: 1600,
-                    height: 1600,
+                    height: 1600
                 });
 
                 expect(calculate_gesture_frame(
@@ -116,9 +116,9 @@ describe(
                     1,
                     1,
                     1,
-                    false,
+                    false
                 ).width).toBe(1800);
-            },
+            }
         );
 
         it(
@@ -130,12 +130,12 @@ describe(
                         NaN,
                         Infinity,
                         zoom,
-                        false,
+                        false
                     )).toEqual(ORIGIN);
                 }
-            },
+            }
         );
-    },
+    }
 );
 
 describe(
@@ -146,24 +146,24 @@ describe(
             () => {
                 expect(should_snap_pointer(
                     false,
-                    false,
+                    false
                 )).toBe(false);
 
                 expect(should_snap_pointer(
                     false,
-                    true,
+                    true
                 )).toBe(false);
 
                 expect(should_snap_pointer(
                     true,
-                    false,
+                    false
                 )).toBe(false);
 
                 expect(should_snap_pointer(
                     true,
-                    true,
+                    true
                 )).toBe(true);
-            },
+            }
         );
-    },
+    }
 );

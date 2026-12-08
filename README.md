@@ -1,7 +1,7 @@
 [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](#8-license)
 
-[![CI](https://github.com/mayazrakib/beautiful-obsidian/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/mayazrakib/beautiful-obsidian/actions/workflows/check.yml)
-[![Security](https://github.com/mayazrakib/beautiful-obsidian/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/mayazrakib/beautiful-obsidian/actions/workflows/security.yml)
+[![CI](https://github.com/mayazrakib/beautiful-obsidian/actions/workflows/check.yml/badge.svg?branch=master)](https://github.com/mayazrakib/beautiful-obsidian/actions/workflows/check.yml)
+[![Security](https://github.com/mayazrakib/beautiful-obsidian/actions/workflows/security.yml/badge.svg?branch=master)](https://github.com/mayazrakib/beautiful-obsidian/actions/workflows/security.yml)
 
 ## 1. Introduction
 

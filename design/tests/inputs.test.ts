@@ -15,7 +15,7 @@ describe(
 
                 const surface = create_surface(
                     owner,
-                    container,
+                    container
                 );
 
                 const on_change = vi.fn();
@@ -25,8 +25,8 @@ describe(
                     {
                         label: "Capture details",
                         rows: 5,
-                        on_change,
-                    },
+                        on_change
+                    }
                 );
 
                 expect(input.inputEl.getAttribute("aria-label")).toBe("Capture details");
@@ -39,7 +39,7 @@ describe(
                 input.inputEl.dispatchEvent(new Event("input"));
                 expect(on_change).toHaveBeenCalledTimes(1);
                 expect(container.childElementCount).toBe(0);
-            },
+            }
         );
 
         it(
@@ -52,7 +52,7 @@ describe(
 
                 const surface = create_surface(
                     owner,
-                    container,
+                    container
                 );
 
                 const on_change = vi.fn();
@@ -62,8 +62,8 @@ describe(
                     {
                         label: "Select capture",
                         value: false,
-                        on_change,
-                    },
+                        on_change
+                    }
                 );
 
                 expect(checkbox.type).toBe("checkbox");
@@ -74,7 +74,7 @@ describe(
                 checkbox.click();
                 expect(on_change).toHaveBeenCalledTimes(1);
                 container.remove();
-            },
+            }
         );
 
         it(
@@ -85,17 +85,17 @@ describe(
 
                 const surface = create_surface(
                     owner,
-                    document.createElement("div"),
+                    document.createElement("div")
                 );
 
                 const first = create_card(
                     surface,
-                    "First capture",
+                    "First capture"
                 );
 
                 const second = create_card(
                     surface,
-                    "Second capture",
+                    "Second capture"
                 );
 
                 expect(first.surface.element.getAttribute("aria-label")).toBe("First capture");
@@ -103,7 +103,7 @@ describe(
                 first.surface.dispose();
                 expect(second.surface.element.parentElement).toBe(surface.element);
                 owner.unload();
-            },
+            }
         );
-    },
+    }
 );

@@ -23,13 +23,13 @@ function encode_base64_url(bytes: Uint8Array): string {
 
     return btoa(binary).replaceAll(
         "+",
-        "-",
+        "-"
     ).replaceAll(
         "/",
-        "_",
+        "_"
     ).replace(
         /=+$/,
-        "",
+        ""
     );
 }
 
@@ -38,25 +38,25 @@ export async function create_pkce(): Promise<{ verifier: string; challenge: stri
 
     const digest = await crypto.subtle.digest(
         "SHA-256",
-        new TextEncoder().encode(verifier),
+        new TextEncoder().encode(verifier)
     );
 
     return {
         verifier,
         challenge: encode_base64_url(new Uint8Array(digest)),
-        state: encode_base64_url(crypto.getRandomValues(new Uint8Array(32))),
+        state: encode_base64_url(crypto.getRandomValues(new Uint8Array(32)))
     };
 }
 
 export function read_tokens(
     response: Record<string, unknown>,
-    previous_refresh_token?: string,
+    previous_refresh_token?: string
 ): EmailTokens {
     const access_token = read_string(response.access_token);
 
     const refresh_token = read_string(
         response.refresh_token,
-        previous_refresh_token ?? "",
+        previous_refresh_token ?? ""
     );
 
     const expiry_seconds = Number(response.expires_in);
@@ -68,7 +68,7 @@ export function read_tokens(
     return {
         access_token,
         expires_at: Date.now() + (expiry_seconds * 1000),
-        ...(refresh_token ? { refresh_token } : {}),
+        ...(refresh_token ? { refresh_token } : {})
     };
 }
 
@@ -79,7 +79,7 @@ export function get_token_endpoint(account: EmailAccount): string {
 export async function refresh_tokens(
     account: EmailAccount,
     tokens: EmailTokens,
-    signal: AbortSignal,
+    signal: AbortSignal
 ): Promise<EmailTokens> {
     if (!tokens.refresh_token) {
         throw new Error("Reconnect this email account to continue importing.");
@@ -94,22 +94,22 @@ export async function refresh_tokens(
                 client_id: account.client_id,
                 grant_type: "refresh_token",
                 refresh_token: tokens.refresh_token,
-                ...(account.provider === "outlook" ? { scope: MICROSOFT_SCOPE } : {}),
-            }).toString(),
+                ...(account.provider === "outlook" ? { scope: MICROSOFT_SCOPE } : {})
+            }).toString()
         },
-        signal,
+        signal
     );
 
     return read_tokens(
         response,
-        tokens.refresh_token,
+        tokens.refresh_token
     );
 }
 
 async function connect_google(
     account: EmailAccount,
     host: InboxHost,
-    signal: AbortSignal,
+    signal: AbortSignal
 ): Promise<EmailTokens> {
     if (!Platform.isDesktopApp) {
         throw new Error("Google sign-in requires Obsidian desktop. Imported notes remain available on mobile.");
@@ -124,7 +124,7 @@ async function connect_google(
 
     const code_promise = new Promise<string>((
         resolve,
-        reject,
+        reject
     ) => {
         resolve_code = resolve;
         reject_code = reject;
@@ -134,11 +134,11 @@ async function connect_google(
 
     const server = createServer((
         request,
-        response,
+        response
     ) => {
         const callback = new URL(
             request.url ?? "/",
-            "http://127.0.0.1",
+            "http://127.0.0.1"
         );
 
         if (request.method !== "GET" || callback.pathname !== callback_path || callback.searchParams.get("state") !== pkce.state) {
@@ -146,8 +146,8 @@ async function connect_google(
                 400,
                 {
                     "Content-Type": "text/plain",
-                    "Cache-Control": "no-store",
-                },
+                    "Cache-Control": "no-store"
+                }
             );
 
             response.end("This sign-in response could not be verified.");
@@ -160,8 +160,8 @@ async function connect_google(
             {
                 "Content-Type": "text/plain",
                 "Cache-Control": "no-store",
-                "Content-Security-Policy": "default-src 'none'",
-            },
+                "Content-Security-Policy": "default-src 'none'"
+            }
         );
 
         response.end("Return to Obsidian to finish connecting Beautiful Inbox.");
@@ -179,13 +179,13 @@ async function connect_google(
 
     const timer = setTimeout(
         () => reject_code?.(new Error("Email sign-in timed out. Try connecting again.")),
-        AUTH_TIMEOUT_MS,
+        AUTH_TIMEOUT_MS
     );
 
     signal.addEventListener(
         "abort",
         on_abort,
-        { once: true },
+        { once: true }
     );
 
     try {
@@ -193,17 +193,17 @@ async function connect_google(
 
         await new Promise<void>((
             resolve,
-            reject,
+            reject
         ) => {
             server.once(
                 "error",
-                () => reject(new Error("Could not open the local sign-in callback. Try again.")),
+                () => reject(new Error("Could not open the local sign-in callback. Try again."))
             );
 
             server.listen(
                 0,
                 "127.0.0.1",
-                () => resolve(),
+                () => resolve()
             );
         });
 
@@ -227,18 +227,18 @@ async function connect_google(
             code_challenge_method: "S256",
             state: pkce.state,
             access_type: "offline",
-            prompt: "consent",
+            prompt: "consent"
         }).toString();
 
         host.show_auth_code(
             authorization_url.toString(),
-            "Continue in your browser",
+            "Continue in your browser"
         );
 
         window.open(
             authorization_url.toString(),
             "_blank",
-            "noopener",
+            "noopener"
         );
 
         const code = await code_promise;
@@ -253,10 +253,10 @@ async function connect_google(
                     grant_type: "authorization_code",
                     code,
                     code_verifier: pkce.verifier,
-                    redirect_uri,
-                }).toString(),
+                    redirect_uri
+                }).toString()
             },
-            signal,
+            signal
         );
 
         return read_tokens(response);
@@ -265,7 +265,7 @@ async function connect_google(
 
         signal.removeEventListener(
             "abort",
-            on_abort,
+            on_abort
         );
 
         server.close();
@@ -276,7 +276,7 @@ async function connect_google(
 async function connect_microsoft(
     account: EmailAccount,
     host: InboxHost,
-    signal: AbortSignal,
+    signal: AbortSignal
 ): Promise<EmailTokens> {
     const endpoint = get_token_endpoint(account);
 
@@ -284,16 +284,16 @@ async function connect_microsoft(
         {
             url: endpoint.replace(
                 /\/token$/,
-                "/devicecode",
+                "/devicecode"
             ),
             method: "POST",
             contentType: "application/x-www-form-urlencoded",
             body: new URLSearchParams({
                 client_id: account.client_id,
-                scope: MICROSOFT_SCOPE,
-            }).toString(),
+                scope: MICROSOFT_SCOPE
+            }).toString()
         },
-        signal,
+        signal
     );
 
     const device_code = read_string(response.device_code);
@@ -306,23 +306,23 @@ async function connect_microsoft(
 
     host.show_auth_code(
         verification_uri,
-        user_code,
+        user_code
     );
 
     let interval_ms = Math.max(
         5,
-        Number(response.interval) || 5,
+        Number(response.interval) || 5
     ) * 1000;
 
     const expires_at = Date.now() + Math.min(
         Number(response.expires_in) || 900,
-        900,
+        900
     ) * 1000;
 
     while (Date.now() < expires_at) {
         await wait_for_delay(
             interval_ms,
-            signal,
+            signal
         );
 
         try {
@@ -334,10 +334,10 @@ async function connect_microsoft(
                     body: new URLSearchParams({
                         client_id: account.client_id,
                         grant_type: "urn:ietf:params:oauth:grant-type:device_code",
-                        device_code,
-                    }).toString(),
+                        device_code
+                    }).toString()
                 },
-                signal,
+                signal
             );
 
             return read_tokens(token_response);
@@ -361,7 +361,7 @@ async function connect_microsoft(
 export async function connect_email_account(
     account: EmailAccount,
     host: InboxHost,
-    signal: AbortSignal,
+    signal: AbortSignal
 ): Promise<EmailTokens> {
     if (!account.client_id.trim()) {
         throw new Error("Enter your provider's public OAuth client ID before connecting.");
@@ -370,10 +370,10 @@ export async function connect_email_account(
     return account.provider === "gmail" ? connect_google(
         account,
         host,
-        signal,
+        signal
     ) : connect_microsoft(
         account,
         host,
-        signal,
+        signal
     );
 }

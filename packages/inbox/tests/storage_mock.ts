@@ -10,11 +10,11 @@ export class MockEvents {
 
     on(
         name: string,
-        callback: (...values: unknown[]) => void,
+        callback: (...values: unknown[]) => void
     ): EventToken {
         const token = {
             name,
-            callback,
+            callback
         };
 
         this.listeners.add(token);
@@ -51,7 +51,7 @@ export class MockFile {
     stat = {
         mtime: 0,
         ctime: 0,
-        size: 0,
+        size: 0
     };
 
     constructor(path: string) {
@@ -65,7 +65,7 @@ export class MockFile {
     get basename(): string {
         return this.name.replace(
             /\.[^.]+$/,
-            "",
+            ""
         );
     }
 
@@ -82,7 +82,7 @@ export function parse_frontmatter(content: string) {
         frontmatter: match?.[1] ?? "",
         from: 4,
         to: match ? match[0].length - 4 : 0,
-        contentStart: match?.[0].length ?? 0,
+        contentStart: match?.[0].length ?? 0
     };
 }
 
@@ -94,7 +94,7 @@ export function stringify_yaml(value: unknown): string {
     return JSON.stringify(
         value,
         null,
-        4,
+        4
     );
 }
 
@@ -122,13 +122,13 @@ export class MockVault extends MockEvents {
 
         this.files.set(
             path,
-            new MockFolder(path),
+            new MockFolder(path)
         );
     }
 
     async create(
         path: string,
-        content: string,
+        content: string
     ): Promise<MockFile> {
         if (this.files.has(path)) {
             throw new Error("Path already exists.");
@@ -138,17 +138,17 @@ export class MockVault extends MockEvents {
 
         this.files.set(
             path,
-            file,
+            file
         );
 
         this.set_content(
             file,
-            content,
+            content
         );
 
         this.emit(
             "create",
-            file,
+            file
         );
 
         return file;
@@ -156,24 +156,24 @@ export class MockVault extends MockEvents {
 
     async createBinary(
         path: string,
-        content: ArrayBuffer,
+        content: ArrayBuffer
     ): Promise<MockFile> {
         const file = new MockFile(path);
         file.stat.size = content.byteLength;
 
         this.files.set(
             path,
-            file,
+            file
         );
 
         this.contents.set(
             path,
-            content,
+            content
         );
 
         this.emit(
             "create",
-            file,
+            file
         );
 
         return file;
@@ -196,7 +196,7 @@ export class MockVault extends MockEvents {
 
     async process(
         file: MockFile,
-        update: (content: string) => string,
+        update: (content: string) => string
     ): Promise<string> {
         const hook = this.before_process;
         this.before_process = undefined;
@@ -211,7 +211,7 @@ export class MockVault extends MockEvents {
 
         this.set_content(
             file,
-            next,
+            next
         );
 
         return next;
@@ -219,7 +219,7 @@ export class MockVault extends MockEvents {
 
     async trash(
         file: MockFile,
-        is_system: boolean,
+        is_system: boolean
     ): Promise<void> {
         const content = this.contents.get(file.path);
 
@@ -230,7 +230,7 @@ export class MockVault extends MockEvents {
         this.trashed.push({
             path: file.path,
             content,
-            is_system,
+            is_system
         });
 
         this.contents.delete(file.path);
@@ -238,7 +238,7 @@ export class MockVault extends MockEvents {
 
         this.emit(
             "delete",
-            file,
+            file
         );
     }
 
@@ -248,32 +248,32 @@ export class MockVault extends MockEvents {
 
     set_content(
         file: MockFile,
-        content: string,
+        content: string
     ): void {
         file.stat.mtime = ++this.clock;
         file.stat.size = content.length;
 
         this.contents.set(
             file.path,
-            content,
+            content
         );
 
         this.emit(
             "modify",
-            file,
+            file
         );
 
         this.metadata?.emit(
             "changed",
             file,
             content,
-            this.metadata.getFileCache(file),
+            this.metadata.getFileCache(file)
         );
     }
 
     rename(
         file: MockFile,
-        path: string,
+        path: string
     ): void {
         const old_path = file.path;
         const content = this.contents.get(old_path);
@@ -283,20 +283,20 @@ export class MockVault extends MockEvents {
 
         this.files.set(
             path,
-            file,
+            file
         );
 
         if (content !== undefined) {
             this.contents.set(
                 path,
-                content,
+                content
             );
         }
 
         this.emit(
             "rename",
             file,
-            old_path,
+            old_path
         );
     }
 }
@@ -333,11 +333,11 @@ export class MockMetadata extends MockEvents {
 
     getFirstLinkpathDest(
         path: string,
-        source_path: string,
+        source_path: string
     ): MockFile | null {
         const directory = source_path.slice(
             0,
-            source_path.lastIndexOf("/"),
+            source_path.lastIndexOf("/")
         );
 
         const direct = this.vault.getAbstractFileByPath(path) ?? this.vault.getAbstractFileByPath(`${directory}/${path}`);
@@ -357,31 +357,31 @@ export function create_test_app() {
 
     const app = {
         vault,
-        metadataCache: metadata,
+        metadataCache: metadata
     } as unknown as App;
 
     return {
         app,
         vault,
-        metadata,
+        metadata
     };
 }
 
 export function create_test_file(
     name: string,
-    content = "example",
+    content = "example"
 ): File {
     const bytes = new TextEncoder().encode(content);
 
     const file = new File(
         [bytes],
-        name,
+        name
     );
 
     Object.defineProperty(
         file,
         "arrayBuffer",
-        { value: async () => bytes.buffer },
+        { value: async () => bytes.buffer }
     );
 
     return file;

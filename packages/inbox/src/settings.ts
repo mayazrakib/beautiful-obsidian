@@ -18,11 +18,11 @@ export class InboxSettingTab extends PluginSettingTab {
     constructor(
         app: App,
         plugin: Plugin,
-        host: InboxHost,
+        host: InboxHost
     ) {
         super(
             app,
-            plugin,
+            plugin
         );
         this.host = host;
         this.owner_plugin = plugin;
@@ -33,7 +33,7 @@ export class InboxSettingTab extends PluginSettingTab {
         this.containerEl.replaceChildren();
         this.surface = create_surface(
             this.owner_plugin,
-            this.containerEl,
+            this.containerEl
         );
         const container = this.surface.element;
         this.render_storage(container);
@@ -61,7 +61,7 @@ export class InboxSettingTab extends PluginSettingTab {
 
     private add_heading(
         container: HTMLElement,
-        title: string,
+        title: string
     ): void {
         new Setting(container).setName(title).setHeading();
     }
@@ -71,13 +71,13 @@ export class InboxSettingTab extends PluginSettingTab {
         name: string,
         description: string,
         value: string,
-        update: (value: string) => void,
+        update: (value: string) => void
     ): void {
         new Setting(container).setName(name).setDesc(description).addText((input) => {
             input.setValue(value).onChange((next_value) => this.save_change(() => update(next_value)));
             input.inputEl.setAttribute(
                 "aria-label",
-                name,
+                name
             );
         });
     }
@@ -86,19 +86,19 @@ export class InboxSettingTab extends PluginSettingTab {
         container: HTMLElement,
         name: string,
         description: string,
-        key: keyof InboxSettings,
+        key: keyof InboxSettings
     ): void {
         new Setting(container).setName(name).setDesc(description).addToggle((toggle) => {
             toggle.setValue(Boolean(this.host.get_settings()[key])).onChange((value) => this.save_change(() => {
                 const settings = this.host.get_settings();
                 Object.assign(
                     settings,
-                    { [key]: value },
+                    { [key]: value }
                 );
             }));
             toggle.toggleEl.setAttribute(
                 "aria-label",
-                name,
+                name
             );
         });
     }
@@ -110,7 +110,7 @@ export class InboxSettingTab extends PluginSettingTab {
         value: number,
         minimum: number,
         maximum: number,
-        update: (value: number) => void,
+        update: (value: number) => void
     ): void {
         this.add_text(
             container,
@@ -125,7 +125,7 @@ export class InboxSettingTab extends PluginSettingTab {
                 }
 
                 update(number);
-            },
+            }
         );
     }
 
@@ -133,35 +133,35 @@ export class InboxSettingTab extends PluginSettingTab {
         const settings = this.host.get_settings();
         this.add_heading(
             container,
-            "Storage",
+            "Storage"
         );
         this.add_text(
             container,
             "Base folder",
             "Vault-relative location. Changing this does not move existing files.",
             settings.base_folder,
-            (value) => { settings.base_folder = validate_vault_folder(value); },
+            (value) => { settings.base_folder = validate_vault_folder(value); }
         );
         this.add_text(
             container,
             "Base name",
             "Name of the Inbox Base, without its extension.",
             settings.base_name,
-            (value) => { settings.base_name = validate_base_name(value); },
+            (value) => { settings.base_name = validate_base_name(value); }
         );
         this.add_text(
             container,
             "Capture folder",
             "New captures are ordinary Markdown notes. Existing captures remain in their current locations.",
             settings.capture_folder,
-            (value) => { settings.capture_folder = validate_vault_folder(value); },
+            (value) => { settings.capture_folder = validate_vault_folder(value); }
         );
         this.add_text(
             container,
             "Attachment folder",
             "Destination for files imported through Inbox. Core audio uses Obsidian's attachment setting.",
             settings.attachment_folder,
-            (value) => { settings.attachment_folder = validate_vault_folder(value); },
+            (value) => { settings.attachment_folder = validate_vault_folder(value); }
         );
         this.add_text(
             container,
@@ -174,7 +174,7 @@ export class InboxSettingTab extends PluginSettingTab {
                 }
 
                 settings.filename_template = value;
-            },
+            }
         );
     }
 
@@ -182,7 +182,7 @@ export class InboxSettingTab extends PluginSettingTab {
         const settings = this.host.get_settings();
         this.add_heading(
             container,
-            "Capture",
+            "Capture"
         );
         this.add_text(
             container,
@@ -192,33 +192,33 @@ export class InboxSettingTab extends PluginSettingTab {
             (value) => {
                 settings.default_tags = normalize_tags(value.split(",").map((tag) => tag.trim().replace(
                     /^#/,
-                    "",
+                    ""
                 )).filter(Boolean));
-            },
+            }
         );
         this.add_toggle(
             container,
             "Show capture composer",
             "Show an optional inline capture disclosure. The Capture button remains available when this is off.",
-            "should_show_capture",
+            "should_show_capture"
         );
         this.add_toggle(
             container,
             "Clear after capture",
             "Clear the composer after a successful capture. Drafts survive unsuccessful saves.",
-            "should_clear_after_capture",
+            "should_clear_after_capture"
         );
         this.add_toggle(
             container,
             "Open Inbox after capture",
             "Reveal Inbox after captures made through commands or automation.",
-            "should_open_after_capture",
+            "should_open_after_capture"
         );
         this.add_toggle(
             container,
             "Save URI captures automatically",
             "When off, external URI captures open a populated composer for review.",
-            "should_save_uri_automatically",
+            "should_save_uri_automatically"
         );
     }
 
@@ -226,7 +226,7 @@ export class InboxSettingTab extends PluginSettingTab {
         const settings = this.host.get_settings();
         this.add_heading(
             container,
-            "Presentation",
+            "Presentation"
         );
         this.add_number(
             container,
@@ -235,7 +235,7 @@ export class InboxSettingTab extends PluginSettingTab {
             settings.card_columns,
             1,
             8,
-            (value) => { settings.card_columns = value; },
+            (value) => { settings.card_columns = value; }
         );
         this.add_number(
             container,
@@ -244,64 +244,64 @@ export class InboxSettingTab extends PluginSettingTab {
             settings.snap_grid_size,
             8,
             64,
-            (value) => { settings.snap_grid_size = value; },
+            (value) => { settings.snap_grid_size = value; }
         );
         this.add_toggle(
             container,
             "Enable Shift snapping",
             "Hold Shift while moving or resizing to align cards to the grid and nearby card edges. Movement is free-form otherwise.",
-            "should_snap_cards",
+            "should_snap_cards"
         );
         this.add_toggle(
             container,
             "Show canvas grid",
             "Show subtle alignment dots behind cards.",
-            "should_show_grid",
+            "should_show_grid"
         );
         this.add_toggle(
             container,
             "Show previews",
             "Display bounded text and attachment previews where supported.",
-            "should_show_previews",
+            "should_show_previews"
         );
         this.add_toggle(
             container,
             "Show metadata",
             "Display capture type, date, source, and tags.",
-            "should_show_metadata",
+            "should_show_metadata"
         );
     }
 
     private render_processing(container: HTMLElement): void {
         this.add_heading(
             container,
-            "Processing and audio",
+            "Processing and audio"
         );
         this.add_toggle(
             container,
             "Return due items to Inbox",
             "Deferred items become unprocessed when their review date arrives, while Obsidian runs or on launch.",
-            "should_restore_due",
+            "should_restore_due"
         );
         this.add_toggle(
             container,
             "Enable core audio capture",
             "Requires the Audio Recorder core plugin. Recordings are captured by Obsidian itself.",
-            "is_audio_enabled",
+            "is_audio_enabled"
         );
     }
 
     private render_integrations(container: HTMLElement): void {
         this.add_heading(
             container,
-            "Email integrations",
+            "Email integrations"
         );
         new Setting(container).setName("Add email account").setDesc("Read-only imports. Supply your own public OAuth client ID; refresh credentials use Obsidian SecretStorage.").addButton((button) => button.setButtonText("Gmail").onClick(() => this.add_account("gmail"))).addButton((button) => button.setButtonText("Outlook").onClick(() => this.add_account("outlook")));
 
         for (const account of this.host.get_settings().email_accounts) {
             this.render_account(
                 container,
-                account,
+                account
             );
         }
     }
@@ -318,7 +318,7 @@ export class InboxSettingTab extends PluginSettingTab {
                 query: "",
                 initial_days: 7,
                 is_polling_enabled: false,
-                poll_interval_minutes: 15,
+                poll_interval_minutes: 15
 
             });
         });
@@ -327,25 +327,25 @@ export class InboxSettingTab extends PluginSettingTab {
 
     private render_account(
         container: HTMLElement,
-        account: EmailAccount,
+        account: EmailAccount
     ): void {
         this.add_heading(
             container,
-            account.label,
+            account.label
         );
         this.add_text(
             container,
             "Account label",
             "A local name for this connection.",
             account.label,
-            (value) => { account.label = value; },
+            (value) => { account.label = value; }
         );
         this.add_text(
             container,
             "Public client ID",
             account.provider === "gmail" ? "Google Desktop app client ID. Gmail sign-in is supported on desktop." : "Microsoft public-client application ID with device-code flow enabled.",
             account.client_id,
-            (value) => { account.client_id = value.trim(); },
+            (value) => { account.client_id = value.trim(); }
         );
 
         if (account.provider === "outlook") {
@@ -354,7 +354,7 @@ export class InboxSettingTab extends PluginSettingTab {
                 "Tenant",
                 "Use common, consumers, organizations, or your tenant ID.",
                 account.tenant,
-                (value) => { account.tenant = value.trim() || "common"; },
+                (value) => { account.tenant = value.trim() || "common"; }
             );
         }
 
@@ -363,14 +363,14 @@ export class InboxSettingTab extends PluginSettingTab {
             "Folder or label",
             account.provider === "gmail" ? "Gmail label ID, such as INBOX." : "Outlook folder ID or well-known folder name, such as inbox.",
             account.folder,
-            (value) => { account.folder = value.trim(); },
+            (value) => { account.folder = value.trim(); }
         );
         this.add_text(
             container,
             "Import filter",
             account.provider === "gmail" ? "Optional Gmail search expression." : "Optional Outlook message search text.",
             account.query,
-            (value) => { account.query = value; },
+            (value) => { account.query = value; }
         );
         this.add_number(
             container,
@@ -379,7 +379,7 @@ export class InboxSettingTab extends PluginSettingTab {
             account.initial_days,
             1,
             36500,
-            (value) => { account.initial_days = value; },
+            (value) => { account.initial_days = value; }
         );
         this.add_number(
             container,
@@ -388,7 +388,7 @@ export class InboxSettingTab extends PluginSettingTab {
             account.poll_interval_minutes,
             1,
             1440,
-            (value) => { account.poll_interval_minutes = value; },
+            (value) => { account.poll_interval_minutes = value; }
         );
         new Setting(container).setName("Enable polling").addToggle((toggle) => toggle.setValue(account.is_polling_enabled).onChange((value) => this.save_change(() => { account.is_polling_enabled = value; })));
         new Setting(container).setName(account.account_address ?? "Connection").setDesc(account.last_sync_at ? `Last sync: ${account.last_sync_at}` : "Not synced yet.").addButton((button) => button.setButtonText("Connect").onClick(() => {
@@ -422,12 +422,12 @@ export class InboxSettingTab extends PluginSettingTab {
                     const feedback = surface.element.ownerDocument.createElement("p");
                     feedback.setAttribute(
                         "role",
-                        "status",
+                        "status"
                     );
                     surface.element.append(
                         summary,
                         list,
-                        feedback,
+                        feedback
                     );
                     const render = (): void => {
                         const existing = new Set(this.host.repository.list_items().map((item) => `${item.source_id ?? ""}\u0000${item.external_id ?? ""}`));
@@ -449,16 +449,16 @@ export class InboxSettingTab extends PluginSettingTab {
                                 more.setDisabled(true);
                                 void this.host.email.preview(
                                     account.id,
-                                    cursor,
+                                    cursor
                                 ).then((page) => {
                                     captures.push(...page.captures);
                                     cursor = page.next_cursor;
                                     more.setDisabled(!cursor || captures.length >= this.host.get_settings().import_limit);
                                     render();
                                 }).catch(() => { feedback.textContent = "More messages could not be loaded. Try the preview again."; more.setDisabled(false); });
-                            },
+                            }
 
-                        },
+                        }
                     );
                     const import_button = create_button(
                         surface,
@@ -471,20 +471,20 @@ export class InboxSettingTab extends PluginSettingTab {
                                     feedback.textContent = error instanceof Error ? error.message : "Import failed.";
                                     import_button.setDisabled(false);
                                 });
-                            },
+                            }
 
-                        },
+                        }
                     );
                     create_button(
                         surface,
                         {
                             label: "Cancel",
-                            on_click: () => modal.close(),
+                            on_click: () => modal.close()
 
-                        },
+                        }
                     );
                     render();
-                },
+                }
             );
             this.preview_modal = modal;
             modal.setCloseCallback(() => {
@@ -500,7 +500,7 @@ export class InboxSettingTab extends PluginSettingTab {
         const settings = this.host.get_settings();
         this.add_heading(
             container,
-            "Advanced",
+            "Advanced"
         );
         this.add_number(
             container,
@@ -509,7 +509,7 @@ export class InboxSettingTab extends PluginSettingTab {
             settings.attachment_limit_mb,
             1,
             250,
-            (value) => { settings.attachment_limit_mb = value; },
+            (value) => { settings.attachment_limit_mb = value; }
         );
         this.add_number(
             container,
@@ -518,13 +518,13 @@ export class InboxSettingTab extends PluginSettingTab {
             settings.import_limit,
             1,
             10000,
-            (value) => { settings.import_limit = value; },
+            (value) => { settings.import_limit = value; }
         );
         new Setting(container).setName("Storage diagnostics").setDesc("Malformed records and duplicate IDs are reported without rewriting your notes.").addButton((button) => button.setButtonText("Check records").onClick(() => {
             const diagnostics = this.host.repository.get_diagnostics();
             this.host.notify(diagnostics.length ? diagnostics.slice(
                 0,
-                10,
+                10
             ).join("\n") : "No Inbox record issues found.");
         }));
     }

@@ -7,7 +7,7 @@ import {
     create_surface,
     create_text_area,
     create_text_input,
-    create_toolbar,
+    create_toolbar
 } from "@beautiful/design";
 import type { DesignSurface } from "@beautiful/design";
 
@@ -28,7 +28,7 @@ interface CaptureDraft {
 
 function has_matching_capture_fields(
     candidate: unknown,
-    draft: CaptureDraft,
+    draft: CaptureDraft
 ): boolean {
     if (!candidate || typeof candidate !== "object") return false;
 
@@ -46,7 +46,7 @@ export interface ComposerOptions {
 export function parse_tags(value: string): string[] {
     return [...new Set(value.split(/[\s,]+/).map((tag) => tag.replace(
         /^#+/,
-        "",
+        ""
     ).trim()).filter(Boolean))];
 }
 
@@ -75,7 +75,7 @@ export class CaptureComposer {
     constructor(
         parent: DesignSurface,
         host: InboxHost,
-        options: ComposerOptions,
+        options: ComposerOptions
     ) {
         this.host = host;
         this.options = options;
@@ -91,9 +91,9 @@ export class CaptureComposer {
                 value: this.draft.title,
                 on_change: (value) => this.change_draft(
                     "title",
-                    value,
-                ),
-            },
+                    value
+                )
+            }
         );
 
         this.body_input = create_text_area(
@@ -105,9 +105,9 @@ export class CaptureComposer {
                 rows: 3,
                 on_change: (value) => this.change_draft(
                     "body",
-                    value,
-                ),
-            },
+                    value
+                )
+            }
         );
 
         const options_details = this.surface.element.ownerDocument.createElement("details");
@@ -127,9 +127,9 @@ export class CaptureComposer {
                 value: this.draft.tags,
                 on_change: (value) => this.change_draft(
                     "tags",
-                    value,
-                ),
-            },
+                    value
+                )
+            }
         );
 
         this.source_input = create_text_input(
@@ -140,9 +140,9 @@ export class CaptureComposer {
                 value: this.draft.source_url,
                 on_change: (value) => this.change_draft(
                     "source_url",
-                    value,
-                ),
-            },
+                    value
+                )
+            }
         );
 
         this.kind_input = create_dropdown(
@@ -157,20 +157,20 @@ export class CaptureComposer {
                     file: "File",
                     image: "Image",
                     audio: "Audio",
-                    email: "Email",
+                    email: "Email"
                 },
                 on_change: (value) => {
                     this.draft.kind = value as CaptureKind;
                     this.edit_version += 1;
                     this.captured_id = undefined;
                     this.save_draft();
-                },
-            },
+                }
+            }
         );
 
         const toolbar = create_toolbar(
             this.surface,
-            "Capture actions",
+            "Capture actions"
         );
 
         this.surface.element.insertBefore(toolbar.surface.element, options_details);
@@ -184,8 +184,8 @@ export class CaptureComposer {
             {
                 label: "Capture",
                 is_primary: true,
-                on_click: () => { void this.capture(); },
-            },
+                on_click: () => { void this.capture(); }
+            }
         );
 
         const file_input = this.surface.element.ownerDocument.createElement("input");
@@ -200,39 +200,39 @@ export class CaptureComposer {
             () => {
                 this.add_files(Array.from(file_input.files ?? []));
                 file_input.value = "";
-            },
+            }
         );
 
         create_button(
             extra_toolbar.actions,
             {
                 label: "Attach files",
-                on_click: () => file_input.click(),
-            },
+                on_click: () => file_input.click()
+            }
         );
 
         create_button(
             extra_toolbar.filters,
             {
                 label: "Preview",
-                on_click: () => { void this.toggle_preview(); },
-            },
+                on_click: () => { void this.toggle_preview(); }
+            }
         );
 
         create_button(
             extra_toolbar.filters,
             {
                 label: "Clear draft",
-                on_click: () => this.clear_draft(),
-            },
+                on_click: () => this.clear_draft()
+            }
         );
 
         this.audio_button = create_button(
             extra_toolbar.actions,
             {
                 label: "Record audio",
-                on_click: () => { void this.toggle_recording(); },
-            },
+                on_click: () => { void this.toggle_recording(); }
+            }
         );
 
         this.file_list = this.surface.element.ownerDocument.createElement("div");
@@ -244,8 +244,8 @@ export class CaptureComposer {
             this.surface,
             {
                 state: "info",
-                message: "Draft saved locally.",
-            },
+                message: "Draft saved locally."
+            }
         );
 
         this.feedback.element.hidden = true;
@@ -261,7 +261,7 @@ export class CaptureComposer {
                     event.preventDefault();
                     void this.capture();
                 }
-            },
+            }
         );
 
         this.surface.registerDomEvent(
@@ -269,7 +269,7 @@ export class CaptureComposer {
             "dragover",
             (event) => {
                 if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
-            },
+            }
         );
 
         this.surface.registerDomEvent(
@@ -282,7 +282,7 @@ export class CaptureComposer {
                     event.preventDefault();
                     this.add_files(files);
                 }
-            },
+            }
         );
 
         this.surface.registerDomEvent(
@@ -295,7 +295,7 @@ export class CaptureComposer {
                     event.preventDefault();
                     this.add_files(files);
                 }
-            },
+            }
         );
 
         this.update_audio();
@@ -315,13 +315,13 @@ export class CaptureComposer {
             body: input?.body ?? (typeof previous.body === "string" ? previous.body : ""),
             tags: input?.tags?.join(" ") ?? (typeof previous.tags === "string" ? previous.tags : this.host.get_settings().default_tags.join(" ")),
             source_url: input?.source_url ?? (typeof previous.source_url === "string" ? previous.source_url : ""),
-            kind: input?.kind ?? (previous.kind && kinds.includes(previous.kind) ? previous.kind : "text"),
+            kind: input?.kind ?? (previous.kind && kinds.includes(previous.kind) ? previous.kind : "text")
         };
     }
 
     private change_draft(
         key: "title" | "body" | "tags" | "source_url",
-        value: string,
+        value: string
     ): void {
         this.draft[key] = value;
         this.edit_version += 1;
@@ -333,7 +333,7 @@ export class CaptureComposer {
         try {
             this.host.app.saveLocalStorage(
                 this.options.draft_key,
-                this.draft,
+                this.draft
             );
         } catch {
             this.host.notify("The draft could not be saved locally. Keep this capture window open until it is saved to the vault.");
@@ -343,7 +343,7 @@ export class CaptureComposer {
     private add_files(files: File[]): void {
         this.files.push(...files.map((file) => ({
             id: ++this.next_file_id,
-            file,
+            file
         })));
         this.edit_version += 1;
         this.render_files();
@@ -355,7 +355,7 @@ export class CaptureComposer {
 
         this.files.forEach((
             queued,
-            index,
+            index
         ) => {
             const file = queued.file;
             const row = this.file_list.ownerDocument.createElement("div");
@@ -367,13 +367,13 @@ export class CaptureComposer {
 
             remove.setAttribute(
                 "aria-label",
-                `Remove pending attachment ${file.name}`,
+                `Remove pending attachment ${file.name}`
             );
 
             remove.onclick = () => {
                 this.files.splice(
                     index,
-                    1,
+                    1
                 );
 
                 this.edit_version += 1;
@@ -382,7 +382,7 @@ export class CaptureComposer {
 
             row.append(
                 label,
-                remove,
+                remove
             );
 
             this.file_list.append(row);
@@ -395,7 +395,7 @@ export class CaptureComposer {
         if (!this.draft.title.trim() && !this.draft.body.trim() && !this.files.length) {
             this.set_message(
                 "Capture a thought or attach a file first.",
-                true,
+                true
             );
 
             return;
@@ -417,7 +417,7 @@ export class CaptureComposer {
         this.capture_button.setDisabled(true);
         this.surface.element.setAttribute(
             "aria-busy",
-            "true",
+            "true"
         );
 
         try {
@@ -434,7 +434,7 @@ export class CaptureComposer {
                 body: submitted_draft.body,
                 tags: parse_tags(submitted_draft.tags),
                 kind,
-                ...(source_url ? { source_url } : {}),
+                ...(source_url ? { source_url } : {})
             });
             const id = retry_id ?? result?.item.id;
 
@@ -445,14 +445,14 @@ export class CaptureComposer {
             if (submitted_files.length) {
                 await this.host.repository.attach_files(
                     id,
-                    submitted_files.map((queued) => queued.file),
+                    submitted_files.map((queued) => queued.file)
                 );
                 const saved_ids = new Set(submitted_files.map((queued) => queued.id));
                 const remaining = this.files.filter((queued) => !saved_ids.has(queued.id));
                 this.files.splice(
                     0,
                     this.files.length,
-                    ...remaining,
+                    ...remaining
                 );
                 this.render_files();
             }
@@ -460,7 +460,7 @@ export class CaptureComposer {
             const saved: unknown = this.host.app.loadLocalStorage(this.options.draft_key);
             const owns_saved_draft = saved === null || has_matching_capture_fields(
                 saved,
-                this.draft,
+                this.draft
             );
             const has_newer_draft = this.edit_version !== submitted_version || this.files.length > 0 || !owns_saved_draft;
             this.captured_id = undefined;
@@ -482,7 +482,7 @@ export class CaptureComposer {
         } catch (error) {
             this.set_message(
                 error instanceof Error ? error.message : "The capture could not be saved.",
-                true,
+                true
             );
         } finally {
             this.is_busy = false;
@@ -530,12 +530,12 @@ export class CaptureComposer {
                 this.draft.body || "No details yet.",
                 this.preview.element,
                 "",
-                this.preview,
+                this.preview
             );
         } catch (error) {
             this.set_message(
                 error instanceof Error ? error.message : "Markdown preview is unavailable.",
-                true,
+                true
             );
         }
     }
@@ -547,7 +547,7 @@ export class CaptureComposer {
         } catch (error) {
             this.set_message(
                 error instanceof Error ? error.message : "Audio recording could not start.",
-                true,
+                true
             );
         }
     }
@@ -561,7 +561,7 @@ export class CaptureComposer {
 
     private set_message(
         message: string,
-        is_error = false,
+        is_error = false
     ): void {
         this.feedback.element.hidden = false;
         this.feedback.element.textContent = message;
@@ -569,7 +569,7 @@ export class CaptureComposer {
 
         this.feedback.element.setAttribute(
             "role",
-            is_error ? "alert" : "status",
+            is_error ? "alert" : "status"
         );
     }
 }

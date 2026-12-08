@@ -16,7 +16,7 @@ import {
     create_surface,
     create_text_input,
     create_toggle,
-    create_toolbar,
+    create_toolbar
 } from "../src/index";
 
 const OWNERS: Component[] = [];
@@ -34,8 +34,8 @@ function create_fixture() {
         container,
         surface: create_surface(
             owner,
-            container,
-        ),
+            container
+        )
     };
 }
 
@@ -60,15 +60,15 @@ describe(
                     surface,
                     {
                         label: "Capture",
-                        on_click,
-                    },
+                        on_click
+                    }
                 );
 
                 button.buttonEl.click();
                 expect(on_click).toHaveBeenCalledOnce();
                 expect(button.buttonEl.classList.contains("mod-cta")).toBe(false);
                 expect(button.buttonEl.disabled).toBe(false);
-            },
+            }
         );
 
         it(
@@ -81,20 +81,20 @@ describe(
                     {
                         label: " ",
                         icon: "plus",
-                        on_click: vi.fn(),
-                    },
+                        on_click: vi.fn()
+                    }
                 )).toThrow("accessible label");
 
                 expect(() => create_text_input(
                     surface,
                     {
                         label: "",
-                        on_change: vi.fn(),
-                    },
+                        on_change: vi.fn()
+                    }
                 )).toThrow("accessible label");
 
                 expect(surface.element.childElementCount).toBe(0);
-            },
+            }
         );
 
         it(
@@ -108,8 +108,8 @@ describe(
                     {
                         label: "Add item",
                         icon: "plus",
-                        on_click,
-                    },
+                        on_click
+                    }
                 );
 
                 expect(button.extraSettingsEl.getAttribute("aria-label")).toBe("Add item");
@@ -117,12 +117,12 @@ describe(
 
                 button.extraSettingsEl.dispatchEvent(new KeyboardEvent(
                     "keydown",
-                    { key: "Enter" },
+                    { key: "Enter" }
                 ));
 
                 button.extraSettingsEl.dispatchEvent(new KeyboardEvent(
                     "keydown",
-                    { key: " " },
+                    { key: " " }
                 ));
 
                 expect(on_click).toHaveBeenCalledTimes(2);
@@ -131,11 +131,11 @@ describe(
 
                 button.extraSettingsEl.dispatchEvent(new KeyboardEvent(
                     "keydown",
-                    { key: "Enter" },
+                    { key: "Enter" }
                 ));
 
                 expect(on_click).toHaveBeenCalledTimes(2);
-            },
+            }
         );
 
         it(
@@ -150,8 +150,8 @@ describe(
                     surface,
                     {
                         label: "Search",
-                        on_change: on_text,
-                    },
+                        on_change: on_text
+                    }
                 );
 
                 const dropdown = create_dropdown(
@@ -161,10 +161,10 @@ describe(
                         value: "all",
                         options: {
                             all: "All",
-                            open: "Open",
+                            open: "Open"
                         },
-                        on_change: on_dropdown,
-                    },
+                        on_change: on_dropdown
+                    }
                 );
 
                 const toggle = create_toggle(
@@ -172,8 +172,8 @@ describe(
                     {
                         label: "Show completed",
                         value: false,
-                        on_change: on_toggle,
-                    },
+                        on_change: on_toggle
+                    }
                 );
 
                 expect(input.inputEl.getAttribute("aria-label")).toBe("Search");
@@ -188,7 +188,7 @@ describe(
                 expect(on_text).toHaveBeenCalledWith("Meeting");
                 expect(on_dropdown).toHaveBeenCalledWith("open");
                 expect(on_toggle).toHaveBeenCalledWith(true);
-            },
+            }
         );
 
         it(
@@ -202,12 +202,12 @@ describe(
                         label: "Filter",
                         value: "missing",
                         options: { all: "All" },
-                        on_change: vi.fn(),
-                    },
+                        on_change: vi.fn()
+                    }
                 )).toThrow("available option");
 
                 expect(surface.element.childElementCount).toBe(0);
-            },
+            }
         );
 
         it(
@@ -221,15 +221,15 @@ describe(
                     {
                         label: "Unavailable",
                         is_disabled: true,
-                        on_click,
-                    },
+                        on_click
+                    }
                 );
 
                 button.buttonEl.click();
                 expect(on_click).not.toHaveBeenCalled();
-            },
+            }
         );
-    },
+    }
 );
 
 describe(
@@ -245,8 +245,8 @@ describe(
                     surface,
                     {
                         label: "Run",
-                        on_click,
-                    },
+                        on_click
+                    }
                 );
 
                 const icon = create_icon_button(
@@ -254,16 +254,16 @@ describe(
                     {
                         label: "Add",
                         icon: "plus",
-                        on_click,
-                    },
+                        on_click
+                    }
                 );
 
                 const menu = create_menu(
                     surface,
                     [{
                         label: "Run",
-                        on_click,
-                    }],
+                        on_click
+                    }]
                 );
 
                 owner.unload();
@@ -272,7 +272,7 @@ describe(
 
                 icon.extraSettingsEl.dispatchEvent(new KeyboardEvent(
                     "keydown",
-                    { key: "Enter" },
+                    { key: "Enter" }
                 ));
 
                 expect(on_click).not.toHaveBeenCalled();
@@ -280,9 +280,9 @@ describe(
 
                 expect(menu).toHaveProperty(
                     "is_hidden",
-                    true,
+                    true
                 );
-            },
+            }
         );
 
         it(
@@ -296,8 +296,8 @@ describe(
                     second.surface,
                     {
                         label: "Keep",
-                        on_click,
-                    },
+                        on_click
+                    }
                 );
 
                 first.surface.dispose();
@@ -305,9 +305,9 @@ describe(
                 expect(on_click).toHaveBeenCalledOnce();
                 expect(first.container.childElementCount).toBe(0);
                 expect(second.container.childElementCount).toBe(1);
-            },
+            }
         );
-    },
+    }
 );
 
 describe(
@@ -320,14 +320,14 @@ describe(
 
                 const toolbar = create_toolbar(
                     surface,
-                    "Task filters",
+                    "Task filters"
                 );
 
                 expect(toolbar.surface.element.getAttribute("role")).toBe("group");
                 expect(toolbar.surface.element.getAttribute("aria-label")).toBe("Task filters");
                 expect(toolbar.filters.element.parentElement).toBe(toolbar.surface.element);
                 expect(toolbar.actions.element.parentElement).toBe(toolbar.surface.element);
-            },
+            }
         );
 
         it(
@@ -340,14 +340,14 @@ describe(
                     {
                         title: "<img src=x>",
                         metadata: "Project",
-                        status: "Blocked",
-                    },
+                        status: "Blocked"
+                    }
                 );
 
                 expect(row.content.element.textContent).toContain("<img src=x>");
                 expect(row.content.element.textContent).toContain("Blocked");
                 expect(row.content.element.querySelector("img")).toBeNull();
-            },
+            }
         );
 
         it(
@@ -359,27 +359,27 @@ describe(
                     surface,
                     {
                         title: "Inbox clear",
-                        description: "Capture your next idea.",
-                    },
+                        description: "Capture your next idea."
+                    }
                 );
 
                 create_detail_section(
                     surface,
-                    "Details",
+                    "Details"
                 );
 
                 create_setting_row(
                     surface,
                     {
                         name: "Example",
-                        description: "Example description.",
-                    },
+                        description: "Example description."
+                    }
                 );
 
                 expect(surface.element.textContent).toContain("Inbox clear");
                 expect(surface.element.textContent).toContain("Capture your next idea.");
                 expect(surface.element.querySelectorAll("h3")).toHaveLength(2);
-            },
+            }
         );
 
         it.each(["loading", "success", "error", "info"] as const)(
@@ -391,15 +391,15 @@ describe(
                     surface,
                     {
                         state,
-                        message: `${state}: example message`,
-                    },
+                        message: `${state}: example message`
+                    }
                 );
 
                 expect(feedback.element.getAttribute("role")).toBe(state === "error" ? "alert" : "status");
                 expect(feedback.element.textContent).toContain(state);
-            },
+            }
         );
-    },
+    }
 );
 
 describe(
@@ -418,10 +418,10 @@ describe(
                             surface,
                             {
                                 label: "Run",
-                                on_click: callbacks,
-                            },
+                                on_click: callbacks
+                            }
                         );
-                    },
+                    }
                 );
 
                 modal.open();
@@ -434,7 +434,7 @@ describe(
                 modal.open();
                 expect(modal.contentEl.querySelectorAll("button")).toHaveLength(1);
                 modal.close();
-            },
+            }
         );
 
         it(
@@ -448,17 +448,17 @@ describe(
                             surface,
                             {
                                 label: "Partial",
-                                on_click: vi.fn(),
-                            },
+                                on_click: vi.fn()
+                            }
                         );
 
                         throw new Error("Rendering failed.");
-                    },
+                    }
                 );
 
                 expect(() => modal.open()).toThrow("Rendering failed.");
                 expect(modal.contentEl.childElementCount).toBe(0);
-            },
+            }
         );
-    },
+    }
 );

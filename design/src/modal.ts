@@ -12,7 +12,7 @@ export class BeautifulModal extends Modal {
     constructor(
         app: App,
         title: string,
-        render_content: (surface: DesignSurface) => void,
+        render_content: (surface: DesignSurface) => void
     ) {
         require_label(title);
         super(app);
@@ -28,7 +28,7 @@ export class BeautifulModal extends Modal {
         try {
             this.render_content(create_surface(
                 this.content_owner,
-                this.contentEl,
+                this.contentEl
             ));
         } catch (error) {
             this.content_owner.unload();

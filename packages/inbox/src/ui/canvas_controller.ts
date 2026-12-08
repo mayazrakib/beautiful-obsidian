@@ -9,7 +9,7 @@ import {
     create_feedback,
     create_icon_button,
     create_menu,
-    create_text_input,
+    create_text_input
 } from "@beautiful/design";
 import type { DesignSurface } from "@beautiful/design";
 
@@ -20,7 +20,7 @@ import {
     fit_camera,
     parse_canvas_layout,
     serialize_canvas_layout,
-    snap_frame,
+    snap_frame
 } from "./canvas_model";
 import type { CanvasCamera, CanvasFrame, CanvasGeometry, CanvasGroup, CanvasNode } from "./canvas_model";
 import { calculate_gesture_frame, should_snap_pointer } from "./canvas_gesture";
@@ -31,7 +31,7 @@ export interface CanvasBindings {
     read(key: string): unknown;
     write(
         key: string,
-        value: unknown,
+        value: unknown
     ): void;
     selected: Set<string>;
     on_selection(): void;
@@ -81,12 +81,12 @@ const KIND_ICONS = {
     file: "paperclip",
     image: "image",
     audio: "audio-lines",
-    email: "mail",
+    email: "mail"
 };
 
 function are_frames_equal(
     left?: CanvasFrame,
-    right?: CanvasFrame,
+    right?: CanvasFrame
 ): boolean {
     return left === right || Boolean(left && right && left.x === right.x && left.y === right.y && left.width === right.width && left.height === right.height);
 }
@@ -101,9 +101,9 @@ function read_camera(value: unknown): CanvasCamera {
             0.0001,
             Math.min(
                 3,
-                candidate.zoom,
-            ),
-        ) : 1,
+                candidate.zoom
+            )
+        ) : 1
     };
 }
 
@@ -134,7 +134,7 @@ export class InboxCanvas {
     private gesture_frame_id: number | undefined;
     private move_delta = {
         x: 0,
-        y: 0,
+        y: 0
     };
     private viewport_width = 800;
     private viewport_height = 500;
@@ -149,7 +149,7 @@ export class InboxCanvas {
     private camera: CanvasCamera = {
         x: 16,
         y: 16,
-        zoom: 1,
+        zoom: 1
     };
     private layout_signature = "";
     private camera_signature = "";
@@ -167,7 +167,7 @@ export class InboxCanvas {
     constructor(
         parent: DesignSurface,
         host: InboxHost,
-        bindings: CanvasBindings,
+        bindings: CanvasBindings
     ) {
         this.host = host;
         this.bindings = bindings;
@@ -177,39 +177,39 @@ export class InboxCanvas {
 
         this.element.setAttribute(
             "role",
-            "group",
+            "group"
         );
 
         this.element.setAttribute(
             "aria-label",
-            "Inbox card canvas. Drag the background to pan. Control or Command plus wheel zooms.",
+            "Inbox card canvas. Drag the background to pan. Control or Command plus wheel zooms."
         );
 
         this.world = this.surface.create_region("beautiful_inbox_canvas_world");
 
         this.world.element.setAttribute(
             "role",
-            "list",
+            "list"
         );
 
         this.world.element.setAttribute(
             "aria-label",
-            "Inbox captures",
+            "Inbox captures"
         );
 
         this.guides = this.surface.create_region("beautiful_inbox_canvas_guides");
 
         this.guides.element.setAttribute(
             "aria-hidden",
-            "true",
+            "true"
         );
 
         this.empty_state = create_empty_state(
             this.surface,
             {
                 title: "Your inbox is clear",
-                description: "Capture a thought or adjust the filters in More.",
-            },
+                description: "Capture a thought or adjust the filters in More."
+            }
         );
 
         this.empty_state.element.classList.add("beautiful_inbox_canvas_empty");
@@ -219,7 +219,7 @@ export class InboxCanvas {
 
         this.overview.setAttribute(
             "aria-hidden",
-            "true",
+            "true"
         );
 
         this.overview_label = this.element.ownerDocument.createElement("div");
@@ -230,31 +230,31 @@ export class InboxCanvas {
 
         this.announcer.setAttribute(
             "role",
-            "status",
+            "status"
         );
 
         this.element.append(
             this.overview,
             this.overview_label,
-            this.announcer,
+            this.announcer
         );
 
         this.geometry = create_canvas_geometry(
             [],
             this.overrides,
-            this.column_count(),
+            this.column_count()
         );
 
         this.surface.registerDomEvent(
             this.element,
             "pointerdown",
-            (event) => this.begin_background(event),
+            (event) => this.begin_background(event)
         );
 
         this.surface.registerDomEvent(
             this.element,
             "pointermove",
-            (event) => this.queue_pointer(event),
+            (event) => this.queue_pointer(event)
         );
 
         this.surface.registerDomEvent(
@@ -266,9 +266,9 @@ export class InboxCanvas {
 
                 this.finish_gesture(
                     event.pointerId,
-                    false,
+                    false
                 );
-            },
+            }
         );
 
         this.surface.registerDomEvent(
@@ -276,8 +276,8 @@ export class InboxCanvas {
             "pointercancel",
             (event) => this.finish_gesture(
                 event.pointerId,
-                true,
-            ),
+                true
+            )
         );
 
         this.surface.registerDomEvent(
@@ -285,21 +285,21 @@ export class InboxCanvas {
             "lostpointercapture",
             (event) => this.finish_gesture(
                 event.pointerId,
-                true,
-            ),
+                true
+            )
         );
 
         this.surface.registerDomEvent(
             this.element,
             "wheel",
             (event) => this.handle_wheel(event),
-            { passive: false },
+            { passive: false }
         );
 
         this.surface.registerDomEvent(
             this.element,
             "keydown",
-            (event) => this.handle_keyboard(event),
+            (event) => this.handle_keyboard(event)
         );
 
         this.surface.registerDomEvent(
@@ -308,9 +308,9 @@ export class InboxCanvas {
             (event) => {
                 if (this.is_overview && performance.now() > this.ignore_click_until) this.reveal_at(
                     event.clientX,
-                    event.clientY,
+                    event.clientY
                 );
-            },
+            }
         );
 
         if (typeof ResizeObserver !== "undefined") {
@@ -328,7 +328,7 @@ export class InboxCanvas {
 
         const theme_event = this.host.app.workspace.on(
             "css-change",
-            () => this.schedule_render(),
+            () => this.schedule_render()
         );
         this.surface.register(() => this.host.app.workspace.offref(theme_event));
 
@@ -343,24 +343,24 @@ export class InboxCanvas {
 
             if (this.gesture) this.finish_gesture(
                 this.gesture.pointer_id,
-                true,
+                true
             );
         });
     }
 
     set_groups(
         groups: CanvasGroup[],
-        should_reveal = false,
+        should_reveal = false
     ): void {
         // Keep mounted controls and geometry stable until the captured pointer finishes.
         if (this.gesture) {
             this.deferred_groups = {
                 groups,
-                should_reveal: should_reveal || Boolean(this.deferred_groups?.should_reveal),
+                should_reveal: should_reveal || Boolean(this.deferred_groups?.should_reveal)
             };
             if (this.gesture.item_id && !this.host.repository.get_item(this.gesture.item_id)) this.finish_gesture(
                 this.gesture.pointer_id,
-                true,
+                true
             );
             return;
         }
@@ -387,7 +387,7 @@ export class InboxCanvas {
         if (should_reveal && this.geometry.nodes[0]) this.reveal_node(
             this.geometry.nodes[0],
             false,
-            0.8,
+            0.8
         );
 
         this.schedule_render();
@@ -399,7 +399,7 @@ export class InboxCanvas {
 
             card.surface.element.classList.toggle(
                 "is_selected",
-                this.bindings.selected.has(id),
+                this.bindings.selected.has(id)
             );
         }
 
@@ -410,7 +410,7 @@ export class InboxCanvas {
         this.zoom_at(
             this.element.clientWidth / 2,
             this.element.clientHeight / 2,
-            factor,
+            factor
         );
     }
 
@@ -422,7 +422,7 @@ export class InboxCanvas {
         this.camera = {
             x: 16,
             y: 16,
-            zoom: 1,
+            zoom: 1
         };
 
         this.persist_camera();
@@ -435,7 +435,7 @@ export class InboxCanvas {
         this.camera = fit_camera(
             this.geometry.bounds,
             this.element.clientWidth || 800,
-            this.element.clientHeight || 500,
+            this.element.clientHeight || 500
         );
 
         this.persist_camera();
@@ -461,10 +461,10 @@ export class InboxCanvas {
                 x: min_x,
                 y: min_y,
                 width: max_x - min_x,
-                height: max_y - min_y,
+                height: max_y - min_y
             },
             this.element.clientWidth || 800,
-            this.element.clientHeight || 500,
+            this.element.clientHeight || 500
         );
 
         this.persist_camera();
@@ -475,7 +475,7 @@ export class InboxCanvas {
         const arranged = create_canvas_geometry(
             this.groups,
             new Map(),
-            this.column_count(),
+            this.column_count()
         );
 
         this.commit_frames(new Map(arranged.nodes.map((node) => [node.item.id, node.frame])));
@@ -491,7 +491,7 @@ export class InboxCanvas {
 
         for (const id of this.overrides.keys()) updates.set(
             id,
-            undefined,
+            undefined
         );
 
         this.commit_frames(updates);
@@ -499,7 +499,7 @@ export class InboxCanvas {
         this.camera = {
             x: 16,
             y: 16,
-            zoom: 1,
+            zoom: 1
         };
 
         this.persist_camera();
@@ -520,7 +520,7 @@ export class InboxCanvas {
         for (const [id, after] of entry.after) {
             if (!are_frames_equal(
                 latest.get(id),
-                after,
+                after
             )) {
                 this.history.length = 0;
                 this.host.notify("The layout changed elsewhere. Undo was canceled to preserve that change.");
@@ -531,7 +531,7 @@ export class InboxCanvas {
 
         this.apply_frames(
             latest,
-            entry.before,
+            entry.before
         );
 
         this.save_layout(latest);
@@ -543,7 +543,7 @@ export class InboxCanvas {
     toggle_grid(): void {
         this.bindings.write(
             "should_show_grid",
-            !this.should_show_grid(),
+            !this.should_show_grid()
         );
 
         this.schedule_render();
@@ -552,7 +552,7 @@ export class InboxCanvas {
     toggle_snapping(): void {
         this.bindings.write(
             "should_snap_cards",
-            !this.should_snap(),
+            !this.should_snap()
         );
 
         this.host.notify(this.should_snap() ? "Hold Shift while dragging to snap." : "Shift snapping disabled.");
@@ -569,8 +569,8 @@ export class InboxCanvas {
             1,
             Math.min(
                 8,
-                Math.floor(value),
-            ),
+                Math.floor(value)
+            )
         ) : this.host.get_settings().card_columns;
     }
 
@@ -593,8 +593,8 @@ export class InboxCanvas {
             4,
             Math.min(
                 128,
-                value,
-            ),
+                value
+            )
         ) : this.host.get_settings().snap_grid_size;
     }
 
@@ -602,7 +602,7 @@ export class InboxCanvas {
         this.geometry = create_canvas_geometry(
             this.groups,
             this.overrides,
-            this.column_count(),
+            this.column_count()
         );
     }
 
@@ -623,7 +623,7 @@ export class InboxCanvas {
             x: -this.camera.x / this.camera.zoom - margin,
             y: -this.camera.y / this.camera.zoom - margin,
             width: this.viewport_width / this.camera.zoom + margin * 2,
-            height: this.viewport_height / this.camera.zoom + margin * 2,
+            height: this.viewport_height / this.camera.zoom + margin * 2
         };
     }
 
@@ -636,22 +636,22 @@ export class InboxCanvas {
 
         this.element.classList.toggle(
             "has_grid",
-            this.should_show_grid() && zoom >= 0.35,
+            this.should_show_grid() && zoom >= 0.35
         );
 
         this.element.style.setProperty(
             "--beautiful_canvas_grid_size",
-            `${this.grid_size() * zoom}px`,
+            `${this.grid_size() * zoom}px`
         );
 
         this.element.style.setProperty(
             "--beautiful_canvas_pan_x",
-            `${x}px`,
+            `${x}px`
         );
 
         this.element.style.setProperty(
             "--beautiful_canvas_pan_y",
-            `${y}px`,
+            `${y}px`
         );
 
         const bounds = this.view_bounds();
@@ -663,7 +663,7 @@ export class InboxCanvas {
 
             if (node && is_visible) visible_map.set(
                 id,
-                node,
+                node
             );
             else visible_map.delete(id);
         }
@@ -674,14 +674,14 @@ export class InboxCanvas {
         const active_id = resolve_active_item_id(
             this.world.element,
             active,
-            this.focused_id,
+            this.focused_id
         );
 
         if (active_id) this.focused_id = active_id;
 
         const overview = should_render_overview(
             zoom,
-            visible.length,
+            visible.length
         );
 
         this.empty_state.element.hidden = this.geometry.nodes.length > 0;
@@ -705,7 +705,7 @@ export class InboxCanvas {
 
             const wanted = new Map(select_interactive_nodes(
                 visible,
-                pinned,
+                pinned
             ).map((node) => [node.item.id, node]));
 
             for (const [id, card] of this.mounted) if (!wanted.has(id)) {
@@ -727,12 +727,12 @@ export class InboxCanvas {
                 if (!card) {
                     card = this.create_card(
                         node,
-                        signature,
+                        signature
                     );
 
                     this.mounted.set(
                         node.item.id,
-                        card,
+                        card
                     );
                 }
 
@@ -744,18 +744,18 @@ export class InboxCanvas {
                         left: `${frame.x}px`,
                         top: `${frame.y}px`,
                         width: `${frame.width}px`,
-                        height: `${frame.height}px`,
-                    },
+                        height: `${frame.height}px`
+                    }
                 );
 
                 card.surface.element.classList.toggle(
                     "is_dragging",
-                    Boolean(this.gesture?.originals.has(node.item.id)),
+                    Boolean(this.gesture?.originals.has(node.item.id))
                 );
 
                 card.surface.element.classList.toggle(
                     "is_selected",
-                    this.bindings.selected.has(node.item.id),
+                    this.bindings.selected.has(node.item.id)
                 );
 
                 card.checkbox.checked = this.bindings.selected.has(node.item.id);
@@ -783,7 +783,7 @@ export class InboxCanvas {
 
         const ratio = Math.min(
             2,
-            this.get_window().devicePixelRatio || 1,
+            this.get_window().devicePixelRatio || 1
         );
 
         this.overview.width = Math.ceil(width * ratio);
@@ -798,14 +798,14 @@ export class InboxCanvas {
             0,
             ratio,
             0,
-            0,
+            0
         );
 
         context.clearRect(
             0,
             0,
             width,
-            height,
+            height
         );
 
         const style = this.get_window().getComputedStyle(this.element);
@@ -828,7 +828,7 @@ export class InboxCanvas {
                 x: cell_x,
                 y: cell_y,
                 count: 0,
-                selected: false,
+                selected: false
             };
 
             cluster.count += 1;
@@ -836,7 +836,7 @@ export class InboxCanvas {
 
             clusters.set(
                 key,
-                cluster,
+                cluster
             );
         }
 
@@ -848,7 +848,7 @@ export class InboxCanvas {
                 cluster.x + 2,
                 cluster.y + 2,
                 16,
-                14,
+                14
             );
 
             if (cluster.count > 1) {
@@ -860,7 +860,7 @@ export class InboxCanvas {
                 context.fillText(
                     String(cluster.count),
                     cluster.x + 10,
-                    cluster.y + 13,
+                    cluster.y + 13
                 );
             }
         }
@@ -870,27 +870,27 @@ export class InboxCanvas {
 
     private create_card(
         node: CanvasNode,
-        signature: string,
+        signature: string
     ): MountedCard {
         const item = node.item;
 
         const card = create_card(
             this.world,
-            item.title,
+            item.title
         );
 
         const surface = card.surface;
 
         surface.element.classList.add(
             "beautiful_inbox_item",
-            "beautiful_inbox_canvas_card",
+            "beautiful_inbox_canvas_card"
         );
 
         surface.element.dataset.itemId = item.id;
 
         surface.element.setAttribute(
             "role",
-            "listitem",
+            "listitem"
         );
 
         const header = card.content.create_region("beautiful_inbox_item_header");
@@ -906,8 +906,8 @@ export class InboxCanvas {
                     this.selection_anchor = item.id;
                     this.bindings.on_selection();
                     this.update_selection();
-                },
-            },
+                }
+            }
         );
 
         const icon = header.element.ownerDocument.createElement("span");
@@ -915,12 +915,12 @@ export class InboxCanvas {
 
         icon.setAttribute(
             "aria-hidden",
-            "true",
+            "true"
         );
 
         setIcon(
             icon,
-            KIND_ICONS[item.kind],
+            KIND_ICONS[item.kind]
         );
 
         header.element.append(icon);
@@ -929,8 +929,8 @@ export class InboxCanvas {
             header,
             {
                 label: item.title,
-                on_click: () => { if (performance.now() > this.ignore_click_until) this.bindings.on_open(this.host.repository.get_item(item.id) ?? item); },
-            },
+                on_click: () => { if (performance.now() > this.ignore_click_until) this.bindings.on_open(this.host.repository.get_item(item.id) ?? item); }
+            }
         ).buttonEl;
 
         title.classList.add("beautiful_inbox_item_title");
@@ -938,7 +938,7 @@ export class InboxCanvas {
         surface.registerDomEvent(
             title,
             "focus",
-            () => { this.focused_id = item.id; },
+            () => { this.focused_id = item.id; }
         );
 
         const tools = header.create_region("beautiful_inbox_card_tools");
@@ -948,8 +948,8 @@ export class InboxCanvas {
             {
                 label: `Move ${item.title}. Arrow keys move; Shift moves farther.`,
                 icon: "grip",
-                on_click: () => { if (performance.now() > this.ignore_click_until) this.open_geometry_dialog(item.id); },
-            },
+                on_click: () => { if (performance.now() > this.ignore_click_until) this.open_geometry_dialog(item.id); }
+            }
         );
 
         move.extraSettingsEl.dataset.canvasHandle = "move";
@@ -966,12 +966,12 @@ export class InboxCanvas {
                     menu.showAtPosition(
                         {
                             x: bounds.left,
-                            y: bounds.bottom,
+                            y: bounds.bottom
                         },
-                        more.extraSettingsEl.ownerDocument,
+                        more.extraSettingsEl.ownerDocument
                     );
-                },
-            },
+                }
+            }
         );
 
         const menu = create_menu(
@@ -980,24 +980,24 @@ export class InboxCanvas {
                 {
                     label: "Open details",
                     icon: "panel-right",
-                    on_click: () => this.bindings.on_open(this.host.repository.get_item(item.id) ?? item),
+                    on_click: () => this.bindings.on_open(this.host.repository.get_item(item.id) ?? item)
                 },
                 {
                     label: "Open note",
                     icon: "file-text",
-                    on_click: () => { void this.host.open_note(item.id); },
+                    on_click: () => { void this.host.open_note(item.id); }
                 },
                 {
                     label: "Position and size…",
                     icon: "move",
-                    on_click: () => this.open_geometry_dialog(item.id),
+                    on_click: () => this.open_geometry_dialog(item.id)
                 },
                 {
                     label: "Center this card",
                     icon: "focus",
-                    on_click: () => this.reveal_node(node),
-                },
-            ],
+                    on_click: () => this.reveal_node(node)
+                }
+            ]
         );
 
         surface.registerDomEvent(
@@ -1007,7 +1007,7 @@ export class InboxCanvas {
                 event.preventDefault();
                 event.stopPropagation();
                 menu.showAtMouseEvent(event);
-            },
+            }
         );
 
         surface.registerDomEvent(
@@ -1021,9 +1021,9 @@ export class InboxCanvas {
                 this.begin_card(
                     event,
                     item.id,
-                    "move",
+                    "move"
                 );
-            },
+            }
         );
 
         if (this.host.get_settings().should_show_previews && item.preview && item.kind !== "image") {
@@ -1053,12 +1053,12 @@ export class InboxCanvas {
             if (!request || request.revision !== item.revision) {
                 request = {
                     revision: item.revision,
-                    promise: this.host.repository.list_attachments(item.id),
+                    promise: this.host.repository.list_attachments(item.id)
                 };
 
                 this.thumbnail_cache.set(
                     item.id,
-                    request,
+                    request
                 );
 
                 if (this.thumbnail_cache.size > 256) {
@@ -1089,8 +1089,8 @@ export class InboxCanvas {
             {
                 label: `Resize ${item.title}. Arrow keys resize; Shift resizes farther.`,
                 icon: "move-diagonal-2",
-                on_click: () => { if (performance.now() > this.ignore_click_until) this.open_geometry_dialog(item.id); },
-            },
+                on_click: () => { if (performance.now() > this.ignore_click_until) this.open_geometry_dialog(item.id); }
+            }
         );
 
         resize.extraSettingsEl.dataset.canvasHandle = "resize";
@@ -1103,15 +1103,15 @@ export class InboxCanvas {
             (event) => this.begin_card(
                 event,
                 item.id,
-                "resize",
-            ),
+                "resize"
+            )
         );
 
         return {
             surface,
             title,
             checkbox,
-            signature,
+            signature
         };
     }
 
@@ -1134,7 +1134,7 @@ export class InboxCanvas {
             camera: { ...this.camera },
             originals: new Map(),
             original_overrides: new Map(),
-            has_moved: false,
+            has_moved: false
         };
 
         this.element.setPointerCapture(event.pointerId);
@@ -1143,7 +1143,7 @@ export class InboxCanvas {
     private begin_card(
         event: PointerEvent,
         id: string,
-        mode: "move" | "resize",
+        mode: "move" | "resize"
     ): void {
         if (event.button !== 0 || this.gesture) return;
 
@@ -1178,12 +1178,12 @@ export class InboxCanvas {
             if (selected) {
                 originals.set(
                     selected_id,
-                    { ...selected.frame },
+                    { ...selected.frame }
                 );
 
                 original_overrides.set(
                     selected_id,
-                    this.overrides.get(selected_id),
+                    this.overrides.get(selected_id)
                 );
             }
         }
@@ -1197,17 +1197,17 @@ export class InboxCanvas {
             camera: { ...this.camera },
             originals,
             original_overrides,
-            has_moved: false,
+            has_moved: false
         };
 
         this.move_delta = {
             x: 0,
-            y: 0,
+            y: 0
         };
         for (const [selected_id, card] of this.mounted) {
             card.surface.element.classList.toggle(
                 "is_dragging",
-                originals.has(selected_id),
+                originals.has(selected_id)
             );
         }
         this.element.setPointerCapture(event.pointerId);
@@ -1222,8 +1222,8 @@ export class InboxCanvas {
             client_y: event.clientY,
             should_snap: should_snap_pointer(
                 event.shiftKey,
-                this.should_snap(),
-            ),
+                this.should_snap()
+            )
         };
         if (this.gesture_frame_id !== undefined) return;
         this.gesture_frame_id = this.get_window().requestAnimationFrame(() => {
@@ -1250,7 +1250,7 @@ export class InboxCanvas {
 
         if (!gesture.has_moved && Math.hypot(
             screen_x,
-            screen_y,
+            screen_y
         ) < 4) return;
 
         gesture.has_moved = true;
@@ -1259,7 +1259,7 @@ export class InboxCanvas {
             this.camera = {
                 x: gesture.camera.x + screen_x,
                 y: gesture.camera.y + screen_y,
-                zoom: gesture.camera.zoom,
+                zoom: gesture.camera.zoom
             };
         } else {
             const primary = gesture.item_id ? gesture.originals.get(gesture.item_id) : undefined;
@@ -1271,7 +1271,7 @@ export class InboxCanvas {
                 screen_x,
                 screen_y,
                 gesture.camera.zoom,
-                gesture.mode === "resize",
+                gesture.mode === "resize"
             );
 
             this.guide_values = [];
@@ -1281,7 +1281,7 @@ export class InboxCanvas {
                     x: frame.x - 100,
                     y: frame.y - 100,
                     width: frame.width + 200,
-                    height: frame.height + 200,
+                    height: frame.height + 200
                 }).filter((node) => !gesture.originals.has(node.item.id));
 
                 const snapped = snap_frame(
@@ -1289,7 +1289,7 @@ export class InboxCanvas {
                     nearby.map((node) => node.frame),
                     this.grid_size(),
                     6 / gesture.camera.zoom,
-                    gesture.mode === "resize",
+                    gesture.mode === "resize"
                 );
 
                 frame = snapped.frame;
@@ -1298,11 +1298,11 @@ export class InboxCanvas {
 
             if (gesture.mode === "resize") this.preview_frames.set(
                 gesture.item_id ?? "",
-                frame,
+                frame
             );
             else this.move_delta = {
                 x: frame.x - primary.x,
-                y: frame.y - primary.y,
+                y: frame.y - primary.y
             };
         }
 
@@ -1329,7 +1329,7 @@ export class InboxCanvas {
 
     private finish_gesture(
         pointer_id: number,
-        should_cancel: boolean,
+        should_cancel: boolean
     ): void {
         const gesture = this.gesture;
 
@@ -1353,15 +1353,15 @@ export class InboxCanvas {
                     {
                         ...original,
                         x: original.x + this.move_delta.x,
-                        y: original.y + this.move_delta.y,
-                    },
+                        y: original.y + this.move_delta.y
+                    }
                 );
             }
             const latest = parse_canvas_layout(this.bindings.read("beautiful_canvas_layout"));
 
             const has_conflict = [...gesture.original_overrides].some(([id, frame]) => !are_frames_equal(
                 latest.get(id),
-                frame,
+                frame
             ));
 
             if (has_conflict) this.host.notify("The layout changed elsewhere. This gesture was canceled to preserve that change.");
@@ -1378,14 +1378,14 @@ export class InboxCanvas {
                     left: `${frame.x}px`,
                     top: `${frame.y}px`,
                     width: `${frame.width}px`,
-                    height: `${frame.height}px`,
-                },
+                    height: `${frame.height}px`
+                }
             );
         }
         this.preview_frames.clear();
         this.move_delta = {
             x: 0,
-            y: 0,
+            y: 0
         };
         this.guide_values = [];
         this.paint_guides();
@@ -1403,7 +1403,7 @@ export class InboxCanvas {
         this.deferred_groups = undefined;
         if (deferred) this.set_groups(
             deferred.groups,
-            deferred.should_reveal,
+            deferred.should_reveal
         );
         this.schedule_render();
     }
@@ -1419,7 +1419,7 @@ export class InboxCanvas {
         if (event.ctrlKey || event.metaKey) this.zoom_at(
             event.clientX - bounds.left,
             event.clientY - bounds.top,
-            Math.exp(-event.deltaY * 0.002),
+            Math.exp(-event.deltaY * 0.002)
         );
         else {
             const scale = event.deltaMode === 1 ? 16 : 1;
@@ -1433,7 +1433,7 @@ export class InboxCanvas {
     private zoom_at(
         x: number,
         y: number,
-        factor: number,
+        factor: number
     ): void {
         if (this.gesture) return;
 
@@ -1441,8 +1441,8 @@ export class InboxCanvas {
             0.0001,
             Math.min(
                 3,
-                this.camera.zoom * factor,
-            ),
+                this.camera.zoom * factor
+            )
         );
 
         this.camera.x = x - (x - this.camera.x) * zoom / this.camera.zoom;
@@ -1462,10 +1462,10 @@ export class InboxCanvas {
 
                 this.bindings.write(
                     "beautiful_canvas_camera",
-                    { ...this.camera },
+                    { ...this.camera }
                 );
             },
-            250,
+            250
         );
     }
 
@@ -1477,12 +1477,12 @@ export class InboxCanvas {
         updates: Map<
             string,
             CanvasFrame | undefined
-        >,
+        >
     ): void {
         for (const [id, frame] of updates) {
             if (frame) target.set(
                 id,
-                { ...frame },
+                { ...frame }
             ); else target.delete(id);
         }
     }
@@ -1501,25 +1501,25 @@ export class InboxCanvas {
 
         for (const id of updates.keys()) before.set(
             id,
-            latest.get(id),
+            latest.get(id)
         );
 
         this.history.push({
             before,
-            after: new Map(updates),
+            after: new Map(updates)
         });
 
         while (this.history.length > 50 || this.history.reduce(
             (
                 count,
-                entry,
+                entry
             ) => count + entry.before.size,
-            0,
+            0
         ) > 50000) this.history.shift();
 
         this.apply_frames(
             latest,
-            updates,
+            updates
         );
 
         this.save_layout(latest);
@@ -1536,7 +1536,7 @@ export class InboxCanvas {
 
         this.bindings.write(
             "beautiful_canvas_layout",
-            value,
+            value
         );
 
         this.overrides = parse_canvas_layout(value);
@@ -1554,7 +1554,7 @@ export class InboxCanvas {
 
             this.finish_gesture(
                 this.gesture.pointer_id,
-                true,
+                true
             );
 
             return;
@@ -1615,7 +1615,7 @@ export class InboxCanvas {
         const id = resolve_active_item_id(
             this.world.element,
             target,
-            this.focused_id,
+            this.focused_id
         ) ?? this.focused_id;
 
         const node = id ? this.geometry.by_id.get(id) : undefined;
@@ -1646,13 +1646,13 @@ export class InboxCanvas {
                         0,
                         Math.min(
                             first,
-                            last,
-                        ),
+                            last
+                        )
                     ),
                     Math.max(
                         first,
-                        last,
-                    ) + 1,
+                        last
+                    ) + 1
                 )) this.bindings.selected.add(item_id);
             } else {
                 if (this.bindings.selected.has(node.item.id)) this.bindings.selected.delete(node.item.id); else this.bindings.selected.add(node.item.id);
@@ -1696,21 +1696,21 @@ export class InboxCanvas {
                             220,
                             Math.min(
                                 1600,
-                                frame.width + horizontal * step,
-                            ),
+                                frame.width + horizontal * step
+                            )
                         ),
                         height: Math.max(
                             120,
                             Math.min(
                                 1600,
-                                frame.height + vertical * step,
-                            ),
-                        ),
+                                frame.height + vertical * step
+                            )
+                        )
                     } : {
                         ...frame,
                         x: frame.x + horizontal * step,
-                        y: frame.y + vertical * step,
-                    },
+                        y: frame.y + vertical * step
+                    }
                 );
             }
 
@@ -1729,7 +1729,7 @@ export class InboxCanvas {
             return candidate.item.id !== node.item.id && (horizontal ? x * horizontal > 0 : y * vertical > 0);
         }).sort((
             left,
-            right,
+            right
         ) => {
             const score = (candidate: CanvasNode): number => {
                 const x = candidate.frame.x + candidate.frame.width / 2 - center_x;
@@ -1737,7 +1737,7 @@ export class InboxCanvas {
 
                 return Math.hypot(
                     x,
-                    y,
+                    y
                 ) + Math.abs(horizontal ? y : x) * 2;
             };
 
@@ -1750,22 +1750,22 @@ export class InboxCanvas {
     private reveal_node(
         node: CanvasNode,
         should_focus = true,
-        minimum_zoom = 0.35,
+        minimum_zoom = 0.35
     ): void {
         if (should_focus) this.focused_id = node.item.id;
 
         this.camera = fit_camera(
             node.frame,
             this.element.clientWidth || 800,
-            this.element.clientHeight || 500,
+            this.element.clientHeight || 500
         );
 
         this.camera.zoom = Math.max(
             minimum_zoom,
             Math.min(
                 1,
-                this.camera.zoom,
-            ),
+                this.camera.zoom
+            )
         );
 
         this.camera.x = (this.element.clientWidth || 800) / 2 - (node.frame.x + node.frame.width / 2) * this.camera.zoom;
@@ -1778,7 +1778,7 @@ export class InboxCanvas {
 
     private reveal_at(
         client_x: number,
-        client_y: number,
+        client_y: number
     ): void {
         const bounds = this.element.getBoundingClientRect();
         const x = (client_x - bounds.left - this.camera.x) / this.camera.zoom;
@@ -1789,25 +1789,25 @@ export class InboxCanvas {
             x: x - tolerance,
             y: y - tolerance,
             width: tolerance * 2,
-            height: tolerance * 2,
+            height: tolerance * 2
         });
 
         const nearest = candidates.sort((
             left,
-            right,
+            right
         ) => Math.hypot(
             left.frame.x + left.frame.width / 2 - x,
-            left.frame.y + left.frame.height / 2 - y,
+            left.frame.y + left.frame.height / 2 - y
         ) - Math.hypot(
             right.frame.x + right.frame.width / 2 - x,
-            right.frame.y + right.frame.height / 2 - y,
+            right.frame.y + right.frame.height / 2 - y
         ))[0];
 
         if (nearest) this.reveal_node(nearest);
         else this.zoom_at(
             client_x - bounds.left,
             client_y - bounds.top,
-            2,
+            2
         );
     }
 
@@ -1815,7 +1815,7 @@ export class InboxCanvas {
         const bounds = this.view_bounds();
         for (let index = 0; index < Math.max(
             this.guide_values.length,
-            this.guide_pool.length,
+            this.guide_pool.length
         ); index++) {
             const guide = this.guide_values[index];
             let line = this.guide_pool[index];
@@ -1867,8 +1867,8 @@ export class InboxCanvas {
                         {
                             label: key,
                             value: String(values[key]),
-                            on_change: (value) => { values[key] = Number(value); },
-                        },
+                            on_change: (value) => { values[key] = Number(value); }
+                        }
                     );
 
                     input.inputEl.type = "number";
@@ -1884,8 +1884,8 @@ export class InboxCanvas {
                     surface,
                     {
                         state: "info",
-                        message: "Coordinates and dimensions use canvas units. This changes the view layout, not the note.",
-                    },
+                        message: "Coordinates and dimensions use canvas units. This changes the view layout, not the note."
+                    }
                 );
 
                 create_button(
@@ -1902,10 +1902,10 @@ export class InboxCanvas {
 
                             this.commit_frames(new Map([[id, values]]));
                             modal.close();
-                        },
-                    },
+                        }
+                    }
                 );
-            },
+            }
         );
 
         this.host.own_modal?.(modal);

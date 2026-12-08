@@ -9,7 +9,7 @@ const EXTERNAL_MODULES = ["obsidian", "electron", ...builtinModules, ...builtinM
 
 await mkdir(
     "dist",
-    { recursive: true },
+    { recursive: true }
 );
 
 const BUILD_CONTEXT = await context({
@@ -29,12 +29,12 @@ const BUILD_CONTEXT = await context({
                 async (args) => ({
                     contents: await readFile(
                         args.path,
-                        "utf8",
+                        "utf8"
                     ),
                     loader: "ts",
                     resolveDir: resolve("src"),
-                    watchFiles: [resolve("../../design/dist/styles.css"), resolve("src/styles.css"), resolve("manifest.json")],
-                }),
+                    watchFiles: [resolve("../../design/dist/styles.css"), resolve("src/styles.css"), resolve("manifest.json")]
+                })
             );
 
             build.onEnd(async (result) => {
@@ -45,27 +45,27 @@ const BUILD_CONTEXT = await context({
                 const styles = await Promise.all([
                     readFile(
                         "../../design/dist/styles.css",
-                        "utf8",
+                        "utf8"
                     ),
                     readFile(
                         "src/styles.css",
-                        "utf8",
-                    ),
+                        "utf8"
+                    )
                 ]);
 
                 await Promise.all([
                     writeFile(
                         "dist/styles.css",
-                        styles.join("\n"),
+                        styles.join("\n")
                     ),
                     copyFile(
                         "manifest.json",
-                        "dist/manifest.json",
-                    ),
+                        "dist/manifest.json"
+                    )
                 ]);
             });
-        },
-    }],
+        }
+    }]
 });
 
 if (IS_WATCHING) {

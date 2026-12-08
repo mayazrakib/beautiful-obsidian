@@ -70,12 +70,12 @@ export interface InboxRepository {
     update_item(
         id: string,
         patch: ItemPatch,
-        expected_revision?: string,
+        expected_revision?: string
     ): Promise<InboxItem>;
     process_items(
         ids: string[],
         status: InboxStatus,
-        review_at?: string,
+        review_at?: string
     ): Promise<OperationReport>;
     undo(): Promise<OperationReport>;
     trash_items(ids: string[]): Promise<OperationReport>;
@@ -83,17 +83,17 @@ export interface InboxRepository {
     ensure_base(): Promise<TFile>;
     import_files(
         files: File[],
-        input?: CaptureInput,
+        input?: CaptureInput
     ): Promise<CaptureResult[]>;
     attach_files(
         id: string,
-        files: File[],
+        files: File[]
     ): Promise<InboxItem>;
     list_attachments(id: string): Promise<InboxAttachment[]>;
     remove_attachment(
         id: string,
         path: string,
-        should_trash_file?: boolean,
+        should_trash_file?: boolean
     ): Promise<InboxItem>;
     get_diagnostics(): string[];
 }
@@ -174,7 +174,7 @@ export interface EmailService {
     disconnect(account_id: string): Promise<void>;
     preview(
         account_id: string,
-        cursor?: string,
+        cursor?: string
     ): Promise<EmailPreview>;
     sync(account_id?: string): Promise<void>;
     cancel(): void;
@@ -196,7 +196,7 @@ export interface InboxHost {
     notify(message: string): void;
     show_auth_code(
         url: string,
-        code: string,
+        code: string
     ): void;
     own_modal?(modal: Modal): void;
     when_ready?(): Promise<void>;
@@ -210,12 +210,12 @@ export interface InboxApi {
     update(
         id: string,
         patch: ItemPatch,
-        expected_revision?: string,
+        expected_revision?: string
     ): Promise<InboxItem>;
     process(
         ids: string[],
         status: InboxStatus,
-        review_at?: string,
+        review_at?: string
     ): Promise<OperationReport>;
     import(captures: CaptureInput[]): Promise<CaptureResult[]>;
     get_item(id: string): InboxItem | undefined;

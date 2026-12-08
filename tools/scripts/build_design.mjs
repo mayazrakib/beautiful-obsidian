@@ -9,7 +9,7 @@ const EXTERNAL_MODULES = ["obsidian", "electron", ...builtinModules, ...builtinM
 
 await mkdir(
     "dist/gallery",
-    { recursive: true },
+    { recursive: true }
 );
 
 const BUILD_CONTEXTS = await Promise.all([
@@ -20,7 +20,7 @@ const BUILD_CONTEXTS = await Promise.all([
         format: "esm",
         target: "es2021",
         external: EXTERNAL_MODULES,
-        sourcemap: true,
+        sourcemap: true
     }),
     context({
         entryPoints: ["../showcase/design/main.ts"],
@@ -38,33 +38,33 @@ const BUILD_CONTEXTS = await Promise.all([
                     async (args) => ({
                         contents: await readFile(
                             args.path,
-                            "utf8",
+                            "utf8"
                         ),
                         loader: "ts",
                         resolveDir: resolve("../showcase/design"),
-                        watchFiles: [resolve("src/styles.css"), resolve("../showcase/design/manifest.json")],
-                    }),
+                        watchFiles: [resolve("src/styles.css"), resolve("../showcase/design/manifest.json")]
+                    })
                 );
 
                 build.onEnd(async () => {
                     await Promise.all([
                         copyFile(
                             "src/styles.css",
-                            "dist/styles.css",
+                            "dist/styles.css"
                         ),
                         copyFile(
                             "src/styles.css",
-                            "dist/gallery/styles.css",
+                            "dist/gallery/styles.css"
                         ),
                         copyFile(
                             "../showcase/design/manifest.json",
-                            "dist/gallery/manifest.json",
-                        ),
+                            "dist/gallery/manifest.json"
+                        )
                     ]);
                 });
-            },
-        }],
-    }),
+            }
+        }]
+    })
 ]);
 
 if (IS_WATCHING) {

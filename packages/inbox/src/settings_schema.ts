@@ -6,14 +6,14 @@ import { normalize_tags, normalize_vault_path, sanitize_filename } from "./stora
 export function validate_vault_folder(value: string): string {
     return normalize_vault_path(
         value,
-        true,
+        true
     );
 }
 
 export function validate_base_name(value: string): string {
     const name = value.trim().replace(
         /\.base$/i,
-        "",
+        ""
     );
 
     if (sanitize_filename(name) !== name || !name) {
@@ -27,14 +27,14 @@ function read_number(
     value: unknown,
     fallback: number,
     minimum: number,
-    maximum: number,
+    maximum: number
 ): number {
     return typeof value === "number" && Number.isFinite(value) ? Math.min(
         maximum,
         Math.max(
             minimum,
-            Math.round(value),
-        ),
+            Math.round(value)
+        )
     ) : fallback;
 }
 
@@ -64,15 +64,15 @@ function read_account(value: unknown): EmailAccount | undefined {
             account.initial_days,
             7,
             1,
-            36500,
+            36500
         ),
         is_polling_enabled: account.is_polling_enabled === true,
         poll_interval_minutes: read_number(
             account.poll_interval_minutes,
             15,
             1,
-            1440,
-        ),
+            1440
+        )
 
     };
 
@@ -137,25 +137,25 @@ export function load_settings(value: unknown): InboxSettings {
         input.card_columns,
         3,
         1,
-        8,
+        8
     );
     settings.snap_grid_size = read_number(
         input.snap_grid_size,
         16,
         8,
-        64,
+        64
     );
     settings.attachment_limit_mb = read_number(
         input.attachment_limit_mb,
         25,
         1,
-        250,
+        250
     );
     settings.import_limit = read_number(
         input.import_limit,
         500,
         1,
-        10000,
+        10000
     );
 
     if (Array.isArray(input.email_accounts)) {

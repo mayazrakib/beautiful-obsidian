@@ -31,7 +31,7 @@ export class InboxEmailService implements EmailService {
         is_syncing: false,
         message: "Email accounts import read-only copies.",
         imported: 0,
-        duplicates: 0,
+        duplicates: 0
 
     };
     private readonly listeners = new Set<() => void>();
@@ -66,7 +66,7 @@ export class InboxEmailService implements EmailService {
     private set_state(patch: Partial<EmailSyncState>): void {
         this.state = {
             ...this.state,
-            ...patch,
+            ...patch
 
         };
 
@@ -96,7 +96,7 @@ export class InboxEmailService implements EmailService {
             is_syncing: true,
             message,
             imported: 0,
-            duplicates: 0,
+            duplicates: 0
 
         });
 
@@ -135,7 +135,7 @@ export class InboxEmailService implements EmailService {
             return {
                 access_token: "",
                 expires_at: 0,
-                refresh_token: tokens.refresh_token,
+                refresh_token: tokens.refresh_token
 
             };
         } catch {
@@ -145,7 +145,7 @@ export class InboxEmailService implements EmailService {
 
     private async save_tokens(
         account: EmailAccount,
-        tokens: EmailTokens,
+        tokens: EmailTokens
     ): Promise<void> {
         if (!tokens.refresh_token) {
             throw new Error("The provider did not return offline access. Reconnect and grant the requested permissions.");
@@ -157,12 +157,12 @@ export class InboxEmailService implements EmailService {
 
         this.host.app.secretStorage.setSecret(
             account.secret_id,
-            JSON.stringify({ refresh_token: tokens.refresh_token }),
+            JSON.stringify({ refresh_token: tokens.refresh_token })
         );
 
         this.access_tokens.set(
             account.id,
-            tokens,
+            tokens
         );
 
         await this.host.save_settings();
@@ -171,7 +171,7 @@ export class InboxEmailService implements EmailService {
     private refresh_account_tokens(
         account: EmailAccount,
         tokens: EmailTokens,
-        signal: AbortSignal,
+        signal: AbortSignal
     ): Promise<EmailTokens> {
         const existing = this.refresh_operations.get(account.id);
 
@@ -182,13 +182,13 @@ export class InboxEmailService implements EmailService {
         const operation = refresh_tokens(
             account,
             tokens,
-            signal,
+            signal
         ).then(async (refreshed_tokens) => {
             assert_not_cancelled(signal);
 
             await this.save_tokens(
                 account,
-                refreshed_tokens,
+                refreshed_tokens
             );
 
             return refreshed_tokens;
@@ -196,7 +196,7 @@ export class InboxEmailService implements EmailService {
 
         this.refresh_operations.set(
             account.id,
-            operation,
+            operation
         );
 
         return operation;
@@ -206,7 +206,7 @@ export class InboxEmailService implements EmailService {
         account: EmailAccount,
         url: string,
         signal: AbortSignal,
-        should_retry_auth = true,
+        should_retry_auth = true
     ): Promise<Record<
         string,
         unknown
@@ -224,7 +224,7 @@ export class InboxEmailService implements EmailService {
             tokens = await this.refresh_account_tokens(
                 account,
                 tokens,
-                signal,
+                signal
             );
         }
 
@@ -234,26 +234,26 @@ export class InboxEmailService implements EmailService {
                     url,
                     headers: {
                         Authorization: `Bearer ${tokens.access_token}`,
-                        ...(account.provider === "outlook" ? { Prefer: 'IdType="ImmutableId", outlook.body-content-type="text"' } : {}),
+                        ...(account.provider === "outlook" ? { Prefer: 'IdType="ImmutableId", outlook.body-content-type="text"' } : {})
 
-                    },
+                    }
 
                 },
-                signal,
+                signal
             );
         } catch (error) {
             if (error instanceof EmailRequestError && error.status === 401 && should_retry_auth) {
                 await this.refresh_account_tokens(
                     account,
                     tokens,
-                    signal,
+                    signal
                 );
 
                 return this.request_authorized(
                     account,
                     url,
                     signal,
-                    false,
+                    false
                 );
             }
 
@@ -269,7 +269,7 @@ export class InboxEmailService implements EmailService {
             const tokens = await connect_email_account(
                 account,
                 this.host,
-                signal,
+                signal
             );
 
             assert_not_cancelled(signal);
@@ -277,10 +277,10 @@ export class InboxEmailService implements EmailService {
             const profile = await request_email_json(
                 {
                     url: account.provider === "gmail" ? "https://gmail.googleapis.com/gmail/v1/users/me/profile" : "https://graph.microsoft.com/v1.0/me?$select=mail,userPrincipalName",
-                    headers: { Authorization: `Bearer ${tokens.access_token}` },
+                    headers: { Authorization: `Bearer ${tokens.access_token}` }
 
                 },
-                signal,
+                signal
             );
 
             const address = read_string(account.provider === "gmail" ? profile.emailAddress : profile.mail || profile.userPrincipalName);
@@ -299,7 +299,7 @@ export class InboxEmailService implements EmailService {
 
             await this.save_tokens(
                 account,
-                tokens,
+                tokens
             );
 
             this.set_state({ message: "Email connected. Preview messages before importing." });
@@ -320,7 +320,7 @@ export class InboxEmailService implements EmailService {
         if (account.secret_id?.startsWith("beautiful-inbox-")) {
             this.host.app.secretStorage.setSecret(
                 account.secret_id,
-                "",
+                ""
             );
         }
 
@@ -335,7 +335,7 @@ export class InboxEmailService implements EmailService {
 
     private create_cursor(
         account: EmailAccount,
-        cursor_override?: string,
+        cursor_override?: string
     ): EmailCursor {
         const settings_key = JSON.stringify([account.provider, account.folder, account.query, account.initial_days, account.account_address]);
 
@@ -348,7 +348,7 @@ export class InboxEmailService implements EmailService {
                 if (saved.provider === account.provider && saved.settings_key === settings_key && typeof saved.query === "string" && typeof saved.page === "string" && Number.isInteger(saved.offset) && Number(saved.offset) >= 0 && Number(saved.offset) <= PAGE_SIZE && typeof saved.started_at === "string") {
                     return {
                         ...saved as unknown as EmailCursor,
-                        processed_ids: Array.isArray(saved.processed_ids) ? saved.processed_ids.filter((id): id is string => typeof id === "string").slice(-PAGE_SIZE * 4) : [],
+                        processed_ids: Array.isArray(saved.processed_ids) ? saved.processed_ids.filter((id): id is string => typeof id === "string").slice(-PAGE_SIZE * 4) : []
 
                     };
                 }
@@ -364,8 +364,8 @@ export class InboxEmailService implements EmailService {
             1,
             Math.min(
                 3650,
-                account.initial_days || 7,
-            ),
+                account.initial_days || 7
+            )
         );
 
         const since_ms = Number.isFinite(last_sync_ms) ? last_sync_ms - SYNC_OVERLAP_MS : Date.now() - initial_days * 86_400_000;
@@ -379,22 +379,22 @@ export class InboxEmailService implements EmailService {
 
             url.searchParams.set(
                 "$top",
-                String(PAGE_SIZE),
+                String(PAGE_SIZE)
             );
 
             url.searchParams.set(
                 "$select",
-                "id,subject,bodyPreview,from,receivedDateTime,webLink",
+                "id,subject,bodyPreview,from,receivedDateTime,webLink"
             );
 
             url.searchParams.set(
                 "$orderby",
-                "receivedDateTime desc",
+                "receivedDateTime desc"
             );
 
             url.searchParams.set(
                 "$filter",
-                `receivedDateTime ge ${new Date(since_ms).toISOString()}`,
+                `receivedDateTime ge ${new Date(since_ms).toISOString()}`
             );
 
             if (account.query.trim()) {
@@ -405,11 +405,11 @@ export class InboxEmailService implements EmailService {
                     "$search",
                     `"(${account.query.trim().replaceAll(
                         '"',
-                        '\\"',
+                        '\\"'
                     )}) AND received>=${new Date(since_ms).toISOString().slice(
                         0,
-                        10,
-                    )}"`,
+                        10
+                    )}"`
                 );
             }
 
@@ -423,7 +423,7 @@ export class InboxEmailService implements EmailService {
             offset: 0,
             processed_ids: [],
             started_at,
-            settings_key,
+            settings_key
 
         };
     }
@@ -431,11 +431,11 @@ export class InboxEmailService implements EmailService {
     private async fetch_page(
         account: EmailAccount,
         signal: AbortSignal,
-        cursor_override?: string,
+        cursor_override?: string
     ): Promise<EmailPage> {
         const cursor = this.create_cursor(
             account,
-            cursor_override,
+            cursor_override
         );
 
         const captures: CaptureInput[] = [];
@@ -446,32 +446,32 @@ export class InboxEmailService implements EmailService {
 
             url.searchParams.set(
                 "maxResults",
-                String(PAGE_SIZE),
+                String(PAGE_SIZE)
             );
 
             url.searchParams.set(
                 "q",
-                cursor.query,
+                cursor.query
             );
 
             if (account.folder) {
                 url.searchParams.set(
                     "labelIds",
-                    account.folder.toLowerCase() === "inbox" ? "INBOX" : account.folder,
+                    account.folder.toLowerCase() === "inbox" ? "INBOX" : account.folder
                 );
             }
 
             if (cursor.page) {
                 url.searchParams.set(
                     "pageToken",
-                    cursor.page,
+                    cursor.page
                 );
             }
 
             const page = await this.request_authorized(
                 account,
                 url.toString(),
-                signal,
+                signal
             );
 
             next_page = read_string(page.nextPageToken);
@@ -483,12 +483,12 @@ export class InboxEmailService implements EmailService {
                     const message = await this.request_authorized(
                         account,
                         `https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(read_string(reference.id))}?format=full`,
-                        signal,
+                        signal
                     );
 
                     captures.push(parse_email_capture(
                         account,
-                        message,
+                        message
                     ));
                 } catch (error) {
                     if (!(error instanceof EmailRequestError && error.status === 404)) {
@@ -500,7 +500,7 @@ export class InboxEmailService implements EmailService {
             const page = await this.request_authorized(
                 account,
                 cursor.page || cursor.query,
-                signal,
+                signal
             );
 
             next_page = read_string(page["@odata.nextLink"]);
@@ -512,12 +512,12 @@ export class InboxEmailService implements EmailService {
                     const message = await this.request_authorized(
                         account,
                         `https://graph.microsoft.com/v1.0/me/messages/${encodeURIComponent(read_string(reference.id))}?$select=id,subject,body,bodyPreview,from,receivedDateTime,webLink`,
-                        signal,
+                        signal
                     );
 
                     captures.push(parse_email_capture(
                         account,
-                        message,
+                        message
                     ));
                 } catch (error) {
                     if (!(error instanceof EmailRequestError && error.status === 404)) {
@@ -536,17 +536,17 @@ export class InboxEmailService implements EmailService {
                     ...cursor,
                     page: next_page,
                     offset: 0,
-                    processed_ids: [],
+                    processed_ids: []
 
                 })
-            } : {}),
+            } : {})
 
         };
     }
 
     async preview(
         account_id: string,
-        cursor?: string,
+        cursor?: string
     ): Promise<EmailPreview> {
         const signal = this.begin_operation("Loading a read-only email preview.");
 
@@ -554,7 +554,7 @@ export class InboxEmailService implements EmailService {
             const page = await this.fetch_page(
                 this.get_account(account_id),
                 signal,
-                cursor,
+                cursor
             );
 
             this.set_state({ message: `${page.captures.length} messages in this preview. Nothing was imported.` });
@@ -562,7 +562,7 @@ export class InboxEmailService implements EmailService {
             return {
                 captures: page.captures,
                 has_more: page.has_more,
-                ...(page.next_cursor ? { next_cursor: page.next_cursor } : {}),
+                ...(page.next_cursor ? { next_cursor: page.next_cursor } : {})
 
             };
         } finally {
@@ -578,8 +578,8 @@ export class InboxEmailService implements EmailService {
             1,
             Math.min(
                 MAX_IMPORT_LIMIT,
-                this.host.get_settings().import_limit || 500,
-            ),
+                this.host.get_settings().import_limit || 500
+            )
         );
 
         let pages_remaining = MAX_SYNC_PAGES;
@@ -594,7 +594,7 @@ export class InboxEmailService implements EmailService {
                     try {
                         page = await this.fetch_page(
                             account,
-                            signal,
+                            signal
                         );
                     } catch (error) {
                         if (should_reset_cursor && account.cursor && error instanceof EmailRequestError && [400, 410].includes(error.status)) {
@@ -618,7 +618,7 @@ export class InboxEmailService implements EmailService {
                         const result = await this.host.repository.capture(capture);
                         this.set_state({
                             imported: this.state.imported + (result.status === "created" ? 1 : 0),
-                            duplicates: this.state.duplicates + (result.status === "duplicate" ? 1 : 0),
+                            duplicates: this.state.duplicates + (result.status === "duplicate" ? 1 : 0)
 
                         });
                         processed_count += 1;
@@ -637,7 +637,7 @@ export class InboxEmailService implements EmailService {
                         account.cursor = JSON.stringify({
                             ...page.current_cursor,
                             offset: page.current_cursor.offset + processed_count,
-                            processed_ids: [...new Set(processed_ids)].slice(-PAGE_SIZE * 4),
+                            processed_ids: [...new Set(processed_ids)].slice(-PAGE_SIZE * 4)
 
                         });
 
@@ -689,8 +689,8 @@ export class InboxEmailService implements EmailService {
                     account.id,
                     now + Math.max(
                         1,
-                        account.poll_interval_minutes,
-                    ) * 60_000,
+                        account.poll_interval_minutes
+                    ) * 60_000
                 );
             }
         }
@@ -710,8 +710,8 @@ export class InboxEmailService implements EmailService {
                         due.id,
                         Date.now() + Math.max(
                             1,
-                            due.poll_interval_minutes,
-                        ) * 60_000,
+                            due.poll_interval_minutes
+                        ) * 60_000
                     );
 
                     if (!this.controller) {
@@ -725,8 +725,8 @@ export class InboxEmailService implements EmailService {
             },
             Math.max(
                 1000,
-                next_time - now,
-            ),
+                next_time - now
+            )
         );
     }
 
@@ -755,12 +755,12 @@ export class InboxEmailService implements EmailService {
                 const response = await this.request_authorized(
                     account,
                     page_url,
-                    signal,
+                    signal
                 );
 
                 for (const attachment of get_email_attachment_descriptors(
                     account.provider,
-                    response,
+                    response
                 )) {
                     assert_not_cancelled(signal);
 
@@ -778,7 +778,7 @@ export class InboxEmailService implements EmailService {
                         const payload = await this.request_authorized(
                             account,
                             attachment_url,
-                            signal,
+                            signal
                         );
 
                         data = read_string(account.provider === "gmail" ? payload.data : payload.contentBytes);
@@ -796,18 +796,18 @@ export class InboxEmailService implements EmailService {
 
                     const filename = attachment.name.replace(
                         /[\\/\p{Cc}]/gu,
-                        "_",
+                        "_"
                     ) || "attachment";
 
                     const file = new File(
                         [bytes.buffer as ArrayBuffer],
                         filename,
-                        { type: attachment.content_type },
+                        { type: attachment.content_type }
                     );
 
                     await this.host.repository.attach_files(
                         item_id,
-                        [file],
+                        [file]
                     );
 
                     attachment_count += 1;

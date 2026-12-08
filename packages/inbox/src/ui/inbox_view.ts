@@ -10,7 +10,7 @@ import {
     create_menu,
     create_surface,
     create_text_input,
-    create_toolbar,
+    create_toolbar
 } from "@beautiful/design";
 import type { DesignSurface } from "@beautiful/design";
 
@@ -59,14 +59,14 @@ export class InboxBasesView extends BasesView {
     constructor(
         controller: QueryController,
         container: HTMLElement,
-        host: InboxHost,
+        host: InboxHost
     ) {
         super(controller);
         this.host = host;
 
         this.surface = create_surface(
             this,
-            container,
+            container
         );
 
         this.surface.element.classList.add("beautiful_inbox");
@@ -76,17 +76,17 @@ export class InboxBasesView extends BasesView {
 
         icon.setAttribute(
             "aria-hidden",
-            "true",
+            "true"
         );
 
         setIcon(
             icon,
-            "inbox",
+            "inbox"
         );
 
         title.append(
             icon,
-            heading.element.ownerDocument.createTextNode("Inbox"),
+            heading.element.ownerDocument.createTextNode("Inbox")
         );
 
         this.count_label = heading.element.ownerDocument.createElement("span");
@@ -94,12 +94,12 @@ export class InboxBasesView extends BasesView {
 
         heading.element.append(
             title,
-            this.count_label,
+            this.count_label
         );
 
         const toolbar = create_toolbar(
             heading,
-            "Inbox actions",
+            "Inbox actions"
         );
 
         toolbar.surface.element.classList.add("beautiful_inbox_header_controls");
@@ -114,8 +114,8 @@ export class InboxBasesView extends BasesView {
                     this.needs_filter = true;
                     this.should_reveal_search = true;
                     this.schedule_render();
-                },
-            },
+                }
+            }
         );
 
         search.inputEl.classList.add("beautiful_inbox_search");
@@ -125,8 +125,8 @@ export class InboxBasesView extends BasesView {
             {
                 label: "Capture",
                 is_primary: true,
-                on_click: () => host.open_capture(),
-            },
+                on_click: () => host.open_capture()
+            }
         );
 
         const more_button = create_icon_button(
@@ -140,12 +140,12 @@ export class InboxBasesView extends BasesView {
                     more_menu.showAtPosition(
                         {
                             x: bounds.left,
-                            y: bounds.bottom,
+                            y: bounds.bottom
                         },
-                        more_button.extraSettingsEl.ownerDocument,
+                        more_button.extraSettingsEl.ownerDocument
                     );
-                },
-            },
+                }
+            }
         );
 
         const more_menu = create_menu(
@@ -154,12 +154,12 @@ export class InboxBasesView extends BasesView {
                 {
                     label: "Inbox filters…",
                     icon: "filter",
-                    on_click: () => this.open_filters(),
+                    on_click: () => this.open_filters()
                 },
                 {
                     label: "Import…",
                     icon: "download",
-                    on_click: () => { open_import_modal(host); },
+                    on_click: () => { open_import_modal(host); }
                 },
                 {
                     label: "Start / stop audio recording",
@@ -173,12 +173,12 @@ export class InboxBasesView extends BasesView {
 
                         const action = host.audio.get_state().phase === "recording" ? host.audio.stop() : host.audio.start();
                         void action.catch((error: unknown) => host.notify(error instanceof Error ? error.message : "Audio recording is unavailable."));
-                    },
+                    }
                 },
                 {
                     label: "Process queue",
                     icon: "list-checks",
-                    on_click: () => this.start_processing(),
+                    on_click: () => this.start_processing()
                 },
                 {
                     label: "Select all results",
@@ -187,74 +187,74 @@ export class InboxBasesView extends BasesView {
                         for (const group of this.filtered) for (const item of group.items) this.selected_ids.add(item.id);
 
                         this.update_selection();
-                    },
+                    }
                 },
                 {
                     label: "Undo last Inbox operation",
                     icon: "undo-2",
-                    on_click: () => { void this.run_operation(() => host.repository.undo()); },
+                    on_click: () => { void this.run_operation(() => host.repository.undo()); }
                 },
                 {
                     label: "Zoom in",
                     icon: "zoom-in",
-                    on_click: () => this.canvas.zoom_by(1.25),
+                    on_click: () => this.canvas.zoom_by(1.25)
                 },
                 {
                     label: "Zoom out",
                     icon: "zoom-out",
-                    on_click: () => this.canvas.zoom_by(0.8),
+                    on_click: () => this.canvas.zoom_by(0.8)
                 },
                 {
                     label: "Actual size",
                     icon: "scan",
-                    on_click: () => this.canvas.actual_size(),
+                    on_click: () => this.canvas.actual_size()
                 },
                 {
                     label: "Reset camera",
                     icon: "locate",
-                    on_click: () => this.canvas.reset_camera(),
+                    on_click: () => this.canvas.reset_camera()
                 },
                 {
                     label: "Fit all captures",
                     icon: "maximize",
-                    on_click: () => this.canvas.fit_all(),
+                    on_click: () => this.canvas.fit_all()
                 },
                 {
                     label: "Fit selected captures",
                     icon: "focus",
-                    on_click: () => this.canvas.fit_selected(),
+                    on_click: () => this.canvas.fit_selected()
                 },
                 {
                     label: "Auto arrange",
                     icon: "layout-grid",
-                    on_click: () => this.canvas.arrange(),
+                    on_click: () => this.canvas.arrange()
                 },
                 {
                     label: "Reset canvas layout",
                     icon: "rotate-ccw",
-                    on_click: () => this.canvas.reset_layout(),
+                    on_click: () => this.canvas.reset_layout()
                 },
                 {
                     label: "Undo canvas layout change",
                     icon: "undo",
-                    on_click: () => this.canvas.undo_layout(),
+                    on_click: () => this.canvas.undo_layout()
                 },
                 {
                     label: "Toggle alignment grid",
                     icon: "grid-2x2",
-                    on_click: () => this.canvas.toggle_grid(),
+                    on_click: () => this.canvas.toggle_grid()
                 },
                 {
                     label: "Toggle Shift snapping",
                     icon: "magnet",
-                    on_click: () => this.canvas.toggle_snapping(),
+                    on_click: () => this.canvas.toggle_snapping()
                 },
                 {
                     label: "Keyboard shortcuts",
                     icon: "keyboard",
-                    on_click: () => this.open_keyboard_help(),
-                },
-            ],
+                    on_click: () => this.open_keyboard_help()
+                }
+            ]
         );
 
         const update_audio_button = (): void => {
@@ -267,7 +267,7 @@ export class InboxBasesView extends BasesView {
 
         const selection = create_toolbar(
             this.surface,
-            "Selected captures",
+            "Selected captures"
         );
 
         this.selection_toolbar = selection.surface.element;
@@ -276,7 +276,7 @@ export class InboxBasesView extends BasesView {
 
         this.selection_label.setAttribute(
             "role",
-            "status",
+            "status"
         );
 
         selection.filters.element.append(this.selection_label);
@@ -288,8 +288,8 @@ export class InboxBasesView extends BasesView {
                 on_click: () => {
                     this.selected_ids.clear();
                     this.update_selection();
-                },
-            },
+                }
+            }
         );
 
         this.selection_action_button = create_icon_button(
@@ -303,12 +303,12 @@ export class InboxBasesView extends BasesView {
                     selection_menu.showAtPosition(
                         {
                             x: bounds.left,
-                            y: bounds.bottom,
+                            y: bounds.bottom
                         },
-                        this.selection_action_button.extraSettingsEl.ownerDocument,
+                        this.selection_action_button.extraSettingsEl.ownerDocument
                     );
-                },
-            },
+                }
+            }
         );
 
         const selection_menu = create_menu(
@@ -317,12 +317,12 @@ export class InboxBasesView extends BasesView {
                 {
                     label: "Mark processed",
                     icon: "check",
-                    on_click: () => this.process_targets("processed"),
+                    on_click: () => this.process_targets("processed")
                 },
                 {
                     label: "Return to Inbox",
                     icon: "inbox",
-                    on_click: () => this.process_targets("unprocessed"),
+                    on_click: () => this.process_targets("unprocessed")
                 },
                 {
                     label: "Defer…",
@@ -335,10 +335,10 @@ export class InboxBasesView extends BasesView {
                             (date) => this.run_operation(() => host.repository.process_items(
                                 ids,
                                 "deferred",
-                                date,
-                            )),
+                                date
+                            ))
                         );
-                    },
+                    }
                 },
                 {
                     label: "Add tags…",
@@ -351,7 +351,7 @@ export class InboxBasesView extends BasesView {
                             (tags) => this.run_operation(async () => {
                                 const report: OperationReport = {
                                     succeeded: [],
-                                    failed: [],
+                                    failed: []
                                 };
 
                                 for (const id of ids) {
@@ -363,27 +363,27 @@ export class InboxBasesView extends BasesView {
                                         await host.repository.update_item(
                                             id,
                                             { tags: [...new Set([...item.tags, ...tags])] },
-                                            item.revision,
+                                            item.revision
                                         );
 
                                         report.succeeded.push(id);
                                     } catch (error) {
                                         report.failed.push({
                                             id,
-                                            message: error instanceof Error ? error.message : "Tags could not be changed.",
+                                            message: error instanceof Error ? error.message : "Tags could not be changed."
                                         });
                                     }
                                 }
 
                                 return report;
-                            }),
+                            })
                         );
-                    },
+                    }
                 },
                 {
                     label: "Archive",
                     icon: "archive",
-                    on_click: () => this.process_targets("archived"),
+                    on_click: () => this.process_targets("archived")
                 },
                 {
                     label: "Move to trash…",
@@ -396,11 +396,11 @@ export class InboxBasesView extends BasesView {
                             "Move captures to trash?",
                             `Move ${ids.length} capture notes to Obsidian's trash. Attachments are preserved.`,
                             "Move to trash",
-                            () => this.run_operation(() => host.repository.trash_items(ids)),
+                            () => this.run_operation(() => host.repository.trash_items(ids))
                         );
-                    },
-                },
-            ],
+                    }
+                }
+            ]
         );
 
         const body = this.surface.create_region("beautiful_inbox_body");
@@ -412,15 +412,15 @@ export class InboxBasesView extends BasesView {
                 read: (key) => this.config?.get(key),
                 write: (
                     key,
-                    value,
+                    value
                 ) => this.config.set(
                     key,
-                    value,
+                    value
                 ),
                 selected: this.selected_ids,
                 on_selection: () => this.update_selection(),
-                on_open: (item) => { void this.inspector.open_item(item); },
-            },
+                on_open: (item) => { void this.inspector.open_item(item); }
+            }
         );
 
         this.viewport = this.canvas.element;
@@ -429,15 +429,15 @@ export class InboxBasesView extends BasesView {
         this.inspector = new InboxInspector(
             inspector_region,
             host,
-            (direction) => this.step_processing(direction),
+            (direction) => this.step_processing(direction)
         );
 
         this.feedback = create_feedback(
             this.surface,
             {
                 state: "info",
-                message: "Ready to capture.",
-            },
+                message: "Ready to capture."
+            }
         );
 
         this.feedback.element.hidden = true;
@@ -446,7 +446,7 @@ export class InboxBasesView extends BasesView {
 
         integration_status.element.setAttribute(
             "role",
-            "status",
+            "status"
         );
 
         const update_integration_status = (): void => {
@@ -476,7 +476,7 @@ export class InboxBasesView extends BasesView {
                 if (this.capture_details) this.capture_details.hidden = !host.get_settings().should_show_capture;
 
                 this.schedule_render();
-            },
+            }
         ));
 
         if (host.get_settings().should_show_capture) this.ensure_inline_capture();
@@ -508,7 +508,7 @@ export class InboxBasesView extends BasesView {
 
         this.groups = this.data.groupedData.map((group) => ({
             label: group.hasKey() ? group.key?.toString() ?? "" : "",
-            items: group.entries.map((entry) => by_path.get(entry.file.path)).filter((item): item is InboxItem => Boolean(item)),
+            items: group.entries.map((entry) => by_path.get(entry.file.path)).filter((item): item is InboxItem => Boolean(item))
         }));
 
         this.needs_filter = true;
@@ -527,18 +527,18 @@ export class InboxBasesView extends BasesView {
 
         this.surface.element.insertBefore(
             capture,
-            this.viewport.parentElement,
+            this.viewport.parentElement
         );
 
         const capture_surface = create_surface(
             this,
-            capture,
+            capture
         );
 
         new CaptureComposer(
             capture_surface,
             this.host,
-            { draft_key: "beautiful_inbox_inline_capture" },
+            { draft_key: "beautiful_inbox_inline_capture" }
         );
     }
 
@@ -562,10 +562,10 @@ export class InboxBasesView extends BasesView {
                             all: "All states",
                             deferred: "Deferred",
                             processed: "Processed",
-                            archived: "Archived",
+                            archived: "Archived"
                         },
-                        on_change: (value) => { status = value as StatusFilter; },
-                    },
+                        on_change: (value) => { status = value as StatusFilter; }
+                    }
                 );
 
                 create_dropdown(
@@ -581,18 +581,18 @@ export class InboxBasesView extends BasesView {
                             file: "Files",
                             image: "Images",
                             audio: "Audio",
-                            email: "Email",
+                            email: "Email"
                         },
-                        on_change: (value) => { kind = value as KindFilter; },
-                    },
+                        on_change: (value) => { kind = value as KindFilter; }
+                    }
                 );
 
                 create_feedback(
                     surface,
                     {
                         state: "info",
-                        message: "Sort, grouping, and additional property filters remain available in Obsidian's Bases toolbar.",
-                    },
+                        message: "Sort, grouping, and additional property filters remain available in Obsidian's Bases toolbar."
+                    }
                 );
 
                 create_button(
@@ -607,10 +607,10 @@ export class InboxBasesView extends BasesView {
                             this.should_reveal_search = true;
                             this.schedule_render();
                             modal.close();
-                        },
-                    },
+                        }
+                    }
                 );
-            },
+            }
         );
 
         this.host.own_modal?.(modal);
@@ -626,10 +626,10 @@ export class InboxBasesView extends BasesView {
                     surface,
                     {
                         state: "info",
-                        message: "Drag a card header grip to move; drag its corner to resize. Drag blank canvas to pan. Ctrl/Cmd+wheel zooms; + and - also zoom. Movement and resizing are fluid; hold Shift to snap. Arrow keys navigate cards; Ctrl/Cmd+arrows move, and Ctrl/Cmd+Shift+arrows resize. Focused move/resize handles also accept arrows. Space selects; Shift+Space selects a range; Ctrl/Cmd+A selects results. Home resets the camera to the origin at actual size. Ctrl/Cmd+Z in the canvas undoes layout changes. Note undo is separate in More. Card More offers exact position and size.",
-                    },
+                        message: "Drag a card header grip to move; drag its corner to resize. Drag blank canvas to pan. Ctrl/Cmd+wheel zooms; + and - also zoom. Movement and resizing are fluid; hold Shift to snap. Arrow keys navigate cards; Ctrl/Cmd+arrows move, and Ctrl/Cmd+Shift+arrows resize. Focused move/resize handles also accept arrows. Space selects; Shift+Space selects a range; Ctrl/Cmd+A selects results. Home resets the camera to the origin at actual size. Ctrl/Cmd+Z in the canvas undoes layout changes. Note undo is separate in More. Card More offers exact position and size."
+                    }
                 );
-            },
+            }
         );
 
         this.host.own_modal?.(modal);
@@ -658,7 +658,7 @@ export class InboxBasesView extends BasesView {
                 this.query,
                 this.status,
                 this.kind,
-                this.search_cache,
+                this.search_cache
             );
 
             this.needs_filter = false;
@@ -667,16 +667,16 @@ export class InboxBasesView extends BasesView {
 
             for (const group of this.filtered) for (const item of group.items) this.index_by_id.set(
                 item.id,
-                { index: index++ },
+                { index: index++ }
             );
         }
 
         const count = this.filtered.reduce(
             (
                 total,
-                group,
+                group
             ) => total + group.items.length,
-            0,
+            0
         );
 
         this.count_label.textContent = this.status === "all" ? `${count} captures` : `${count} ${this.status}`;
@@ -684,13 +684,13 @@ export class InboxBasesView extends BasesView {
         this.canvas.set_groups(
             this.filtered.map((
                 group,
-                index,
+                index
             ) => ({
                 key: `${index}:${group.label}`,
                 label: group.label,
-                items: group.items,
+                items: group.items
             })),
-            this.should_reveal_search,
+            this.should_reveal_search
         );
 
         this.should_reveal_search = false;
@@ -715,7 +715,7 @@ export class InboxBasesView extends BasesView {
 
         void this.run_operation(() => this.host.repository.process_items(
             ids,
-            status,
+            status
         ));
     }
 
@@ -738,7 +738,7 @@ export class InboxBasesView extends BasesView {
 
             this.feedback.element.setAttribute(
                 "role",
-                report.failed.length ? "alert" : "status",
+                report.failed.length ? "alert" : "status"
             );
 
             for (const id of report.succeeded) this.selected_ids.delete(id);
@@ -764,7 +764,7 @@ export class InboxBasesView extends BasesView {
 
             this.feedback.element.setAttribute(
                 "role",
-                "alert",
+                "alert"
             );
         } finally {
             this.is_busy = false;
@@ -791,8 +791,8 @@ export class InboxBasesView extends BasesView {
             0,
             Math.min(
                 items.length - 1,
-                index + direction,
-            ),
+                index + direction
+            )
         )];
 
         if (next) {
@@ -805,7 +805,7 @@ export class InboxBasesView extends BasesView {
 
 export function register_inbox_views(
     plugin: Plugin,
-    host: InboxHost,
+    host: InboxHost
 ): boolean {
     const active_views = new Set<InboxBasesView>();
 
@@ -822,12 +822,12 @@ export function register_inbox_views(
             icon: "layout-grid",
             factory: (
                 controller,
-                container,
+                container
             ) => {
                 const view = new InboxBasesView(
                     controller,
                     container,
-                    host,
+                    host
                 );
 
                 active_views.add(view);
@@ -843,19 +843,19 @@ export function register_inbox_views(
                     default: host.get_settings().card_columns,
                     min: 1,
                     max: 8,
-                    step: 1,
+                    step: 1
                 },
                 {
                     type: "toggle",
                     key: "should_snap_cards",
                     displayName: "Enable Shift snapping",
-                    default: host.get_settings().should_snap_cards,
+                    default: host.get_settings().should_snap_cards
                 },
                 {
                     type: "toggle",
                     key: "should_show_grid",
                     displayName: "Show alignment grid",
-                    default: host.get_settings().should_show_grid,
+                    default: host.get_settings().should_show_grid
                 },
                 {
                     type: "slider",
@@ -864,9 +864,9 @@ export function register_inbox_views(
                     default: host.get_settings().snap_grid_size,
                     min: 4,
                     max: 128,
-                    step: 4,
-                },
-            ],
-        },
+                    step: 4
+                }
+            ]
+        }
     );
 }

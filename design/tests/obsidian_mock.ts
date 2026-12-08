@@ -49,16 +49,16 @@ export class Component {
     registerDomEvent(
         element: HTMLElement,
         event_name: string,
-        callback: EventListener,
+        callback: EventListener
     ): void {
         element.addEventListener(
             event_name,
-            callback,
+            callback
         );
 
         this.register(() => element.removeEventListener(
             event_name,
-            callback,
+            callback
         ));
     }
 }
@@ -101,7 +101,7 @@ export class ButtonComponent {
     onClick(callback: () => void): this {
         this.buttonEl.addEventListener(
             "click",
-            callback,
+            callback
         );
 
         return this;
@@ -142,7 +142,7 @@ export class ExtraButtonComponent {
                 if (!this.disabled) {
                     callback();
                 }
-            },
+            }
         );
 
         return this;
@@ -158,7 +158,7 @@ export class TextComponent {
 
         this.inputEl.addEventListener(
             "input",
-            () => this.callback(this.inputEl.value),
+            () => this.callback(this.inputEl.value)
         );
 
         container.append(this.inputEl);
@@ -199,7 +199,7 @@ export class ToggleComponent {
 
         this.toggleEl.addEventListener(
             "change",
-            () => this.callback(this.toggleEl.checked),
+            () => this.callback(this.toggleEl.checked)
         );
 
         container.append(this.toggleEl);
@@ -233,7 +233,7 @@ export class DropdownComponent {
 
         this.selectEl.addEventListener(
             "change",
-            () => this.callback(this.selectEl.value),
+            () => this.callback(this.selectEl.value)
         );
 
         container.append(this.selectEl);
@@ -283,7 +283,7 @@ export class Setting {
     setName(name: string): this {
         this.settingEl.setAttribute(
             "aria-label",
-            name,
+            name
         );
 
         return this;
@@ -298,7 +298,7 @@ export class Setting {
     setDisabled(is_disabled: boolean): this {
         this.settingEl.setAttribute(
             "aria-disabled",
-            String(is_disabled),
+            String(is_disabled)
         );
 
         return this;
@@ -393,7 +393,7 @@ export class TextAreaComponent {
 
         this.inputEl.addEventListener(
             "input",
-            () => this.callback(this.inputEl.value),
+            () => this.callback(this.inputEl.value)
         );
 
         container.append(this.inputEl);

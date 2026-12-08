@@ -37,7 +37,7 @@ function read_core_recorder(host: InboxHost): CoreRecorder | undefined {
 export class CoreAudioCapture implements AudioCapture {
     private state: AudioState = {
         phase: "idle",
-        message: "Record into an Inbox capture with Obsidian's core Audio recorder.",
+        message: "Record into an Inbox capture with Obsidian's core Audio recorder."
     };
     private readonly listeners = new Set<() => void>();
     private owned_recorder: MediaRecorder | undefined;
@@ -58,10 +58,10 @@ export class CoreAudioCapture implements AudioCapture {
 
             return is_available ? {
                 phase: "idle",
-                message: "Record an audio capture.",
+                message: "Record an audio capture."
             } : {
                 phase: "unavailable",
-                message: "Enable the core Audio recorder in Obsidian settings to record here.",
+                message: "Enable the core Audio recorder in Obsidian settings to record here."
             };
         }
 
@@ -96,7 +96,7 @@ export class CoreAudioCapture implements AudioCapture {
 
         view.editor.setCursor({
             line,
-            ch: view.editor.getLine(line).length,
+            ch: view.editor.getLine(line).length
         });
     }
 
@@ -110,7 +110,7 @@ export class CoreAudioCapture implements AudioCapture {
         if (!this.host.get_settings().is_audio_enabled || !core) {
             this.set_state({
                 phase: "unavailable",
-                message: "Enable the core Audio recorder to record an Inbox capture.",
+                message: "Enable the core Audio recorder to record an Inbox capture."
             });
 
             return;
@@ -122,7 +122,7 @@ export class CoreAudioCapture implements AudioCapture {
 
         this.set_state({
             phase: "starting",
-            message: "Waiting for Obsidian's microphone permission.",
+            message: "Waiting for Obsidian's microphone permission."
         });
 
         try {
@@ -137,7 +137,7 @@ export class CoreAudioCapture implements AudioCapture {
             const result = await this.host.repository.capture({
                 title: "Audio capture",
                 kind: "audio",
-                body: "",
+                body: ""
             });
 
             this.owned_item_id = result.item.id;
@@ -177,7 +177,7 @@ export class CoreAudioCapture implements AudioCapture {
                     this.set_state({
                         phase: "error",
                         message: "Recording stopped outside Inbox. Open the capture note to confirm where Obsidian saved it.",
-                        item_id: result.item.id,
+                        item_id: result.item.id
                     });
                 }
             };
@@ -186,37 +186,37 @@ export class CoreAudioCapture implements AudioCapture {
                 this.set_state({
                     phase: "error",
                     message: "The core recorder reported an error. The capture note was kept.",
-                    item_id: result.item.id,
+                    item_id: result.item.id
                 });
             };
 
             recorder.addEventListener(
                 "stop",
                 on_stop,
-                { once: true },
+                { once: true }
             );
 
             recorder.addEventListener(
                 "error",
-                on_error,
+                on_error
             );
 
             this.recording_cleanup = () => {
                 this.owned_recorder?.removeEventListener(
                     "stop",
-                    on_stop,
+                    on_stop
                 );
 
                 this.owned_recorder?.removeEventListener(
                     "error",
-                    on_error,
+                    on_error
                 );
             };
 
             this.set_state({
                 phase: "recording",
                 message: "Recording with Obsidian. Stop here to save into this capture.",
-                item_id: result.item.id,
+                item_id: result.item.id
             });
         } catch (error) {
             const message = error instanceof Error ? error.message : "Audio capture could not start.";
@@ -224,7 +224,7 @@ export class CoreAudioCapture implements AudioCapture {
             this.set_state({
                 phase: "error",
                 message,
-                ...(this.owned_item_id ? { item_id: this.owned_item_id } : {}),
+                ...(this.owned_item_id ? { item_id: this.owned_item_id } : {})
             });
 
             throw error;
@@ -254,7 +254,7 @@ export class CoreAudioCapture implements AudioCapture {
         this.set_state({
             phase: "saving",
             message: "Stopping and confirming the saved audio attachment.",
-            item_id,
+            item_id
         });
 
         this.should_confirm_stop = true;
@@ -281,7 +281,7 @@ export class CoreAudioCapture implements AudioCapture {
         this.set_state({
             phase: "saving",
             message: "Confirming the recording was embedded in its Inbox capture.",
-            item_id,
+            item_id
         });
 
         this.save_operation = new Promise<void>((resolve) => {
@@ -306,11 +306,11 @@ export class CoreAudioCapture implements AudioCapture {
 
                 this.set_state(is_saved ? {
                     phase: "idle",
-                    message: "Audio capture saved.",
+                    message: "Audio capture saved."
                 } : {
                     phase: "error",
                     message: "Recording stopped, but its save could not be confirmed. Open the capture note or Obsidian's file explorer to recover it.",
-                    item_id,
+                    item_id
                 });
 
                 resolve();
@@ -345,7 +345,7 @@ export class CoreAudioCapture implements AudioCapture {
 
             const timer = setInterval(
                 () => void check_saved(),
-                SAVE_CHECK_INTERVAL_MS,
+                SAVE_CHECK_INTERVAL_MS
             );
 
             this.cancel_save_observation = () => {
