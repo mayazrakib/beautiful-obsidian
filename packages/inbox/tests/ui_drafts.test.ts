@@ -51,7 +51,10 @@ function create_fixture() {
         status: "created",
         item
     };
-    const stored = new Map<string, unknown>();
+    const stored = new Map<
+        string,
+        unknown
+    >();
     const repository = {
         capture: vi.fn(async (input: CaptureInput) => {
             void input;

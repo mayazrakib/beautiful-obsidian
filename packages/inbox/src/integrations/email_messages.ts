@@ -54,7 +54,10 @@ export function convert_html_to_text(html: string): string {
     ).trim();
 }
 
-export function get_gmail_parts(payload: unknown): Record<string, unknown>[] {
+export function get_gmail_parts(payload: unknown): Record<
+    string,
+    unknown
+>[] {
     const root = read_object(payload);
     const parts = [root];
 
@@ -66,7 +69,10 @@ export function get_gmail_parts(payload: unknown): Record<string, unknown>[] {
 }
 
 function get_header(
-    payload: Record<string, unknown>,
+    payload: Record<
+        string,
+        unknown
+    >,
     name: string
 ): string {
     const header = read_objects(payload.headers).find((candidate) => read_string(candidate.name).toLowerCase() === name);
@@ -109,7 +115,10 @@ export function escape_email_text(value: string): string {
 
 export function parse_email_capture(
     account: EmailAccount,
-    message: Record<string, unknown>
+    message: Record<
+        string,
+        unknown
+    >
 ): CaptureInput {
     const message_id = read_string(message.id);
 
@@ -223,7 +232,10 @@ export function parse_email_capture(
 
 export function get_email_attachment_descriptors(
     provider: "gmail" | "outlook",
-    response: Record<string, unknown>
+    response: Record<
+        string,
+        unknown
+    >
 ): EmailAttachmentDescriptor[] {
     if (provider === "gmail") {
         return get_gmail_parts(response.payload).filter((part) => read_string(part.filename)).map((part) => {

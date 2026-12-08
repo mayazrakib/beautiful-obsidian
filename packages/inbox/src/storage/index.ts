@@ -51,13 +51,34 @@ const AUDIO_EXTENSIONS = new Set(["mp3", "m4a", "wav", "ogg", "webm", "flac", "a
 export class InboxStore implements InboxRepository {
     private readonly app: App;
     private readonly get_settings: () => InboxSettings;
-    private readonly entries = new Map<string, InboxItem>();
-    private readonly id_paths = new Map<string, Set<string>>();
-    private readonly items = new Map<string, InboxItem>();
-    private readonly external_items = new Map<string, string>();
-    private readonly snapshots = new Map<string, string>();
-    private readonly content_fingerprints = new Map<string, { revision: string; hash: Promise<string | undefined>; }>();
-    private readonly diagnostics = new Map<string, string>();
+    private readonly entries = new Map<
+        string,
+        InboxItem
+    >();
+    private readonly id_paths = new Map<
+        string,
+        Set<string>
+    >();
+    private readonly items = new Map<
+        string,
+        InboxItem
+    >();
+    private readonly external_items = new Map<
+        string,
+        string
+    >();
+    private readonly snapshots = new Map<
+        string,
+        string
+    >();
+    private readonly content_fingerprints = new Map<
+        string,
+        { revision: string; hash: Promise<string | undefined>; }
+    >();
+    private readonly diagnostics = new Map<
+        string,
+        string
+    >();
     private readonly listeners = new Set<() => void>();
     private readonly event_refs: { source: "vault" | "metadata"; event: EventRef; }[] = [];
     private readonly undo_batches: UndoEntry[][] = [];
@@ -715,7 +736,10 @@ export class InboxStore implements InboxRepository {
             80
         ) || "Capture";
 
-        const metadata: Record<string, unknown> = {
+        const metadata: Record<
+            string,
+            unknown
+        > = {
             beautiful_inbox: true,
             schema_version: 1,
             inbox_id: id,
@@ -932,7 +956,10 @@ export class InboxStore implements InboxRepository {
         try {
             const item = parse_item(
                 file,
-                metadata as Record<string, unknown>
+                metadata as Record<
+                    string,
+                    unknown
+                >
             );
 
             if (!item) {

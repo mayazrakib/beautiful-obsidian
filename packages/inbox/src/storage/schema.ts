@@ -4,7 +4,10 @@ import type { TFile } from "obsidian";
 import type { CaptureInput, CaptureKind, InboxItem, InboxStatus } from "../contracts";
 
 export interface NoteDocument {
-    metadata: Record<string, unknown>;
+    metadata: Record<
+        string,
+        unknown
+    >;
     body: string;
 }
 
@@ -240,7 +243,10 @@ export function parse_document(content: string): NoteDocument {
     }
 
     return {
-        metadata: { ...parsed as Record<string, unknown> },
+        metadata: { ...parsed as Record<
+            string,
+            unknown
+        > },
         body: content.slice(info.contentStart)
     };
 }
@@ -251,14 +257,20 @@ export function serialize_document(document: NoteDocument): string {
 
 export function create_revision(
     file: TFile,
-    metadata: Record<string, unknown>
+    metadata: Record<
+        string,
+        unknown
+    >
 ): string {
     return `${file.stat.mtime}:${file.stat.size}:${String(metadata.system_updated_at ?? "")}`;
 }
 
 export function parse_item(
     file: TFile,
-    metadata: Record<string, unknown>
+    metadata: Record<
+        string,
+        unknown
+    >
 ): InboxItem | undefined {
     if (metadata.beautiful_inbox !== true) {
         return undefined;

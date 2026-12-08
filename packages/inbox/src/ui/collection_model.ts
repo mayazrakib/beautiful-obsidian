@@ -72,7 +72,10 @@ export function select_interactive_nodes<Node extends { item: { id: string; }; }
     visible: readonly Node[],
     pinned: readonly Node[]
 ): Node[] {
-    const chosen = new Map<string, Node>();
+    const chosen = new Map<
+        string,
+        Node
+    >();
 
     for (const node of pinned.slice(
         0,

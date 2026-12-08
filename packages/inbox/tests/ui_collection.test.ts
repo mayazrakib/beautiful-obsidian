@@ -42,7 +42,10 @@ describe(
                     )
                 }];
 
-                const cache = new Map<string, { revision: string; text: string; }>();
+                const cache = new Map<
+                    string,
+                    { revision: string; text: string; }
+                >();
 
                 const filtered = filter_groups(
                     groups,
@@ -68,7 +71,10 @@ describe(
                     items: [item]
                 };
 
-                const cache = new Map<string, { revision: string; text: string; }>();
+                const cache = new Map<
+                    string,
+                    { revision: string; text: string; }
+                >();
 
                 expect(filter_groups(
                     [group],

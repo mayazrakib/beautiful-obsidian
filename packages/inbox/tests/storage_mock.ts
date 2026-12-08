@@ -99,8 +99,14 @@ export function stringify_yaml(value: unknown): string {
 }
 
 export class MockVault extends MockEvents {
-    readonly files = new Map<string, MockFile | MockFolder>();
-    readonly contents = new Map<string, string | ArrayBuffer>();
+    readonly files = new Map<
+        string,
+        MockFile | MockFolder
+    >();
+    readonly contents = new Map<
+        string,
+        string | ArrayBuffer
+    >();
     readonly trashed: { path: string; content: string | ArrayBuffer; is_system: boolean; }[] = [];
     read_count = 0;
     before_process: (() => void) | undefined;
@@ -302,8 +308,20 @@ export class MockVault extends MockEvents {
 }
 
 export class MockMetadata extends MockEvents {
-    readonly resolvedLinks: Record<string, Record<string, number>> = {};
-    readonly unresolvedLinks: Record<string, Record<string, number>> = {};
+    readonly resolvedLinks: Record<
+        string,
+        Record<
+        string,
+        number
+    >
+    > = {};
+    readonly unresolvedLinks: Record<
+        string,
+        Record<
+        string,
+        number
+    >
+    > = {};
     private readonly vault: MockVault;
 
     constructor(vault: MockVault) {
@@ -311,7 +329,10 @@ export class MockMetadata extends MockEvents {
         this.vault = vault;
     }
 
-    getFileCache(file: MockFile): { frontmatter?: Record<string, unknown>; } | null {
+    getFileCache(file: MockFile): { frontmatter?: Record<
+        string,
+        unknown
+    >; } | null {
         const content = this.vault.contents.get(file.path);
 
         if (typeof content !== "string") {
@@ -325,7 +346,10 @@ export class MockMetadata extends MockEvents {
         }
 
         try {
-            return { frontmatter: parse_yaml(info.frontmatter) as Record<string, unknown> };
+            return { frontmatter: parse_yaml(info.frontmatter) as Record<
+                string,
+                unknown
+            > };
         } catch {
             return null;
         }

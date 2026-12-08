@@ -49,7 +49,10 @@ export async function create_pkce(): Promise<{ verifier: string; challenge: stri
 }
 
 export function read_tokens(
-    response: Record<string, unknown>,
+    response: Record<
+        string,
+        unknown
+    >,
     previous_refresh_token?: string
 ): EmailTokens {
     const access_token = read_string(response.access_token);

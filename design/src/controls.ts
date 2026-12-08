@@ -58,7 +58,10 @@ export interface ToggleOptions {
 
 export interface DropdownOptions {
     label: string;
-    options: Readonly<Record<string, string>>;
+    options: Readonly<Record<
+        string,
+        string
+    >>;
     value: string;
     is_disabled?: boolean;
     on_change: (value: string) => void;

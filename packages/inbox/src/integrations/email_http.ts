@@ -136,7 +136,10 @@ function wait_for_request<Result>(
 export async function request_email_json(
     options: RequestUrlParam,
     signal: AbortSignal
-): Promise<Record<string, unknown>> {
+): Promise<Record<
+    string,
+    unknown
+>> {
     validate_email_url(options.url);
 
     for (let attempt = 0;attempt <= MAX_RETRIES;attempt += 1) {
@@ -152,13 +155,19 @@ export async function request_email_json(
 
         assert_not_cancelled(signal);
 
-        let body: Record<string, unknown> = {};
+        let body: Record<
+            string,
+            unknown
+        > = {};
 
         try {
             const value: unknown = JSON.parse(response.text);
 
             if (value && typeof value === "object" && !Array.isArray(value)) {
-                body = value as Record<string, unknown>;
+                body = value as Record<
+                    string,
+                    unknown
+                >;
             }
         } catch {
             throw new Error("The email provider returned an unreadable response.");
@@ -203,10 +212,19 @@ export function read_string(
     return typeof value === "string" ? value : fallback;
 }
 
-export function read_object(value: unknown): Record<string, unknown> {
-    return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+export function read_object(value: unknown): Record<
+    string,
+    unknown
+> {
+    return value && typeof value === "object" && !Array.isArray(value) ? value as Record<
+        string,
+        unknown
+    > : {};
 }
 
-export function read_objects(value: unknown): Record<string, unknown>[] {
+export function read_objects(value: unknown): Record<
+    string,
+    unknown
+>[] {
     return Array.isArray(value) ? value.map(read_object) : [];
 }
