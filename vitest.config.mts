@@ -7,13 +7,13 @@ export default defineConfig({
         alias: {
             obsidian: fileURLToPath(new URL(
                 "./design/tests/obsidian_mock.ts",
-                import.meta.url,
-            )),
-        },
+                import.meta.url
+            ))
+        }
     },
     test: {
         environment: "jsdom",
         include: ["design/tests/**/*.test.ts", "packages/*/tests/**/*.test.ts"],
-        clearMocks: true,
-    },
+        clearMocks: true
+    }
 });
