@@ -103,7 +103,7 @@ def summarize_timings(values):
         "count": len(ordered),
         "median_ms": ordered[len(ordered) // 2],
         "p95_ms": ordered[min(len(ordered) - 1, math.ceil(len(ordered) * 0.95) - 1)],
-        "maximum_ms": ordered[-1],
+        "maximum_ms": ordered[-1]
     }
 
 
@@ -134,7 +134,7 @@ class CanvasVerification:
             "checks": [],
             "retained_fixture_layout_changes": True,
             "pointer_transport": "Native CDP touch pointer input; mouse motion is not blocked.",
-            "limits": ["No physical microphone or live OAuth test.", "Community themes and mobile require separate acceptance."],
+            "limits": ["No physical microphone or live OAuth test.", "Community themes and mobile require separate acceptance."]
         }
         self.last_pointer = (0, 0)
 

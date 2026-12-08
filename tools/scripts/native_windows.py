@@ -80,7 +80,7 @@ def focus_test_vault():
         capture_output=True,
         text=True,
         timeout=20,
-        check=False,
+        check=False
     )
     if completed.returncode:
         raise RuntimeError(f"Test window foregrounding failed: {completed.stderr[-800:]}")
@@ -129,7 +129,7 @@ class NativeVault:
             encoding="utf-8",
             errors="replace",
             timeout=self.timeout_seconds,
-            check=False,
+            check=False
         )
         if completed.returncode:
             raise RuntimeError(f"Obsidian {command} failed: {completed.stderr[-600:]}")
@@ -174,7 +174,7 @@ class NativeVault:
     def mouse(self, kind, x, y, button="none", buttons=0, modifiers=0):
         self.cdp("Input.dispatchMouseEvent", {
             "type": kind, "x": x, "y": y, "button": button,
-            "buttons": buttons, "clickCount": 1, "modifiers": modifiers,
+            "buttons": buttons, "clickCount": 1, "modifiers": modifiers
         })
 
     def key(self, key, modifiers=0, code=None):
@@ -311,7 +311,7 @@ finally{active=false;cancelAnimationFrame(frame_id);for(const id of pending)canc
             "input_to_second_frame_ms": "second",
             "cdp_command_ms": "commands",
             "trusted_moves": "trusted",
-            "mounted_max": "mounted",
+            "mounted_max": "mounted"
         }
         for public_name, transport_name in transport_names.items():
             source = source.replace(public_name, transport_name)

@@ -53,7 +53,7 @@ def create_vault(vault_path, count):
             "system_created_at": captured_at,
             "system_updated_at": captured_at,
             "tags": ["test", "work" if index % 2 else "personal"],
-            "inbox_preview": "Synthetic capture for search, grouping, and performance verification.",
+            "inbox_preview": "Synthetic capture for search, grouping, and performance verification."
         }
         body = "A synthetic capture with enough text to exercise previews and truncation. " * 4
 

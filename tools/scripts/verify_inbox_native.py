@@ -400,7 +400,7 @@ def create_chunk_command(
     source_chunk,
     index,
     state_key,
-    run_id,
+    run_id
 ):
     acknowledgement = f"BEAUTIFUL_CHUNK:{run_id}:{index}"
     code = (
@@ -419,7 +419,7 @@ def create_chunk_command(
 def create_source_chunks(
     source,
     state_key,
-    run_id,
+    run_id
 ):
     commands = []
     offset = 0
@@ -432,7 +432,7 @@ def create_source_chunks(
                 source[offset:offset + length],
                 len(commands),
                 state_key,
-                run_id,
+                run_id
             )
 
             if len("code=" + code) <= MAX_EVAL_ARGUMENT_CHARACTERS:
@@ -454,7 +454,7 @@ def execute_cli(
     vault,
     command,
     timeout_seconds,
-    code=None,
+    code=None
 ):
     if vault != TEST_VAULT_NAME:
         raise ValueError("Native benchmark transport is restricted to Obsidian_Tests.")
@@ -474,13 +474,13 @@ def execute_cli(
         encoding="utf-8",
         errors="replace",
         timeout=timeout_seconds,
-        check=False,
+        check=False
     )
 
 
 def has_acknowledgement(
     output,
-    expected,
+    expected
 ):
     for original_line in output.splitlines():
         line = original_line.strip()
@@ -506,7 +506,7 @@ def send_idempotent_step(
     executable,
     vault,
     code,
-    acknowledgement,
+    acknowledgement
 ):
     for attempt in range(2):
         process = execute_cli(
@@ -514,7 +514,7 @@ def send_idempotent_step(
             vault,
             "eval",
             30,
-            code,
+            code
         )
 
         if process.returncode == 0 and has_acknowledgement(process.stdout, acknowledgement):
@@ -532,7 +532,7 @@ def run_benchmark(arguments):
         "vault": arguments.vault,
         "samples": arguments.samples,
         "minimum_items": arguments.minimum_items,
-        "run_id": arguments.run_id,
+        "run_id": arguments.run_id
     }
     executable = resolve_cli(arguments.cli)
     state_key = "__beautiful_inbox_benchmark_" + arguments.run_id.replace("-", "_")
@@ -589,7 +589,7 @@ def run_benchmark(arguments):
             arguments.vault,
             "eval",
             arguments.timeout_seconds,
-            final_code,
+            final_code
         )
         report = parse_report(process.stdout)
         report["foreground_intervention"] = focus_result
@@ -599,7 +599,7 @@ def run_benchmark(arguments):
             "source_chunks": len(chunk_commands),
             "maximum_eval_argument_characters": max(len("code=" + code) for code, _ in chunk_commands),
             "source_characters": len(source),
-            "source_delivery": "guarded indexed assignments with acknowledgements",
+            "source_delivery": "guarded indexed assignments with acknowledgements"
         }
         report["cli_version"] = version.stdout.strip() if version.returncode == 0 else None
 
@@ -618,7 +618,7 @@ def run_benchmark(arguments):
             "passed": False,
             "completed_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "errors": [{"type": "harness failure", "message": "Native CLI timed out; an already-started capture may finish." if isinstance(error, subprocess.TimeoutExpired) else str(error)}],
-            "transport": {"source_chunks": len(chunk_commands)},
+            "transport": {"source_chunks": len(chunk_commands)}
         }
     finally:
         try:
@@ -683,7 +683,7 @@ def main():
             "layout": "cards canvas",
             "passed": False,
             "completed_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            "errors": [{"type": "harness failure", "message": message}],
+            "errors": [{"type": "harness failure", "message": message}]
         }
 
     serialized = json.dumps(report, indent=4, ensure_ascii=False) + "\n"
