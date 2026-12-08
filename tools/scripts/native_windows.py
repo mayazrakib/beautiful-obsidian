@@ -112,11 +112,19 @@ def parse_result(output):
     raise ValueError(f"Native CLI returned no structured result: {output[-600:]}")
 
 class NativeVault:
-    def __init__(self, cli=None, timeout_seconds=30):
+    def __init__(
+        self,
+        cli=None,
+        timeout_seconds=30
+    ):
         self.executable = resolve_cli(cli)
         self.timeout_seconds = timeout_seconds
 
-    def command(self, command, *arguments):
+    def command(
+        self,
+        command,
+        *arguments
+    ):
         completed = subprocess.run(
             [self.executable, f"vault={TEST_VAULT}", command, *arguments],
             capture_output=True,
@@ -141,14 +149,20 @@ class NativeVault:
     def foreground(self):
         return focus_test_vault()
 
-    def evaluate(self, source):
+    def evaluate(
+        self,
+        source
+    ):
         guard = f"if(app.vault.getName()!=={json.dumps(TEST_VAULT)}||app.vault.adapter.getBasePath().toLowerCase()!=={json.dumps(WINDOWS_VAULT.lower())})throw Error('Wrong test vault');"
         code = f"(async()=>{{{guard}const value=await(async()=>{{{source}}})();return {json.dumps(RESULT_MARKER)}+JSON.stringify(value);}})()"
         if len("code=" + code) > MAX_EVAL_CHARACTERS:
             raise ValueError("The native eval payload exceeds 3500 characters. Split the operation.")
         return parse_result(self.command("eval", "code=" + code))
 
-    def evaluate_script(self, source):
+    def evaluate_script(
+        self,
+        source
+    ):
         """Stage bounded source chunks, then run one native evaluation."""
         if len(source) > 20000:
             raise ValueError("Native verification source exceeds its staging bound.")
@@ -163,16 +177,33 @@ class NativeVault:
         finally:
             self.evaluate(f"delete globalThis[{encoded_key}];return true;")
 
-    def cdp(self, method, parameters):
+    def cdp(
+        self,
+        method,
+        parameters
+    ):
         self.command("dev:cdp", "method=" + method, "params=" + json.dumps(parameters, separators=(",", ":")))
 
-    def mouse(self, kind, x, y, button="none", buttons=0, modifiers=0):
+    def mouse(
+        self,
+        kind,
+        x,
+        y,
+        button="none",
+        buttons=0,
+        modifiers=0
+    ):
         self.cdp("Input.dispatchMouseEvent", {
             "type": kind, "x": x, "y": y, "button": button,
             "buttons": buttons, "clickCount": 1, "modifiers": modifiers
         })
 
-    def key(self, key, modifiers=0, code=None):
+    def key(
+        self,
+        key,
+        modifiers=0,
+        code=None
+    ):
         parameters = {"key": key, "code": code or key, "modifiers": modifiers}
         virtual_codes = {"Enter": 13, "Escape": 27, "Tab": 9, "Backspace": 8, "Home": 36, "End": 35, "ArrowLeft": 37, "ArrowUp": 38, "ArrowRight": 39, "ArrowDown": 40}
         virtual_code = virtual_codes.get(key, ord(key.upper()) if len(key) == 1 else 0)
@@ -187,12 +218,22 @@ class NativeVault:
         for key in ("Control", "Shift", "Alt", "Meta"):
             self.cdp("Input.dispatchKeyEvent", {"type": "keyUp", "key": key, "modifiers": 0})
 
-    def screenshot(self, name):
+    def screenshot(
+        self,
+        name
+    ):
         path = WINDOWS_VAULT + "\\.obsidian\\beautiful-inbox-evidence\\" + name
         self.command("dev:screenshot", "path=" + path)
         return path
 
-    def pointer_gesture(self, start, delta=(0, 0), modifiers=0, cancel=False, steps=6):
+    def pointer_gesture(
+        self,
+        start,
+        delta=(0, 0),
+        modifiers=0,
+        cancel=False,
+        steps=6
+    ):
         self.validate_segment(start, delta, canvas_only=steps > 0)
         options = json.dumps({"start": start, "delta": delta, "modifiers": modifiers, "cancel": cancel, "steps": steps})
         source = r"""
@@ -211,7 +252,10 @@ finally{try{await send('touchCancel');}catch(e){if(!String(e).includes('Must sen
 """.replace("OPTIONS", options).replace("VISIBLE", VISIBLE_SOURCE)
         return self.evaluate(source)
 
-    def pointer_tap(self, point):
+    def pointer_tap(
+        self,
+        point
+    ):
         self.validate_segment(point, (0, 0), canvas_only=False)
         source = r"""
 VISIBLE
@@ -222,12 +266,20 @@ finally{if(down)await debug.sendCommand('Input.dispatchMouseEvent',{type:'mouseR
 """.replace("VISIBLE", VISIBLE_SOURCE).replace("POINT", json.dumps(point)).replace("SETTLE", SETTLE_SOURCE)
         return self.evaluate(source)
 
-    def wheel(self, point, delta_y, modifiers=0):
+    def wheel(
+        self,
+        point,
+        delta_y,
+        modifiers=0
+    ):
         self.validate_segment(point, (0, 0))
         parameters = {"type": "mouseWheel", "x": point[0], "y": point[1], "deltaX": 0, "deltaY": delta_y, "modifiers": modifiers}
         return self.evaluate(VISIBLE_SOURCE + "await window.electron.remote.getCurrentWebContents().debugger.sendCommand('Input.dispatchMouseEvent'," + json.dumps(parameters) + ");" + SETTLE_SOURCE + "return true;")
 
-    def input_fields(self, values):
+    def input_fields(
+        self,
+        values
+    ):
         source = r"""
 VISIBLE
 const values=VALUES,doc=app.workspace.activeLeaf.view.containerEl.ownerDocument;
@@ -242,7 +294,12 @@ SETTLE return result;
 """.replace("VISIBLE", VISIBLE_SOURCE).replace("VALUES", json.dumps(values)).replace("SETTLE", SETTLE_SOURCE)
         return self.evaluate(source)
 
-    def validate_segment(self, start, delta, canvas_only=True):
+    def validate_segment(
+        self,
+        start,
+        delta,
+        canvas_only=True
+    ):
         options = json.dumps({"start": start, "delta": delta, "canvas_only": canvas_only})
         source = r"""
 const o=OPTIONS,root=app.workspace.activeLeaf.view.containerEl,doc=root.ownerDocument;
@@ -258,7 +315,12 @@ return true;
 """.replace("OPTIONS", options)
         return self.evaluate(source)
 
-    def input_text(self, label, text, modal=True):
+    def input_text(
+        self,
+        label,
+        text,
+        modal=True
+    ):
         options = json.dumps({"label": label, "text": str(text), "modal": modal})
         source = r"""
 const o=OPTIONS,doc=app.workspace.activeLeaf.view.containerEl.ownerDocument;
@@ -275,7 +337,13 @@ finally{e.removeEventListener('input',listen);}
 """.replace("OPTIONS", options).replace("VISIBLE", VISIBLE_SOURCE).replace("SETTLE", SETTLE_SOURCE)
         return self.evaluate(source)
 
-    def stream_pointer(self, start, delta, steps=90, pointer_type="touch"):
+    def stream_pointer(
+        self,
+        start,
+        delta,
+        steps=90,
+        pointer_type="touch"
+    ):
         if pointer_type not in ("touch", "mouse"):
             raise ValueError("Unsupported native pointer transport.")
         self.validate_segment(start, delta)

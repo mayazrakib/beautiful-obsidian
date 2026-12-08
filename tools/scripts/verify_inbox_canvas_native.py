@@ -33,10 +33,18 @@ guides:canvas.querySelectorAll('.beautiful_inbox_alignment_guide').length,visibl
 def center(rectangle):
     return (rectangle["x"] + rectangle["width"] / 2, rectangle["y"] + rectangle["height"] / 2)
 
-def frame_matches(first, second, tolerance=0.2):
+def frame_matches(
+    first,
+    second,
+    tolerance=0.2
+):
     return all(math.isclose(first[key], second[key], abs_tol=tolerance) for key in ("x", "y", "width", "height"))
 
-def is_snapped(frame, others, grid):
+def is_snapped(
+    frame,
+    others,
+    grid
+):
     for position, size in (("x", "width"), ("y", "height")):
         if math.isclose(frame[position] / grid, round(frame[position] / grid), abs_tol=0.02):
             continue
@@ -46,7 +54,10 @@ def is_snapped(frame, others, grid):
             return False
     return True
 
-def parse_persisted_frame(content, item_id):
+def parse_persisted_frame(
+    content,
+    item_id
+):
     """Read only the four numeric properties in stringifyYaml's UUID card map."""
     pattern = r"(?m)^(\s*)[\"']?" + re.escape(item_id) + r"[\"']?:\s*$"
     match = re.search(pattern, content)
@@ -72,7 +83,10 @@ def parse_camera_transform(transform):
         raise ValueError("Unexpected canvas camera transform.")
     return dict(zip(("x", "y", "zoom"), map(float, match.groups())))
 
-def has_persisted_camera(content, camera):
+def has_persisted_camera(
+    content,
+    camera
+):
     match = re.search(r"(?m)^(\s*)beautiful_canvas_camera:\s*$", content)
     if not match:
         return False
@@ -99,7 +113,10 @@ def summarize_timings(values):
         "maximum_ms": ordered[-1]
     }
 
-def classify_long_tasks(tasks, phases):
+def classify_long_tasks(
+    tasks,
+    phases
+):
     result = []
     for task in tasks:
         start, end = task["start"], task["start"] + task["duration"]
@@ -115,7 +132,10 @@ def classify_long_tasks(tasks, phases):
     return result
 
 class CanvasVerification:
-    def __init__(self, native):
+    def __init__(
+        self,
+        native
+    ):
         self.native = native
         self.report = {
             "kind": "native Electron canvas interaction verification",
@@ -129,7 +149,12 @@ class CanvasVerification:
         }
         self.last_pointer = (0, 0)
 
-    def check(self, name, condition, evidence=None):
+    def check(
+        self,
+        name,
+        condition,
+        evidence=None
+    ):
         self.report["checks"].append({"name": name, "passed": bool(condition), "evidence": evidence})
         print(("PASS " if condition else "FAIL ") + name, flush=True)
         if not condition:
@@ -138,7 +163,12 @@ class CanvasVerification:
     def snapshot(self):
         return self.wait_for(lambda: self.native.evaluate(SNAPSHOT_SOURCE), "active Inbox canvas")
 
-    def wait_for(self, predicate, description, timeout=8):
+    def wait_for(
+        self,
+        predicate,
+        description,
+        timeout=8
+    ):
         deadline = time.monotonic() + timeout
         latest = None
         while time.monotonic() < deadline:
@@ -151,13 +181,26 @@ class CanvasVerification:
             time.sleep(0.08)
         raise TimeoutError(f"Timed out waiting for {description}.")
 
-    def card(self, item_id):
+    def card(
+        self,
+        item_id
+    ):
         return self.wait_for(lambda: next((card for card in self.snapshot()["cards"] if card["id"] == item_id), None), "mounted card " + item_id)
 
-    def drag(self, start, delta, cancel=False, modifiers=0):
+    def drag(
+        self,
+        start,
+        delta,
+        cancel=False,
+        modifiers=0
+    ):
         return self.native.pointer_gesture(start, delta, modifiers=modifiers, cancel=cancel)
 
-    def bounded_delta(self, start, preferred):
+    def bounded_delta(
+        self,
+        start,
+        preferred
+    ):
         viewport = self.snapshot()["viewport"]
         for delta in (preferred, (-preferred[0], -preferred[1])):
             x, y = start[0] + delta[0], start[1] + delta[1]
@@ -165,11 +208,18 @@ class CanvasVerification:
                 return delta
         raise ValueError("Neither test gesture direction fits the active canvas. No input was sent.")
 
-    def persisted(self, item_id):
+    def persisted(
+        self,
+        item_id
+    ):
         content = self.native.evaluate("const p=app.plugins.plugins['beautiful-inbox'];const f=await p.repository.ensure_base();return await app.vault.read(f);")
         return parse_persisted_frame(content, item_id)
 
-    def wait_saved(self, item_id, frame):
+    def wait_saved(
+        self,
+        item_id,
+        frame
+    ):
         def attempt():
             try:
                 value = self.persisted(item_id)
@@ -178,13 +228,20 @@ class CanvasVerification:
                 return None
         return self.wait_for(attempt, "Base UUID geometry persistence")
 
-    def click(self, point):
+    def click(
+        self,
+        point
+    ):
         valid = self.native.evaluate(f"return {point[0]}>=0&&{point[1]}>=0&&{point[0]}<innerWidth&&{point[1]}<innerHeight&&Boolean(document.elementFromPoint({point[0]},{point[1]}));")
         if not valid:
             raise ValueError("A native click target is outside the visible renderer. No pointer input was sent.")
         self.native.pointer_tap(point)
 
-    def numeric_dialog(self, item_id, frame):
+    def numeric_dialog(
+        self,
+        item_id,
+        frame
+    ):
         selector = f'.beautiful_inbox_item[data-item-id="{item_id}"]'
         rectangle = self.native.evaluate(f"const e=app.workspace.activeLeaf.view.containerEl.querySelector({json.dumps(selector)}).querySelector('[aria-label^=\"More actions for\"]');const r=e.getBoundingClientRect();return {{x:r.x,y:r.y,width:r.width,height:r.height}};")
         self.click(center(rectangle))
@@ -201,17 +258,31 @@ class CanvasVerification:
         self.wait_for(lambda: self.native.evaluate("return !document.querySelector('.modal input[aria-label=x]');"), "numeric modal close")
         self.wait_for(lambda: frame_matches(self.card(item_id)["frame"], frame), "numeric geometry rendering")
 
-    def wait_menu(self, label):
+    def wait_menu(
+        self,
+        label
+    ):
         return self.wait_for(lambda: self.native.evaluate(f"const e=[...document.querySelectorAll('.menu-item')].find(e=>e.textContent.includes({json.dumps(label)})&&e.getBoundingClientRect().width>0);if(!e)return null;const r=e.getBoundingClientRect();return {{x:r.x,y:r.y,width:r.width,height:r.height}};"), "menu item " + label)
 
-    def menu_action(self, label):
+    def menu_action(
+        self,
+        label
+    ):
         rectangle = self.native.evaluate("const e=app.workspace.activeLeaf.view.containerEl.querySelector('[aria-label=\"More Inbox actions\"]');if(!e)throw Error('Inbox menu missing');const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};")
         self.click(center(rectangle))
         menu = self.wait_menu(label)
         self.click(center(menu))
         self.wait_for(lambda: self.native.evaluate("return ![...document.querySelectorAll('.menu-item')].some(e=>e.getBoundingClientRect().width>0);"), "menu close")
 
-    def stream_metrics(self, name, card, handle, delta, pointer_type="touch", required=True):
+    def stream_metrics(
+        self,
+        name,
+        card,
+        handle,
+        delta,
+        pointer_type="touch",
+        required=True
+    ):
         delta = self.bounded_delta(center(card[handle]), delta)
         started = time.perf_counter()
         metrics = self.native.stream_pointer(center(card[handle]), delta, pointer_type=pointer_type)
@@ -240,7 +311,10 @@ class CanvasVerification:
         if rectangle:
             self.click(center(rectangle))
 
-    def search(self, text):
+    def search(
+        self,
+        text
+    ):
         original = self.native.evaluate("const e=app.workspace.activeLeaf.view.containerEl.querySelector('input[aria-label=\"Search Inbox\"]');e.focus();return e.value;")
         self.native.input_text("Search Inbox", text, modal=False)
         return original
@@ -310,7 +384,12 @@ class CanvasVerification:
         self.wait_saved(item_id, resized["frame"])
         self.verify_remaining(item_id, resized, settings)
 
-    def verify_remaining(self, item_id, resized, settings):
+    def verify_remaining(
+        self,
+        item_id,
+        resized,
+        settings
+    ):
         self.drag(center(resized["resize"]), self.bounded_delta(center(resized["resize"]), (27, 21)), cancel=True)
         self.check("Escape cancels pointer resize", frame_matches(self.card(item_id)["frame"], resized["frame"]))
         self.native.evaluate(f"app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_item[data-item-id=\"{item_id}\"] [data-canvas-handle=move]').focus();return true;")

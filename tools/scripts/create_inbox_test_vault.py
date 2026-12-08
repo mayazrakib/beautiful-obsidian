@@ -7,13 +7,19 @@ from pathlib import Path
 import uuid
 import wave
 
-def write_new(path, content):
+def write_new(
+    path,
+    content
+):
     path.parent.mkdir(parents=True, exist_ok=True)
 
     if not path.exists():
         path.write_text(content, encoding="utf-8")
 
-def create_vault(vault_path, count):
+def create_vault(
+    vault_path,
+    count
+):
     vault_path.mkdir(parents=True, exist_ok=True)
     write_new(vault_path / ".obsidian/app.json", json.dumps({"attachmentFolderPath": "Attachments", "alwaysUpdateLinks": True}, indent=4) + "\n")
     write_new(vault_path / ".obsidian/core-plugins.json", json.dumps(["file-explorer", "global-search", "switcher", "backlink", "command-palette", "outline", "word-count", "audio-recorder", "bases", "properties"], indent=4) + "\n")

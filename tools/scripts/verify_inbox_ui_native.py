@@ -16,7 +16,10 @@ from verify_inbox_canvas_native import CanvasVerification, center
 DRAFT_KEY = "beautiful_inbox_modal_capture"
 
 class NativeUiVerification(CanvasVerification):
-    def __init__(self, native):
+    def __init__(
+        self,
+        native
+    ):
         super().__init__(native)
         self.report["kind"] = "native Electron workflow and visual acceptance"
 
@@ -27,12 +30,20 @@ class NativeUiVerification(CanvasVerification):
         self.wait_for(lambda: self.native.evaluate("return app.workspace.activeLeaf.getViewState().type==='bases'&&Boolean(app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_canvas'));"), "Inbox ribbon navigation")
         self.check("Native Inbox ribbon opens the dedicated Base tab", True)
 
-    def button(self, label, modal=False):
+    def button(
+        self,
+        label,
+        modal=False
+    ):
         root = "document.querySelector('.modal')" if modal else "app.workspace.activeLeaf.view.containerEl"
         rectangle = self.native.evaluate(VISIBLE_SOURCE + f"const root={root};const e=[...root.querySelectorAll('button,[role=button],summary')].find(e=>(e.getAttribute('aria-label')=== {json.dumps(label)}||e.textContent.trim()=== {json.dumps(label)})&&e.getBoundingClientRect().width>0);if(!e)throw Error('Visible button missing');e.scrollIntoView({{block:'nearest',inline:'nearest'}});" + SETTLE_SOURCE + "const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);if(hit!==e&&!e.contains(hit))throw Error('Button is covered or clipped');return {x:r.x,y:r.y,width:r.width,height:r.height};")
         self.click(center(rectangle))
 
-    def type_field(self, label, value):
+    def type_field(
+        self,
+        label,
+        value
+    ):
         self.report["last_action"] = "fill " + label
         modal = self.native.evaluate("return Boolean(document.querySelector('.modal')); ")
         summary = self.native.evaluate(f"const root=document.querySelector('.modal')??app.workspace.activeLeaf.view.containerEl,e=root.querySelector('[aria-label='+CSS.escape({json.dumps(label)})+']'),d=e?.closest('details:not([open])');return d?.querySelector('summary')?.textContent??null;")
@@ -42,16 +53,29 @@ class NativeUiVerification(CanvasVerification):
         if result["value"] != value:
             raise AssertionError("Native input did not replace the field value.")
 
-    def field_value(self, label):
+    def field_value(
+        self,
+        label
+    ):
         return self.native.evaluate(f"const root=document.querySelector('.modal')??app.workspace.activeLeaf.view.containerEl;return root.querySelector('[aria-label='+CSS.escape({json.dumps(label)})+']')?.value??null;")
 
-    def find_fixture(self, title):
+    def find_fixture(
+        self,
+        title
+    ):
         return self.native.evaluate(f"return app.plugins.plugins['beautiful-inbox'].api.list({{limit:200,offset:0}}).items.find(e=>e.title==={json.dumps(title)})??null;")
 
-    def fixture(self, item_id):
+    def fixture(
+        self,
+        item_id
+    ):
         return self.native.evaluate(VISIBLE_SOURCE + f"return await Promise.race([app.plugins.plugins['beautiful-inbox'].api.read({json.dumps(item_id)}),new Promise((_,reject)=>setTimeout(()=>reject(Error('Fixture read timed out')),2000))]);")
 
-    def verify_actions(self, item_id, title):
+    def verify_actions(
+        self,
+        item_id,
+        title
+    ):
         self.open_inbox()
         self.search(title)
         self.card(item_id)
@@ -69,7 +93,11 @@ class NativeUiVerification(CanvasVerification):
         self.check("Native Undo restores capture status", True)
         self.verify_defer_and_open(item_id, title)
 
-    def verify_defer_and_open(self, item_id, title):
+    def verify_defer_and_open(
+        self,
+        item_id,
+        title
+    ):
         self.card(item_id)
         rectangle = self.native.evaluate(VISIBLE_SOURCE + f"const e=app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_item[data-item-id=\"{item_id}\"] input[type=checkbox]');if(e.checked)return null;e.scrollIntoView({{block:'nearest'}});" + SETTLE_SOURCE + "const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};")
         if rectangle:
@@ -161,7 +189,10 @@ class NativeUiVerification(CanvasVerification):
             except Exception as error:
                 self.report["draft_cleanup_error"] = str(error)
 
-    def color_scheme(self, scheme):
+    def color_scheme(
+        self,
+        scheme
+    ):
         value = "moonstone" if scheme == "light" else "obsidian"
         self.native.evaluate(VISIBLE_SOURCE + f"app.changeTheme({json.dumps(value)});" + SETTLE_SOURCE + "return true;")
         self.report["color_scheme_setup"] = "Scoped native app.changeTheme, the installed Appearance control's handler; core Settings UI selectors were not tested."
