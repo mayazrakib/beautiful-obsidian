@@ -11,39 +11,89 @@ def write_new(
     path,
     content
 ):
-    path.parent.mkdir(parents=True, exist_ok=True)
+    path.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
 
     if not path.exists():
-        path.write_text(content, encoding="utf-8")
+        path.write_text(
+            content,
+            encoding="utf-8"
+        )
 
 def create_vault(
     vault_path,
     count
 ):
-    vault_path.mkdir(parents=True, exist_ok=True)
-    write_new(vault_path / ".obsidian/app.json", json.dumps({"attachmentFolderPath": "Attachments", "alwaysUpdateLinks": True}, indent=4) + "\n")
-    write_new(vault_path / ".obsidian/core-plugins.json", json.dumps(["file-explorer", "global-search", "switcher", "backlink", "command-palette", "outline", "word-count", "audio-recorder", "bases", "properties"], indent=4) + "\n")
-    write_new(vault_path / ".obsidian/community-plugins.json", "[]\n")
-    write_new(vault_path / "Welcome.md", "# Beautiful Inbox test vault\n\nThis isolated vault contains synthetic data for native verification.\n\nSee [[Meeting notes]] and [[Reference]].\n")
-    write_new(vault_path / "Meeting notes.md", "# Meeting notes\n\nA sample selection to capture with its source note.\n\n- Discuss the next release.\n- Review the design gallery.\n")
-    write_new(vault_path / "Reference.md", "# Reference\n\nA reference note that must remain intact when captured into Inbox.\n")
+    vault_path.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+    write_new(
+        vault_path / ".obsidian/app.json",
+        json.dumps(
+            {"attachmentFolderPath": "Attachments", "alwaysUpdateLinks": True},
+            indent=4
+        ) + "\n"
+    )
+    write_new(
+        vault_path / ".obsidian/core-plugins.json",
+        json.dumps(
+            ["file-explorer", "global-search", "switcher", "backlink", "command-palette", "outline", "word-count", "audio-recorder", "bases", "properties"],
+            indent=4
+        ) + "\n"
+    )
+    write_new(
+        vault_path / ".obsidian/community-plugins.json",
+        "[]\n"
+    )
+    write_new(
+        vault_path / "Welcome.md",
+        "# Beautiful Inbox test vault\n\nThis isolated vault contains synthetic data for native verification.\n\nSee [[Meeting notes]] and [[Reference]].\n"
+    )
+    write_new(
+        vault_path / "Meeting notes.md",
+        "# Meeting notes\n\nA sample selection to capture with its source note.\n\n- Discuss the next release.\n- Review the design gallery.\n"
+    )
+    write_new(
+        vault_path / "Reference.md",
+        "# Reference\n\nA reference note that must remain intact when captured into Inbox.\n"
+    )
     attachments = vault_path / "Attachments"
     attachments.mkdir(exist_ok=True)
-    write_new(attachments / "sample.svg", '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#6b8e9f"/><text x="30" y="95" fill="white" font-size="24">Inbox test attachment</text></svg>\n')
+    write_new(
+        attachments / "sample.svg",
+        '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#6b8e9f"/><text x="30" y="95" fill="white" font-size="24">Inbox test attachment</text></svg>\n'
+    )
     audio_path = attachments / "sample.wav"
 
     if not audio_path.exists():
-        with wave.open(str(audio_path), "wb") as audio:
+        with wave.open(
+            str(audio_path),
+            "wb"
+        ) as audio:
             audio.setnchannels(1)
             audio.setsampwidth(2)
             audio.setframerate(8000)
             audio.writeframes(b"\x00\x00" * 8000)
 
-    epoch = datetime.datetime(2026, 10, 1, tzinfo=datetime.timezone.utc)
+    epoch = datetime.datetime(
+        2026,
+        10,
+        1,
+        tzinfo=datetime.timezone.utc
+    )
 
     for index in range(count):
-        captured_at = (epoch + datetime.timedelta(minutes=index)).isoformat().replace("+00:00", "Z")
-        item_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"beautiful-inbox-test-{index}"))
+        captured_at = (epoch + datetime.timedelta(minutes=index)).isoformat().replace(
+            "+00:00",
+            "Z"
+        )
+        item_id = str(uuid.uuid5(
+            uuid.NAMESPACE_URL,
+            f"beautiful-inbox-test-{index}"
+        ))
         kind = ["text", "link", "note", "image", "audio", "email"][index % 6]
         status = "unprocessed" if index % 10 < 8 else "processed" if index % 10 == 8 else "archived"
         frontmatter = {
@@ -77,18 +127,35 @@ def create_vault(
             frontmatter["external_id"] = str(index)
             body += "\n\nFrom: Example Sender <sender@example.com>\n\nThis is fixture email content.\n"
 
-        serialized = "---\n" + "\n".join(f"{key}: {json.dumps(value, ensure_ascii=False)}" for key, value in frontmatter.items()) + "\n---\n\n" + body + "\n"
-        write_new(vault_path / f"Beautiful/Inbox/Items/Fixture {index:05d}.md", serialized)
+        serialized = "---\n" + "\n".join(f"{key}: {json.dumps(
+            value,
+            ensure_ascii=False
+        )}" for key, value in frontmatter.items()) + "\n---\n\n" + body + "\n"
+        write_new(
+            vault_path / f"Beautiful/Inbox/Items/Fixture {index:05d}.md",
+            serialized
+        )
 
     print(f"Prepared {count} synthetic captures in {vault_path}.")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--path", type=Path, required=True)
-    parser.add_argument("--count", type=int, default=100)
+    parser.add_argument(
+        "--path",
+        type=Path,
+        required=True
+    )
+    parser.add_argument(
+        "--count",
+        type=int,
+        default=100
+    )
     arguments = parser.parse_args()
 
     if not 0 <= arguments.count <= 10000:
         parser.error("count must be between 0 and 10000")
 
-    create_vault(arguments.path, arguments.count)
+    create_vault(
+        arguments.path,
+        arguments.count
+    )

@@ -103,12 +103,18 @@ def parse_result(output):
         line = line.removeprefix("=> ").strip()
         try:
             decoded = json.loads(line)
-            if isinstance(decoded, str):
+            if isinstance(
+                decoded,
+                str
+            ):
                 line = decoded
         except json.JSONDecodeError:
             pass
         if RESULT_MARKER in line:
-            return json.loads(line.split(RESULT_MARKER, 1)[1])
+            return json.loads(line.split(
+                RESULT_MARKER,
+                1
+            )[1])
     raise ValueError(f"Native CLI returned no structured result: {output[-600:]}")
 
 class NativeVault:
@@ -139,7 +145,10 @@ class NativeVault:
         return completed.stdout
 
     def guard(self):
-        output = self.command("vault", "info=path")
+        output = self.command(
+            "vault",
+            "info=path"
+        )
         paths = [line.strip().removeprefix("=> ") for line in output.splitlines() if "Obsidian_Tests" in line]
         if len(paths) != 1:
             raise ValueError("Could not verify the native test vault path.")
@@ -157,7 +166,10 @@ class NativeVault:
         code = f"(async()=>{{{guard}const value=await(async()=>{{{source}}})();return {json.dumps(RESULT_MARKER)}+JSON.stringify(value);}})()"
         if len("code=" + code) > MAX_EVAL_CHARACTERS:
             raise ValueError("The native eval payload exceeds 3500 characters. Split the operation.")
-        return parse_result(self.command("eval", "code=" + code))
+        return parse_result(self.command(
+            "eval",
+            "code=" + code
+        ))
 
     def evaluate_script(
         self,
@@ -170,7 +182,11 @@ class NativeVault:
         encoded_key = json.dumps(key)
         self.evaluate(f"if(Object.hasOwn(globalThis,{encoded_key}))throw Error('Temporary key collision');globalThis[{encoded_key}]='';return true;")
         try:
-            for offset in range(0, len(source), 1000):
+            for offset in range(
+                0,
+                len(source),
+                1000
+            ):
                 chunk = json.dumps(source[offset:offset + 1000])
                 self.evaluate(f"globalThis[{encoded_key}]+={chunk};return true;")
             return self.evaluate(f"const source=globalThis[{encoded_key}];delete globalThis[{encoded_key}];return await eval('(async()=>{{'+source+'}})()');")
@@ -182,7 +198,14 @@ class NativeVault:
         method,
         parameters
     ):
-        self.command("dev:cdp", "method=" + method, "params=" + json.dumps(parameters, separators=(",", ":")))
+        self.command(
+            "dev:cdp",
+            "method=" + method,
+            "params=" + json.dumps(
+                parameters,
+                separators=(",", ":")
+            )
+        )
 
     def mouse(
         self,
@@ -206,24 +229,41 @@ class NativeVault:
     ):
         parameters = {"key": key, "code": code or key, "modifiers": modifiers}
         virtual_codes = {"Enter": 13, "Escape": 27, "Tab": 9, "Backspace": 8, "Home": 36, "End": 35, "ArrowLeft": 37, "ArrowUp": 38, "ArrowRight": 39, "ArrowDown": 40}
-        virtual_code = virtual_codes.get(key, ord(key.upper()) if len(key) == 1 else 0)
+        virtual_code = virtual_codes.get(
+            key,
+            ord(key.upper()) if len(key) == 1 else 0
+        )
         parameters.update({"windowsVirtualKeyCode": virtual_code, "nativeVirtualKeyCode": virtual_code})
         commands = {"commands": ["selectAll"]} if key.lower() == "a" and modifiers & 2 else {}
         source = VISIBLE_SOURCE + "const d=window.electron.remote.getCurrentWebContents().debugger;await d.sendCommand('Input.dispatchKeyEvent'," + json.dumps({"type": "keyDown", **parameters, **commands}) + ");await d.sendCommand('Input.dispatchKeyEvent'," + json.dumps({"type": "keyUp", **parameters}) + ");" + SETTLE_SOURCE + "return true;"
         self.evaluate(source)
 
     def release_inputs(self):
-        self.cdp("Input.dispatchTouchEvent", {"type": "touchCancel", "touchPoints": []})
-        self.mouse("mouseReleased", 0, 0, "left")
+        self.cdp(
+            "Input.dispatchTouchEvent",
+            {"type": "touchCancel", "touchPoints": []}
+        )
+        self.mouse(
+            "mouseReleased",
+            0,
+            0,
+            "left"
+        )
         for key in ("Control", "Shift", "Alt", "Meta"):
-            self.cdp("Input.dispatchKeyEvent", {"type": "keyUp", "key": key, "modifiers": 0})
+            self.cdp(
+                "Input.dispatchKeyEvent",
+                {"type": "keyUp", "key": key, "modifiers": 0}
+            )
 
     def screenshot(
         self,
         name
     ):
         path = WINDOWS_VAULT + "\\.obsidian\\beautiful-inbox-evidence\\" + name
-        self.command("dev:screenshot", "path=" + path)
+        self.command(
+            "dev:screenshot",
+            "path=" + path
+        )
         return path
 
     def pointer_gesture(
@@ -234,7 +274,11 @@ class NativeVault:
         cancel=False,
         steps=6
     ):
-        self.validate_segment(start, delta, canvas_only=steps > 0)
+        self.validate_segment(
+            start,
+            delta,
+            canvas_only=steps > 0
+        )
         options = json.dumps({"start": start, "delta": delta, "modifiers": modifiers, "cancel": cancel, "steps": steps})
         source = r"""
 const o=OPTIONS,remote=window.electron?.remote;
@@ -249,21 +293,40 @@ const send=(type,x,y)=>bounded(debug.sendCommand('Input.dispatchTouchEvent',{typ
 let result;
 try{await send('touchStart',...o.start);for(let i=1;i<=o.steps;i++){await frame();await send('touchMove',o.start[0]+o.delta[0]*i/o.steps,o.start[1]+o.delta[1]*i/o.steps);}await frame();result={guides:app.workspace.activeLeaf.view.containerEl.querySelectorAll('.beautiful_inbox_alignment_guide').length};if(o.cancel){await bounded(debug.sendCommand('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape'}));await bounded(debug.sendCommand('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape'}));}await send('touchEnd');await frame();return result;}
 finally{try{await send('touchCancel');}catch(e){if(!String(e).includes('Must send a TouchStart'))throw e;}}
-""".replace("OPTIONS", options).replace("VISIBLE", VISIBLE_SOURCE)
+""".replace(
+    "OPTIONS",
+    options
+).replace(
+    "VISIBLE",
+    VISIBLE_SOURCE
+)
         return self.evaluate(source)
 
     def pointer_tap(
         self,
         point
     ):
-        self.validate_segment(point, (0, 0), canvas_only=False)
+        self.validate_segment(
+            point,
+            (0, 0),
+            canvas_only=False
+        )
         source = r"""
 VISIBLE
 const [x,y]=POINT,debug=window.electron.remote.getCurrentWebContents().debugger;
 let down=true;
 try{await debug.sendCommand('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',buttons:1,clickCount:1});await debug.sendCommand('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',buttons:0,clickCount:1});down=false;SETTLE return true;}
 finally{if(down)await debug.sendCommand('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',buttons:0});}
-""".replace("VISIBLE", VISIBLE_SOURCE).replace("POINT", json.dumps(point)).replace("SETTLE", SETTLE_SOURCE)
+""".replace(
+    "VISIBLE",
+    VISIBLE_SOURCE
+).replace(
+    "POINT",
+    json.dumps(point)
+).replace(
+    "SETTLE",
+    SETTLE_SOURCE
+)
         return self.evaluate(source)
 
     def wheel(
@@ -272,7 +335,10 @@ finally{if(down)await debug.sendCommand('Input.dispatchMouseEvent',{type:'mouseR
         delta_y,
         modifiers=0
     ):
-        self.validate_segment(point, (0, 0))
+        self.validate_segment(
+            point,
+            (0, 0)
+        )
         parameters = {"type": "mouseWheel", "x": point[0], "y": point[1], "deltaX": 0, "deltaY": delta_y, "modifiers": modifiers}
         return self.evaluate(VISIBLE_SOURCE + "await window.electron.remote.getCurrentWebContents().debugger.sendCommand('Input.dispatchMouseEvent'," + json.dumps(parameters) + ");" + SETTLE_SOURCE + "return true;")
 
@@ -291,7 +357,16 @@ if(!e||!e.getBoundingClientRect().width)throw Error('Visible numeric input missi
 let trusted=false;const listen=event=>{trusted=event.isTrusted;};e.addEventListener('input',listen);e.focus();e.select();
 try{await debug.sendCommand('Input.insertText',{text:String(value)});if(e.value!==String(value))throw Error('Numeric input was not replaced: '+label);result[label]={value:e.value,trusted};}finally{e.removeEventListener('input',listen);}}
 SETTLE return result;
-""".replace("VISIBLE", VISIBLE_SOURCE).replace("VALUES", json.dumps(values)).replace("SETTLE", SETTLE_SOURCE)
+""".replace(
+    "VISIBLE",
+    VISIBLE_SOURCE
+).replace(
+    "VALUES",
+    json.dumps(values)
+).replace(
+    "SETTLE",
+    SETTLE_SOURCE
+)
         return self.evaluate(source)
 
     def validate_segment(
@@ -312,7 +387,10 @@ if(o.canvas_only&&(!r||x<r.left||x>=r.right||y<r.top||y>=r.bottom))throw Error('
 const hit=doc.elementFromPoint(...o.start);
 if(!hit||(o.canvas_only&&!c.contains(hit)))throw Error('Pointer start is obstructed or outside the active canvas');
 return true;
-""".replace("OPTIONS", options)
+""".replace(
+    "OPTIONS",
+    options
+)
         return self.evaluate(source)
 
     def input_text(
@@ -334,7 +412,16 @@ let trusted=false;const listen=event=>{trusted=event.isTrusted;};
 e.addEventListener('input',listen);e.focus();e.select();if(doc.activeElement!==e){e.removeEventListener('input',listen);throw Error('The requested input did not receive focus');}
 try{await debug.sendCommand('Input.insertText',{text:o.text});if(e.value!==o.text)throw Error('Input selection mismatch '+o.label+' expected length '+o.text.length+' actual '+e.value.length);SETTLE return {value:e.value,trusted};}
 finally{e.removeEventListener('input',listen);}
-""".replace("OPTIONS", options).replace("VISIBLE", VISIBLE_SOURCE).replace("SETTLE", SETTLE_SOURCE)
+""".replace(
+    "OPTIONS",
+    options
+).replace(
+    "VISIBLE",
+    VISIBLE_SOURCE
+).replace(
+    "SETTLE",
+    SETTLE_SOURCE
+)
         return self.evaluate(source)
 
     def stream_pointer(
@@ -346,7 +433,10 @@ finally{e.removeEventListener('input',listen);}
     ):
         if pointer_type not in ("touch", "mouse"):
             raise ValueError("Unsupported native pointer transport.")
-        self.validate_segment(start, delta)
+        self.validate_segment(
+            start,
+            delta
+        )
         options = json.dumps({"start": start, "delta": delta, "steps": steps, "pointer_type": pointer_type})
         source = r"""
 const o=OPTIONS,debug=window.electron.remote.getCurrentWebContents().debugger;
@@ -366,7 +456,13 @@ const send=async(type,x,y)=>{const begin=performance.now();if(x!==undefined)last
 document.addEventListener('pointermove',listener,true);
 try{observer.observe({entryTypes:['longtask']});frame_id=requestAnimationFrame(sample);result.phases.down=performance.now();await send('touchStart',...o.start);result.phases.drag=performance.now();for(let i=1;i<=o.steps;i++){await frame();await send('touchMove',o.start[0]+o.delta[0]*i/o.steps,o.start[1]+o.delta[1]*i/o.steps);}result.phases.up=performance.now();await send('touchEnd');result.phases.up_ack=performance.now();await frame();result.phases.end=performance.now();return result;}catch(e){result.error=String(e);return result;}
 finally{active=false;cancelAnimationFrame(frame_id);for(const id of pending)cancelAnimationFrame(id);for(const e of observer.takeRecords())result.long_tasks.push({start:e.startTime,duration:e.duration});observer.disconnect();document.removeEventListener('pointermove',listener,true);try{await send('touchCancel');}catch(e){if(!String(e).includes('Must send a TouchStart'))throw e;}}
-""".replace("OPTIONS", options).replace("VISIBLE", VISIBLE_SOURCE)
+""".replace(
+    "OPTIONS",
+    options
+).replace(
+    "VISIBLE",
+    VISIBLE_SOURCE
+)
         transport_names = {
             "raf_intervals_ms": "raf",
             "pointer_intervals_ms": "pointer",
@@ -377,6 +473,15 @@ finally{active=false;cancelAnimationFrame(frame_id);for(const id of pending)canc
             "mounted_max": "mounted"
         }
         for public_name, transport_name in transport_names.items():
-            source = source.replace(public_name, transport_name)
-        result = self.evaluate_script(source.replace("\n", ""))
-        return {next((public_name for public_name, transport_name in transport_names.items() if key == transport_name), key): value for key, value in result.items()}
+            source = source.replace(
+                public_name,
+                transport_name
+            )
+        result = self.evaluate_script(source.replace(
+            "\n",
+            ""
+        ))
+        return {next(
+            (public_name for public_name, transport_name in transport_names.items() if key == transport_name),
+            key
+        ): value for key, value in result.items()}

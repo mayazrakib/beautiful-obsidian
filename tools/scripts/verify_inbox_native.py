@@ -368,7 +368,10 @@ def parse_report(output):
         try:
             decoded = json.loads(line)
 
-            if isinstance(decoded, str):
+            if isinstance(
+                decoded,
+                str
+            ):
                 line = decoded
         except json.JSONDecodeError:
             pass
@@ -383,7 +386,10 @@ def parse_report(output):
         except json.JSONDecodeError:
             continue
 
-        if isinstance(report, dict) and report.get("vault") == TEST_VAULT_NAME:
+        if isinstance(
+            report,
+            dict
+        ) and report.get("vault") == TEST_VAULT_NAME:
             return report
 
     raise ValueError("Obsidian did not return a structured benchmark result.")
@@ -403,7 +409,10 @@ def create_chunk_command(
         + create_eval_guard()
         + f"const state=window[{json.dumps(state_key)}];"
         + f"if(!state||state.run_id!=={json.dumps(run_id)}){{throw new Error('Benchmark transport state missing.');}}"
-        + f"state.chunks[{index}]={json.dumps(source_chunk, ensure_ascii=True)};"
+        + f"state.chunks[{index}]={json.dumps(
+            source_chunk,
+            ensure_ascii=True
+        )};"
         + f"return {json.dumps(acknowledgement)};"
         + "})()"
     )
@@ -419,7 +428,10 @@ def create_source_chunks(
     offset = 0
 
     while offset < len(source):
-        length = min(MAX_SOURCE_CHUNK_CHARACTERS, len(source) - offset)
+        length = min(
+            MAX_SOURCE_CHUNK_CHARACTERS,
+            len(source) - offset
+        )
 
         while True:
             code, acknowledgement = create_chunk_command(
@@ -432,7 +444,10 @@ def create_source_chunks(
             if len("code=" + code) <= MAX_EVAL_ARGUMENT_CHARACTERS:
                 break
 
-            length = max(1, length * 3 // 4)
+            length = max(
+                1,
+                length * 3 // 4
+            )
 
             if length == 1 and len("code=" + code) > MAX_EVAL_ARGUMENT_CHARACTERS:
                 raise ValueError("A benchmark source character cannot fit the native CLI transport.")
@@ -483,7 +498,10 @@ def has_acknowledgement(
         try:
             decoded = json.loads(line)
 
-            if isinstance(decoded, str):
+            if isinstance(
+                decoded,
+                str
+            ):
                 line = decoded
         except json.JSONDecodeError:
             pass
@@ -508,7 +526,10 @@ def send_idempotent_step(
             code
         )
 
-        if process.returncode == 0 and has_acknowledgement(process.stdout, acknowledgement):
+        if process.returncode == 0 and has_acknowledgement(
+            process.stdout,
+            acknowledgement
+        ):
             return
 
         if attempt == 1:
@@ -525,12 +546,25 @@ def run_benchmark(arguments):
         "run_id": arguments.run_id
     }
     executable = resolve_cli(arguments.cli)
-    state_key = "__beautiful_inbox_benchmark_" + arguments.run_id.replace("-", "_")
+    state_key = "__beautiful_inbox_benchmark_" + arguments.run_id.replace(
+        "-",
+        "_"
+    )
     options["state_key"] = state_key
-    source = RENDERER_SOURCE.replace("__OPTIONS__", json.dumps(options, ensure_ascii=True))
+    source = RENDERER_SOURCE.replace(
+        "__OPTIONS__",
+        json.dumps(
+            options,
+            ensure_ascii=True
+        )
+    )
     state_key_json = json.dumps(state_key)
     run_id_json = json.dumps(arguments.run_id)
-    chunk_commands = create_source_chunks(source, state_key, arguments.run_id)
+    chunk_commands = create_source_chunks(
+        source,
+        state_key,
+        arguments.run_id
+    )
     initialization_ack = f"BEAUTIFUL_INIT:{arguments.run_id}"
     cleanup_ack = f"BEAUTIFUL_CLEAN:{arguments.run_id}"
     initialization_code = (
@@ -563,13 +597,28 @@ def run_benchmark(arguments):
     )
     report = None
     cleanup_failure = None
-    version = execute_cli(executable, arguments.vault, "version", 30)
+    version = execute_cli(
+        executable,
+        arguments.vault,
+        "version",
+        30
+    )
 
     try:
-        send_idempotent_step(executable, arguments.vault, initialization_code, initialization_ack)
+        send_idempotent_step(
+            executable,
+            arguments.vault,
+            initialization_code,
+            initialization_ack
+        )
 
         for code, acknowledgement in chunk_commands:
-            send_idempotent_step(executable, arguments.vault, code, acknowledgement)
+            send_idempotent_step(
+                executable,
+                arguments.vault,
+                code,
+                acknowledgement
+            )
 
         from native_windows import focus_test_vault
 
@@ -593,8 +642,14 @@ def run_benchmark(arguments):
         }
         report["cli_version"] = version.stdout.strip() if version.returncode == 0 else None
 
-        if not report.get("environment", {}).get("obsidian_version") and version.returncode == 0:
-            report.setdefault("environment", {})["obsidian_version"] = version.stdout.strip()
+        if not report.get(
+            "environment",
+            {}
+        ).get("obsidian_version") and version.returncode == 0:
+            report.setdefault(
+                "environment",
+                {}
+            )["obsidian_version"] = version.stdout.strip()
 
         if process.returncode:
             report["passed"] = False
@@ -607,12 +662,20 @@ def run_benchmark(arguments):
             "layout": "cards canvas",
             "passed": False,
             "completed_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            "errors": [{"type": "harness failure", "message": "Native CLI timed out; an already-started capture may finish." if isinstance(error, subprocess.TimeoutExpired) else str(error)}],
+            "errors": [{"type": "harness failure", "message": "Native CLI timed out; an already-started capture may finish." if isinstance(
+                error,
+                subprocess.TimeoutExpired
+            ) else str(error)}],
             "transport": {"source_chunks": len(chunk_commands)}
         }
     finally:
         try:
-            send_idempotent_step(executable, arguments.vault, cleanup_code, cleanup_ack)
+            send_idempotent_step(
+                executable,
+                arguments.vault,
+                cleanup_code,
+                cleanup_ack
+            )
         except (ValueError, OSError, subprocess.TimeoutExpired) as error:
             cleanup_failure = type(error).__name__
 
@@ -630,12 +693,34 @@ def run_benchmark(arguments):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--vault", default=TEST_VAULT_NAME)
-    parser.add_argument("--cli", help="Path to the official native Obsidian CLI executable.")
-    parser.add_argument("--output", type=Path, help="Create a new JSON report file without overwriting an existing file.")
-    parser.add_argument("--samples", type=int, default=30)
-    parser.add_argument("--minimum-items", type=int, default=10000)
-    parser.add_argument("--timeout-seconds", type=int, default=30)
+    parser.add_argument(
+        "--vault",
+        default=TEST_VAULT_NAME
+    )
+    parser.add_argument(
+        "--cli",
+        help="Path to the official native Obsidian CLI executable."
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        help="Create a new JSON report file without overwriting an existing file."
+    )
+    parser.add_argument(
+        "--samples",
+        type=int,
+        default=30
+    )
+    parser.add_argument(
+        "--minimum-items",
+        type=int,
+        default=10000
+    )
+    parser.add_argument(
+        "--timeout-seconds",
+        type=int,
+        default=30
+    )
     arguments = parser.parse_args()
     arguments.run_id = str(uuid.uuid4())
 
@@ -662,7 +747,10 @@ def main():
     except (ValueError, OSError, subprocess.TimeoutExpired) as error:
         message = str(error)
 
-        if isinstance(error, subprocess.TimeoutExpired):
+        if isinstance(
+            error,
+            subprocess.TimeoutExpired
+        ):
             message = "The CLI transport timed out. Scoped cancellation was attempted; inspect this run ID before retrying. An already-started capture may finish."
 
         report = {
@@ -675,16 +763,27 @@ def main():
             "errors": [{"type": "harness failure", "message": message}]
         }
 
-    serialized = json.dumps(report, indent=4, ensure_ascii=False) + "\n"
+    serialized = json.dumps(
+        report,
+        indent=4,
+        ensure_ascii=False
+    ) + "\n"
 
     if arguments.output:
         try:
-            with arguments.output.open("x", encoding="utf-8") as output_file:
+            with arguments.output.open(
+                "x",
+                encoding="utf-8"
+            ) as output_file:
                 output_file.write(serialized)
         except OSError as error:
             report["passed"] = False
             report["errors"].append({"type": "report output", "message": str(error)})
-            serialized = json.dumps(report, indent=4, ensure_ascii=False) + "\n"
+            serialized = json.dumps(
+                report,
+                indent=4,
+                ensure_ascii=False
+            ) + "\n"
 
     sys.stdout.write(serialized)
 
