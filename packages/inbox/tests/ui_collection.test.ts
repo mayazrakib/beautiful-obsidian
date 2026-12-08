@@ -182,7 +182,10 @@ describe("Native card action gesture guards", () => {
     it("does not start a drag from native role buttons or clickable icon descendants", () => {
         const action = document.createElement("div");
         action.className = "clickable-icon extra-setting-button";
-        action.setAttribute("role", "button");
+        action.setAttribute(
+            "role",
+            "button"
+        );
         const icon = document.createElement("span");
         action.append(icon);
         expect(can_start_card_drag(icon)).toBe(false);
@@ -193,7 +196,10 @@ describe("Native card action gesture guards", () => {
     it("allows the explicit move handle while leaving title buttons interactive", () => {
         const handle = document.createElement("div");
         handle.className = "clickable-icon";
-        handle.setAttribute("role", "button");
+        handle.setAttribute(
+            "role",
+            "button"
+        );
         handle.dataset.canvasHandle = "move";
         const icon = document.createElement("span");
         handle.append(icon);

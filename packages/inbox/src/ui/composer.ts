@@ -116,7 +116,10 @@ export class CaptureComposer {
         options_summary.textContent = "Details and actions";
         options_details.append(options_summary);
         this.surface.element.append(options_details);
-        const options_surface = create_surface(this.surface, options_details);
+        const options_surface = create_surface(
+            this.surface,
+            options_details
+        );
         const metadata = options_surface.create_region("beautiful_inbox_capture_metadata");
 
         this.tags_input = create_text_input(
@@ -173,8 +176,14 @@ export class CaptureComposer {
             "Capture actions"
         );
 
-        this.surface.element.insertBefore(toolbar.surface.element, options_details);
-        const extra_toolbar = create_toolbar(options_surface, "Additional capture actions");
+        this.surface.element.insertBefore(
+            toolbar.surface.element,
+            options_details
+        );
+        const extra_toolbar = create_toolbar(
+            options_surface,
+            "Additional capture actions"
+        );
         const help = options_surface.element.ownerDocument.createElement("p");
         help.className = "beautiful_secondary_text";
         help.textContent = "Text drafts are saved locally. Capture pending files before closing this window. Ctrl/Cmd+Enter captures the draft.";
@@ -249,7 +258,10 @@ export class CaptureComposer {
         );
 
         this.feedback.element.hidden = true;
-        this.capture_button.buttonEl.setAttribute("aria-keyshortcuts", "Control+Enter Meta+Enter");
+        this.capture_button.buttonEl.setAttribute(
+            "aria-keyshortcuts",
+            "Control+Enter Meta+Enter"
+        );
         this.surface.register(host.audio.subscribe(() => this.update_audio()));
         this.surface.register(() => { this.is_alive = false; });
 
