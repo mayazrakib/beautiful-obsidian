@@ -32,7 +32,26 @@ for (let deadline = Date.now() + 1500; document.visibilityState !== 'visible' ||
     ));
 }
 """
-SETTLE_SOURCE = "for(let i=0;i<2;i++)await new Promise((resolve,reject)=>{let id;const timer=setTimeout(()=>{cancelAnimationFrame(id);reject(Error('Native UI frame timed out'));},1500);id=requestAnimationFrame(()=>{clearTimeout(timer);resolve();});});"
+SETTLE_SOURCE = """
+for (let i = 0; i < 2; i++)
+    await new Promise((
+        resolve,
+        reject
+    ) => {
+        let id;
+        const timer = setTimeout(
+            () => {
+                cancelAnimationFrame(id);
+                reject(Error('Native UI frame timed out'));
+            },
+            1500
+        );
+        id = requestAnimationFrame(() => {
+            clearTimeout(timer);
+            resolve();
+        });
+    });
+"""
 
 FOREGROUND_SOURCE = r"""
 Add-Type -TypeDefinition @'
