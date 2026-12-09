@@ -169,7 +169,12 @@ class NativeVault:
             raise ValueError("Could not verify the native test vault path.")
 
         validate_vault_path(paths[0])
-        self.evaluate("return {name:app.vault.getName(),path:app.vault.adapter.getBasePath()};")
+        self.evaluate("""
+return {
+    name: app.vault.getName(),
+    path: app.vault.adapter.getBasePath()
+};
+""")
 
     def foreground(self):
         return focus_test_vault()
@@ -200,7 +205,18 @@ class NativeVault:
 
         key = "__beautiful_native_" + uuid.uuid4().hex
         encoded_key = json.dumps(key)
-        self.evaluate(f"if(Object.hasOwn(globalThis,{encoded_key}))throw Error('Temporary key collision');globalThis[{encoded_key}]='';return true;")
+        self.evaluate(f"""
+if (Object.hasOwn(
+    globalThis,
+    {encoded_key}
+)) {{
+    throw Error('Temporary key collision');
+}}
+
+globalThis[{encoded_key}] = '';
+
+return true;
+""")
 
         try:
             for offset in range(
@@ -209,11 +225,24 @@ class NativeVault:
                 1000
             ):
                 chunk = json.dumps(source[offset:offset + 1000])
-                self.evaluate(f"globalThis[{encoded_key}]+={chunk};return true;")
+                self.evaluate(f"""
+globalThis[{encoded_key}] += {chunk};
 
-            return self.evaluate(f"const source=globalThis[{encoded_key}];delete globalThis[{encoded_key}];return await eval('(async()=>{{'+source+'}})()');")
+return true;
+""")
+
+            return self.evaluate(f"""
+const source = globalThis[{encoded_key}];
+delete globalThis[{encoded_key}];
+
+return await eval('(async()=>{{' + source + '}})()');
+""")
         finally:
-            self.evaluate(f"delete globalThis[{encoded_key}];return true;")
+            self.evaluate(f"""
+delete globalThis[{encoded_key}];
+
+return true;
+""")
 
     def cdp(
         self,
