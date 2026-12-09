@@ -116,7 +116,7 @@ return {
         value
     ):
         self.report["last_action"] = "fill " + label
-        modal = self.native.evaluate("return Boolean(document.querySelector('.modal')); ")
+        modal = self.native.evaluate("return Boolean(document.querySelector('.modal'));")
 
         summary = self.native.evaluate(f"""
 const root = document.querySelector('.modal') ?? app.workspace.activeLeaf.view.containerEl;
@@ -188,7 +188,7 @@ return await Promise.race([
         self.search(title)
         self.card(item_id)
 
-        if self.native.evaluate("return Boolean(app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_inspector.is_open')); "):
+        if self.native.evaluate("return Boolean(app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_inspector.is_open'));"):
             self.button("Close details")
 
         self.clear_selection()
@@ -332,7 +332,7 @@ return {
         )
 
         self.open_inbox()
-        original_draft = self.native.evaluate(f"return app.loadLocalStorage({json.dumps(DRAFT_KEY)})??null;")
+        original_draft = self.native.evaluate(f"return app.loadLocalStorage({json.dumps(DRAFT_KEY)}) ?? null;")
         title = "Native UI verification " + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         details = "Synthetic native UI fixture.\n\nCapture draft and inspector verification."
         self.report["fixture_title"] = title
@@ -758,7 +758,7 @@ return {
                 )
 
                 self.wait_for(
-                    lambda: self.native.evaluate(f"return app.customCss.theme==={json.dumps(theme)};"),
+                    lambda: self.native.evaluate(f"return app.customCss.theme === {json.dumps(theme)};"),
                     "community theme activation"
                 )
 
@@ -816,14 +816,29 @@ return {
                 "name=" + original["community"]
             )
 
-            self.native.evaluate(f"app.changeTheme({json.dumps(original['base'])});return true;")
+            self.native.evaluate(f"""
+app.changeTheme({json.dumps(original['base'])});
+
+return true;
+""")
 
             self.wait_for(
-                lambda: self.native.evaluate(f"return app.vault.getConfig('theme')==={json.dumps(original['base'])}&&app.customCss.theme==={json.dumps(original['community'])};"),
+                lambda: self.native.evaluate(f"""
+return app.vault.getConfig('theme') === {json.dumps(original['base'])}
+    && app.customCss.theme === {json.dumps(original['community'])};
+"""),
                 "original appearance restoration"
             )
 
-            self.native.evaluate(f"await app.vault.adapter.write('.obsidian/appearance.json',{json.dumps(original_file)});return true;")
+            self.native.evaluate(f"""
+await app.vault.adapter.write(
+    '.obsidian/appearance.json',
+    {json.dumps(original_file)}
+);
+
+return true;
+""")
+
             self.report["appearance_file_restored"] = appearance_path.read_text(encoding="utf-8") == original_file
 
             self.check(
