@@ -221,8 +221,18 @@ return {
         self,
         source
     ):
-        guard = f"if(app.vault.getName()!=={json.dumps(TEST_VAULT)}||app.vault.adapter.getBasePath().toLowerCase()!=={json.dumps(WINDOWS_VAULT.lower())})throw Error('Wrong test vault');"
-        code = f"(async()=>{{{guard}const value=await(async()=>{{{source}}})();return {json.dumps(RESULT_MARKER)}+JSON.stringify(value);}})()"
+        guard = f"""
+    if (app.vault.getName() !== {json.dumps(TEST_VAULT)} || app.vault.adapter.getBasePath().toLowerCase() !== {json.dumps(WINDOWS_VAULT.lower())})
+        throw Error('Wrong test vault');
+"""
+
+        code = f"""(async () => {{{guard}
+    const value = await (async () => {{
+{source}
+    }})();
+
+    return {json.dumps(RESULT_MARKER)} + JSON.stringify(value);
+}})()"""
 
         if len("code=" + code) > MAX_EVAL_CHARACTERS:
             raise ValueError("The native eval payload exceeds 3500 characters. Split the operation.")
