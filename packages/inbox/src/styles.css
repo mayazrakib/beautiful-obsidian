@@ -74,7 +74,10 @@
 }
 
 .beautiful_inbox .beautiful_inbox_canvas.has_grid {
-    background-image: radial-gradient(var(--background-modifier-border) 1px, transparent 1px);
+    background-image: radial-gradient(
+        var(--background-modifier-border) 1px,
+        transparent 1px
+    );
     background-size: calc(var(--beautiful_canvas_grid_size) * 2) calc(var(--beautiful_canvas_grid_size) * 2);
     background-position: var(--beautiful_canvas_pan_x) var(--beautiful_canvas_pan_y);
 }
