@@ -815,8 +815,7 @@ export class InboxBasesView extends BasesView {
         if (first) {
             void this.inspector.open_item(first);
             this.update_selection();
-        }
-        else
+        } else
             this.host.notify("There are no captures to process in these results.");
     }
 
@@ -836,8 +835,7 @@ export class InboxBasesView extends BasesView {
         if (next) {
             void this.inspector.open_item(next);
             this.update_selection();
-        }
-        else
+        } else
             this.inspector.close();
     }
 }

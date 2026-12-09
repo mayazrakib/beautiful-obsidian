@@ -579,8 +579,7 @@ export function open_process_next(host: InboxHost): BeautifulModal {
                     current_id = item.id;
                     void inspector.open_item(item);
                     feedback.element.textContent = `${items.length} unprocessed captures remain.`;
-                }
-                else {
+                } else {
                     current_id = undefined;
                     inspector.close();
                     feedback.element.textContent = "Your inbox is clear. All captures have been processed.";
