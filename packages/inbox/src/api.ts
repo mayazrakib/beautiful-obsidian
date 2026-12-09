@@ -25,6 +25,7 @@ export function create_inbox_api(
         version: 1,
         capture: async (input: CaptureInput) => {
             await when_ready();
+
             return structuredClone(await repository.capture(input));
         },
         read: async (id: string) => {
@@ -70,6 +71,7 @@ export function create_inbox_api(
             expected_revision?: string
         ) => {
             await when_ready();
+
             return structuredClone(await repository.update_item(
                 id,
                 patch,
@@ -86,6 +88,7 @@ export function create_inbox_api(
             }
 
             await when_ready();
+
             return repository.process_items(
                 ids,
                 status,

@@ -362,6 +362,7 @@ export class InboxCanvas {
                 this.gesture.pointer_id,
                 true
             );
+
             return;
         }
         this.groups = groups;

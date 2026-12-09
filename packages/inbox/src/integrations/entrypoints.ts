@@ -142,6 +142,7 @@ export function register_capture_entrypoints(
 ): void {
     const run_when_ready = (operation: () => unknown | Promise<unknown>) => return_json(async () => {
         await host.when_ready?.();
+
         return operation();
     });
     plugin.registerObsidianProtocolHandler(
@@ -295,6 +296,7 @@ export function register_capture_entrypoints(
         (params) => run_when_ready(async () => {
             if (!params.id) throw new Error("A capture ID is required.");
             const body = await host.repository.read_body(params.id);
+
             return {
                 item: structuredClone(host.repository.get_item(params.id)),
                 body

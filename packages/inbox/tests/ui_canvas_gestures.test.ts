@@ -34,6 +34,7 @@ function create_fixture() {
             ++sequence,
             callback
         );
+
         return sequence;
     });
     vi.spyOn(
@@ -78,6 +79,7 @@ function create_fixture() {
                 event,
                 callback
             );
+
             return { event };
         }),
         offref: vi.fn((reference: { event: string }) => { listeners.delete(reference.event); })
@@ -148,6 +150,7 @@ function create_fixture() {
     const handle = (mode: "move" | "resize") => {
         const element = card.querySelector<HTMLElement>(`[data-canvas-handle="${mode}"]`);
         if (!element) throw new Error("Missing capture handle.");
+
         return element;
     };
     const saved = () => (configuration.get("beautiful_canvas_layout") as {
@@ -156,6 +159,7 @@ function create_fixture() {
             CanvasFrame
         >
     } | undefined)?.cards[item.id];
+
     return {
         canvas,
         card,
