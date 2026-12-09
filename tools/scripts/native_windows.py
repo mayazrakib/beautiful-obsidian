@@ -553,21 +553,69 @@ await window.electron.remote.getCurrentWebContents().debugger.sendCommand(
     ):
         source = r"""
 VISIBLE
-const values=VALUES,doc=app.workspace.activeLeaf.view.containerEl.ownerDocument;
-if(doc!==document)throw Error('Wrong WebContents');
-const debug=window.electron.remote.getCurrentWebContents().debugger,result={};
-for(const [label,value]of Object.entries(values)){
-const e=doc.querySelector('.modal')?.querySelector('[aria-label='+CSS.escape(label)+']');
-if(!e||!e.getBoundingClientRect().width)throw Error('Visible numeric input missing: '+label);
-let trusted=false;const listen=event=>{trusted=event.isTrusted;};e.addEventListener('input',listen);e.focus();e.select();
-try{await debug.sendCommand('Input.insertText',{text:String(value)});if(e.value!==String(value))throw Error('Numeric input was not replaced: '+label);result[label]={value:e.value,trusted};}finally{e.removeEventListener('input',listen);}}
-SETTLE return result;
+const values = VALUES;
+const doc = app.workspace.activeLeaf.view.containerEl.ownerDocument;
+
+if (doc !== document) {
+    throw Error('Wrong WebContents');
+}
+
+const debug = window.electron.remote.getCurrentWebContents().debugger;
+const result = {};
+
+for (const [label, value] of Object.entries(values)) {
+    const e = doc.querySelector('.modal')?.querySelector('[aria-label=' + CSS.escape(label) + ']');
+
+    if (!e || !e.getBoundingClientRect().width) {
+        throw Error('Visible numeric input missing: ' + label);
+    }
+
+    let trusted = false;
+    const listen = event => {
+        trusted = event.isTrusted;
+    };
+
+    e.addEventListener(
+        'input',
+        listen
+    );
+    e.focus();
+    e.select();
+
+    try {
+        await debug.sendCommand(
+            'Input.insertText',
+            {text: String(value)}
+        );
+
+        if (e.value !== String(value)) {
+            throw Error('Numeric input was not replaced: ' + label);
+        }
+
+        result[label] = {
+            value: e.value,
+            trusted
+        };
+    } finally {
+        e.removeEventListener(
+            'input',
+            listen
+        );
+    }
+}
+
+SETTLE
+
+return result;
 """.replace(
     "VISIBLE",
     VISIBLE_SOURCE
 ).replace(
     "VALUES",
-    json.dumps(values)
+    json.dumps(
+        values,
+        indent=4
+    )
 ).replace(
     "SETTLE",
     SETTLE_SOURCE
@@ -628,20 +676,70 @@ return true;
         text,
         modal=True
     ):
-        options = json.dumps({"label": label, "text": str(text), "modal": modal})
+        options = json.dumps(
+            {"label": label, "text": str(text), "modal": modal},
+            indent=4
+        )
 
         source = r"""
-const o=OPTIONS,doc=app.workspace.activeLeaf.view.containerEl.ownerDocument;
-if(doc!==document)throw Error('Active leaf uses another WebContents; transport refused');
+const o = OPTIONS;
+const doc = app.workspace.activeLeaf.view.containerEl.ownerDocument;
+
+if (doc !== document) {
+    throw Error('Active leaf uses another WebContents; transport refused');
+}
+
 VISIBLE
-const root=o.modal?doc.querySelector('.modal'):app.workspace.activeLeaf.view.containerEl;
-const e=root?.querySelector('[aria-label='+CSS.escape(o.label)+']');
-if(!e||!e.getBoundingClientRect().width||e.closest('details:not([open])'))throw Error('Input is missing or inside a collapsed section');
-const debug=window.electron.remote.getCurrentWebContents().debugger;
-let trusted=false;const listen=event=>{trusted=event.isTrusted;};
-e.addEventListener('input',listen);e.focus();e.select();if(doc.activeElement!==e){e.removeEventListener('input',listen);throw Error('The requested input did not receive focus');}
-try{await debug.sendCommand('Input.insertText',{text:o.text});if(e.value!==o.text)throw Error('Input selection mismatch '+o.label+' expected length '+o.text.length+' actual '+e.value.length);SETTLE return {value:e.value,trusted};}
-finally{e.removeEventListener('input',listen);}
+const root = o.modal ? doc.querySelector('.modal') : app.workspace.activeLeaf.view.containerEl;
+const e = root?.querySelector('[aria-label=' + CSS.escape(o.label) + ']');
+
+if (!e || !e.getBoundingClientRect().width || e.closest('details:not([open])')) {
+    throw Error('Input is missing or inside a collapsed section');
+}
+
+const debug = window.electron.remote.getCurrentWebContents().debugger;
+let trusted = false;
+const listen = event => {
+    trusted = event.isTrusted;
+};
+
+e.addEventListener(
+    'input',
+    listen
+);
+e.focus();
+e.select();
+
+if (doc.activeElement !== e) {
+    e.removeEventListener(
+        'input',
+        listen
+    );
+    throw Error('The requested input did not receive focus');
+}
+
+try {
+    await debug.sendCommand(
+        'Input.insertText',
+        {text: o.text}
+    );
+
+    if (e.value !== o.text) {
+        throw Error('Input selection mismatch ' + o.label + ' expected length ' + o.text.length + ' actual ' + e.value.length);
+    }
+
+    SETTLE
+
+    return {
+        value: e.value,
+        trusted
+    };
+} finally {
+    e.removeEventListener(
+        'input',
+        listen
+    );
+}
 """.replace(
     "OPTIONS",
     options
