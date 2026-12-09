@@ -203,6 +203,7 @@ describe(
                     2
                 );
                 expect(geometry.by_id.get("auto")?.frame.x).toBe(384);
+
                 for (const node of geometry.nodes) {
                     for (const other of geometry.nodes) {
                         if (node !== other) {
@@ -277,6 +278,7 @@ describe(
                     1600,
                     1600
                 );
+
                 for (const node of geometry.nodes) {
                     expect(Math.abs(node.frame.x)).toBeLessThanOrEqual(10_000_000);
                     expect(Math.abs(node.frame.y)).toBeLessThanOrEqual(10_000_000);
@@ -306,6 +308,7 @@ describe(
                 );
                 const started = performance.now();
                 let maximum_visible = 0;
+
                 for (let index = 0; index < 200; index++) {
                     const rectangle = {
                         x: -50 + index % 7 * 200,
@@ -323,6 +326,7 @@ describe(
                         visible.length
                     );
                 }
+
                 expect(maximum_visible).toBeLessThan(30);
                 expect(performance.now() - started).toBeLessThan(3000);
             }

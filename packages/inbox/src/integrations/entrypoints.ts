@@ -296,6 +296,7 @@ export function register_capture_entrypoints(
         (params) => run_when_ready(async () => {
             if (!params.id)
                 throw new Error("A capture ID is required.");
+
             const body = await host.repository.read_body(params.id);
 
             return {

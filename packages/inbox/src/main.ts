@@ -66,8 +66,10 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
             this.is_disposed = true;
             this.resolve_ready?.();
             this.auth_modal?.close();
+
             for (const modal of this.active_modals)
                 modal.close();
+
             this.active_modals.clear();
             this.audio.dispose();
             this.email.dispose();
@@ -79,9 +81,12 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
                 async () => {
                     if (this.is_disposed)
                         return;
+
                     await this.repository.start();
+
                     if (this.is_disposed)
                         return;
+
                     this.is_ready = true;
                     this.resolve_ready?.();
                     await this.refresh_inbox_leaves();
@@ -116,8 +121,10 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
 
     async when_ready(): Promise<void> {
         await this.ready_promise;
+
         if (this.initialization_error)
             throw this.initialization_error;
+
         if (this.is_disposed)
             throw new Error("Beautiful Inbox is no longer enabled.");
     }
@@ -235,8 +242,10 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
         });
         modal.setCloseCallback(() => {
             unsubscribe();
+
             if (this.email.get_state().is_syncing)
                 this.email.cancel();
+
             if (this.auth_modal === modal)
                 this.auth_modal = undefined;
         });

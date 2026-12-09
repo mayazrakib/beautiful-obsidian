@@ -615,6 +615,7 @@ export class InboxEmailService implements EmailService {
                     for (const capture of page.captures) {
                         if (remaining <= 0)
                             break;
+
                         assert_not_cancelled(signal);
                         const result = await this.host.repository.capture(capture);
                         this.set_state({
@@ -623,8 +624,10 @@ export class InboxEmailService implements EmailService {
 
                         });
                         processed_count += 1;
+
                         if (capture.external_id)
                             processed_ids.push(capture.external_id);
+
                         if (result.status === "created")
                             remaining -= 1;
                     }
@@ -634,6 +637,7 @@ export class InboxEmailService implements EmailService {
                     if (account.sync_scope !== page.current_cursor.settings_key) {
                         delete account.last_sync_at;
                     }
+
                     account.sync_scope = page.current_cursor.settings_key;
 
                     if (processed_count < page.captures.length) {

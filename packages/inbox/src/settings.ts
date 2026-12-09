@@ -434,6 +434,7 @@ export class InboxSettingTab extends PluginSettingTab {
                         const duplicates = captures.filter((capture) => capture.source_id && capture.external_id && existing.has(`${capture.source_id}\u0000${capture.external_id}`)).length;
                         summary.textContent = `${captures.length} messages previewed; ${duplicates} already captured. Import uses the configured ${account.initial_days}-day window and limit of ${this.host.get_settings().import_limit}.`;
                         list.replaceChildren();
+
                         for (const capture of captures) {
                             const item = list.ownerDocument.createElement("li");
                             item.textContent = capture.title || "Untitled message";

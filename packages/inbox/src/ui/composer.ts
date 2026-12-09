@@ -485,6 +485,7 @@ export class CaptureComposer {
             if (has_newer_draft) {
                 if (owns_saved_draft)
                     this.save_draft();
+
                 this.set_message(owns_saved_draft
                     ? "Captured the submitted version. Your newer edits and pending attachments are still in this draft."
                     : "Captured the submitted version. A newer capture draft in another window was preserved.");

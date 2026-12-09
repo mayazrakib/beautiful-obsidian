@@ -97,6 +97,7 @@ export function create_inbox_api(
         },
         import: async (captures: CaptureInput[]) => {
             await when_ready();
+
             if (!Array.isArray(captures) || captures.length > get_settings().import_limit) {
                 throw new Error("The import exceeds the configured capture limit.");
             }

@@ -317,10 +317,12 @@ export class InboxCanvas {
         if (typeof ResizeObserver !== "undefined") {
             const observer = new ResizeObserver((entries) => {
                 const size = entries[0]?.contentRect;
+
                 if (size) {
                     this.viewport_width = size.width || 800;
                     this.viewport_height = size.height || 500;
                 }
+
                 this.schedule_render();
             });
             observer.observe(this.element);
@@ -363,6 +365,7 @@ export class InboxCanvas {
                 groups,
                 should_reveal: should_reveal || Boolean(this.deferred_groups?.should_reveal)
             };
+
             if (this.gesture.item_id && !this.host.repository.get_item(this.gesture.item_id))
                 this.finish_gesture(
                     this.gesture.pointer_id,
@@ -371,6 +374,7 @@ export class InboxCanvas {
 
             return;
         }
+
         this.groups = groups;
         const parsed = parse_canvas_layout(this.bindings.read("beautiful_canvas_layout"));
         const signature = JSON.stringify(serialize_canvas_layout(parsed));
@@ -622,8 +626,10 @@ export class InboxCanvas {
 
         this.frame_id = this.get_window().requestAnimationFrame(() => {
             this.frame_id = undefined;
+
             if (this.gesture && this.gesture.mode !== "pan")
                 return;
+
             this.render();
         });
     }
@@ -1238,12 +1244,14 @@ export class InboxCanvas {
             x: 0,
             y: 0
         };
+
         for (const [selected_id, card] of this.mounted) {
             card.surface.element.classList.toggle(
                 "is_dragging",
                 originals.has(selected_id)
             );
         }
+
         this.element.setPointerCapture(event.pointerId);
     }
 
@@ -1260,8 +1268,10 @@ export class InboxCanvas {
                 this.should_snap()
             )
         };
+
         if (this.gesture_frame_id !== undefined)
             return;
+
         this.gesture_frame_id = this.get_window().requestAnimationFrame(() => {
             this.gesture_frame_id = undefined;
             this.flush_pointer();
@@ -1271,9 +1281,11 @@ export class InboxCanvas {
     private flush_pointer(): void {
         if (this.gesture_frame_id !== undefined)
             this.get_window().cancelAnimationFrame(this.gesture_frame_id);
+
         this.gesture_frame_id = undefined;
         const sample = this.pending_pointer;
         this.pending_pointer = undefined;
+
         if (sample)
             this.update_gesture(sample);
     }
@@ -1360,17 +1372,21 @@ export class InboxCanvas {
         for (const [id, card] of this.mounted) {
             if (!gesture.originals.has(id))
                 continue;
+
             const style = card.surface.element.style;
+
             if (gesture.mode === "move")
                 style.transform = `translate3d(${this.move_delta.x}px, ${this.move_delta.y}px, 0)`;
             else {
                 const frame = this.preview_frames.get(id);
+
                 if (frame) {
                     style.width = `${frame.width}px`;
                     style.height = `${frame.height}px`;
                 }
             }
         }
+
         this.paint_guides();
     }
 
@@ -1384,8 +1400,10 @@ export class InboxCanvas {
             return;
 
         this.pending_pointer = undefined;
+
         if (this.gesture_frame_id !== undefined)
             this.get_window().cancelAnimationFrame(this.gesture_frame_id);
+
         this.gesture_frame_id = undefined;
         this.gesture = undefined;
 
@@ -1411,6 +1429,7 @@ export class InboxCanvas {
                         }
                     );
             }
+
             const latest = parse_canvas_layout(this.bindings.read("beautiful_canvas_layout"));
 
             const has_conflict = [...gesture.original_overrides].some(([id, frame]) => !are_frames_equal(
@@ -1428,6 +1447,7 @@ export class InboxCanvas {
             card.surface.element.style.transform = "";
             card.surface.element.classList.remove("is_dragging");
             const frame = this.geometry.by_id.get(id)?.frame;
+
             if (frame)
                 Object.assign(
                     card.surface.element.style,
@@ -1439,6 +1459,7 @@ export class InboxCanvas {
                     }
                 );
         }
+
         this.preview_frames.clear();
         this.move_delta = {
             x: 0,
@@ -1458,11 +1479,13 @@ export class InboxCanvas {
 
         const deferred = this.deferred_groups;
         this.deferred_groups = undefined;
+
         if (deferred)
             this.set_groups(
                 deferred.groups,
                 deferred.should_reveal
             );
+
         this.schedule_render();
     }
 
@@ -1894,24 +1917,30 @@ export class InboxCanvas {
 
     private paint_guides(): void {
         const bounds = this.view_bounds();
+
         for (let index = 0; index < Math.max(
             this.guide_values.length,
             this.guide_pool.length
         ); index++) {
             const guide = this.guide_values[index];
             let line = this.guide_pool[index];
+
             if (!guide) {
                 if (line)
                     line.hidden = true;
+
                 continue;
             }
+
             if (!line) {
                 line = this.guides.element.ownerDocument.createElement("div");
                 this.guide_pool.push(line);
                 this.guides.element.append(line);
             }
+
             line.hidden = false;
             line.className = `beautiful_inbox_alignment_guide is_${guide.axis}`;
+
             if (guide.axis === "x") {
                 line.style.left = `${guide.value}px`;
                 line.style.top = `${bounds.y}px`;
