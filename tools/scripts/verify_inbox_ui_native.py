@@ -67,7 +67,47 @@ return app.workspace.activeLeaf.getViewState().type === 'bases'
         modal=False
     ):
         root = "document.querySelector('.modal')" if modal else "app.workspace.activeLeaf.view.containerEl"
-        rectangle = self.native.evaluate(VISIBLE_SOURCE + f"const root={root};const e=[...root.querySelectorAll('button,[role=button],summary')].find(e=>(e.getAttribute('aria-label')=== {json.dumps(label)}||e.textContent.trim()=== {json.dumps(label)})&&e.getBoundingClientRect().width>0);if(!e)throw Error('Visible button missing');e.scrollIntoView({{block:'nearest',inline:'nearest'}});" + SETTLE_SOURCE + "const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);if(hit!==e&&!e.contains(hit))throw Error('Button is covered or clipped');return {x:r.x,y:r.y,width:r.width,height:r.height};")
+
+        source = (
+            VISIBLE_SOURCE
+            + f"""
+const root = {root};
+const e = [...root.querySelectorAll('button,[role=button],summary')].find(e =>
+    (e.getAttribute('aria-label') === {json.dumps(label)} || e.textContent.trim() === {json.dumps(label)})
+    && e.getBoundingClientRect().width > 0
+);
+
+if (!e) {{
+    throw Error('Visible button missing');
+}}
+
+e.scrollIntoView({{
+    block: 'nearest',
+    inline: 'nearest'
+}});
+"""
+            + SETTLE_SOURCE
+            + """
+const r = e.getBoundingClientRect();
+const hit = document.elementFromPoint(
+    r.x + r.width / 2,
+    r.y + r.height / 2
+);
+
+if (hit !== e && !e.contains(hit)) {
+    throw Error('Button is covered or clipped');
+}
+
+return {
+    x: r.x,
+    y: r.y,
+    width: r.width,
+    height: r.height
+};
+"""
+        )
+
+        rectangle = self.native.evaluate(source)
         self.click(center(rectangle))
 
     def type_field(
@@ -430,10 +470,67 @@ return app.plugins.plugins['beautiful-inbox'].api.list({{
         )
 
     def visual_snapshot(self):
-        return self.native.evaluate(VISIBLE_SOURCE + "const root=app.workspace.activeLeaf.view.containerEl,owned=root.querySelector('.beautiful_inbox'),c=root.querySelector('.beautiful_inbox_canvas'),card=root.querySelector('.beautiful_inbox_item'),s=getComputedStyle(c),r=c.getBoundingClientRect();return {theme:document.body.className,background:s.backgroundColor,primary:s.getPropertyValue('--background-primary').trim(),font:s.fontFamily,card_background:card?getComputedStyle(card).backgroundColor:null,canvas:{width:r.width,height:r.height},root_width:owned.clientWidth,root_scroll_width:owned.scrollWidth,mounted:root.querySelectorAll('.beautiful_inbox_item').length};")
+        return self.native.evaluate(VISIBLE_SOURCE + """
+const root = app.workspace.activeLeaf.view.containerEl;
+const owned = root.querySelector('.beautiful_inbox');
+const c = root.querySelector('.beautiful_inbox_canvas');
+const card = root.querySelector('.beautiful_inbox_item');
+const s = getComputedStyle(c);
+const r = c.getBoundingClientRect();
+
+return {
+    theme: document.body.className,
+    background: s.backgroundColor,
+    primary: s.getPropertyValue('--background-primary').trim(),
+    font: s.fontFamily,
+    card_background: card ? getComputedStyle(card).backgroundColor : null,
+    canvas: {
+        width: r.width,
+        height: r.height
+    },
+    root_width: owned.clientWidth,
+    root_scroll_width: owned.scrollWidth,
+    mounted: root.querySelectorAll('.beautiful_inbox_item').length
+};
+""")
 
     def overview_snapshot(self):
-        return self.native.evaluate(VISIBLE_SOURCE + "const c=app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_overview');if(!c||c.hidden)throw Error('Canvas overview not visible');const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let hash=2166136261,opaque=0;for(let i=0;i<data.length;i+=388){if(data[i+3])opaque++;for(let k=0;k<4;k++)hash=Math.imul(hash^data[i+k],16777619);}return {hash:hash>>>0,opaque_samples:opaque,width:c.width,height:c.height};")
+        return self.native.evaluate(VISIBLE_SOURCE + """
+const c = app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_overview');
+
+if (!c || c.hidden) {
+    throw Error('Canvas overview not visible');
+}
+
+const data = c.getContext('2d').getImageData(
+    0,
+    0,
+    c.width,
+    c.height
+).data;
+let hash = 2166136261;
+let opaque = 0;
+
+for (let i = 0; i < data.length; i += 388) {
+    if (data[i + 3]) {
+        opaque++;
+    }
+
+    for (let k = 0; k < 4; k++) {
+        hash = Math.imul(
+            hash ^ data[i + k],
+            16777619
+        );
+    }
+}
+
+return {
+    hash: hash >>> 0,
+    opaque_samples: opaque,
+    width: c.width,
+    height: c.height
+};
+""")
 
     def narrow(self):
         original = self.native.evaluate("const w=window.electron.remote.getCurrentWindow();return {bounds:w.getBounds(),maximized:w.isMaximized(),fullscreen:w.isFullScreen()};")
