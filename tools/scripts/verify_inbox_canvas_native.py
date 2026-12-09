@@ -17,17 +17,52 @@ import unittest
 from native_windows import MOUNTED_VAULT, NativeVault, WINDOWS_VAULT, parse_result, validate_vault_path
 
 SNAPSHOT_SOURCE = r"""
-const root=app.workspace.activeLeaf?.view?.containerEl;
-const doc=root?.ownerDocument;
-if(root&&doc!==document)throw Error('Active leaf uses another WebContents; transport refused');
-const canvas=root?.querySelector('.beautiful_inbox_canvas');
-if(!canvas)return null;
-const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
-const cards=[...canvas.querySelectorAll('.beautiful_inbox_item[data-item-id]')].map(e=>({
-id:e.dataset.itemId,title:e.querySelector('.beautiful_inbox_item_title')?.textContent,frame:{x:parseFloat(e.style.left),y:parseFloat(e.style.top),width:parseFloat(e.style.width),height:parseFloat(e.style.height)},
-rect:rect(e),move:rect(e.querySelector('[data-canvas-handle=move]')),resize:rect(e.querySelector('[data-canvas-handle=resize]'))}));
-return {cards,viewport:rect(canvas),transform:canvas.querySelector('.beautiful_inbox_canvas_world').style.transform,
-guides:canvas.querySelectorAll('.beautiful_inbox_alignment_guide').length,visible:doc.visibilityState,focused:doc.hasFocus()};
+const root = app.workspace.activeLeaf?.view?.containerEl;
+const doc = root?.ownerDocument;
+
+if (root && doc !== document) {
+    throw Error('Active leaf uses another WebContents; transport refused');
+}
+
+const canvas = root?.querySelector('.beautiful_inbox_canvas');
+
+if (!canvas) {
+    return null;
+}
+
+const rect = e => {
+    const r = e.getBoundingClientRect();
+
+    return {
+        x: r.x,
+        y: r.y,
+        width: r.width,
+        height: r.height
+    };
+};
+
+const cards = [...canvas.querySelectorAll('.beautiful_inbox_item[data-item-id]')].map(e => ({
+    id: e.dataset.itemId,
+    title: e.querySelector('.beautiful_inbox_item_title')?.textContent,
+    frame: {
+        x: parseFloat(e.style.left),
+        y: parseFloat(e.style.top),
+        width: parseFloat(e.style.width),
+        height: parseFloat(e.style.height)
+    },
+    rect: rect(e),
+    move: rect(e.querySelector('[data-canvas-handle=move]')),
+    resize: rect(e.querySelector('[data-canvas-handle=resize]'))
+}));
+
+return {
+    cards,
+    viewport: rect(canvas),
+    transform: canvas.querySelector('.beautiful_inbox_canvas_world').style.transform,
+    guides: canvas.querySelectorAll('.beautiful_inbox_alignment_guide').length,
+    visible: doc.visibilityState,
+    focused: doc.hasFocus()
+};
 """
 
 def center(rectangle):
@@ -810,7 +845,29 @@ class CanvasVerification:
         )
 
         self.menu_action("Fit selected captures")
-        blank = self.native.evaluate("const root=app.workspace.activeLeaf.view.containerEl,c=root.querySelector('.beautiful_inbox_canvas'),doc=root.ownerDocument,r=c.getBoundingClientRect();for(let y=r.bottom-25;y>r.top+25;y-=24)for(let x=r.right-25;x>r.left+25;x-=24){const e=doc.elementFromPoint(x,y);if(e===c||e?.classList.contains('beautiful_inbox_canvas_world'))return {x,y};}throw Error('No blank canvas point');")
+
+        blank = self.native.evaluate("""
+const root = app.workspace.activeLeaf.view.containerEl;
+const c = root.querySelector('.beautiful_inbox_canvas');
+const doc = root.ownerDocument;
+const r = c.getBoundingClientRect();
+
+for (let y = r.bottom - 25; y > r.top + 25; y -= 24) {
+    for (let x = r.right - 25; x > r.left + 25; x -= 24) {
+        const e = doc.elementFromPoint(
+            x,
+            y
+        );
+
+        if (e === c || e?.classList.contains('beautiful_inbox_canvas_world')) {
+            return {x, y};
+        }
+    }
+}
+
+throw Error('No blank canvas point');
+""")
+
         before_pan = self.snapshot()["transform"]
 
         self.drag(
