@@ -172,7 +172,10 @@ $target_thread = [BeautifulCanvasWindow]::GetWindowThreadProcessId(
 )
 $attached = [System.Collections.Generic.List[uint32]]::new()
 try {
-    foreach ($thread in @($foreground_thread, $target_thread) | Select-Object -Unique) {
+    foreach ($thread in @(
+        $foreground_thread,
+        $target_thread
+    ) | Select-Object -Unique) {
         if ($thread -ne 0 -and $thread -ne $current_thread) {
             if ([BeautifulCanvasWindow]::AttachThreadInput(
                 $current_thread,
@@ -185,7 +188,10 @@ try {
     }
     [void][BeautifulCanvasWindow]::SetForegroundWindow($target)
     $foreground = [BeautifulCanvasWindow]::GetForegroundWindow()
-    if ($foreground -ne $target -and [BeautifulCanvasWindow]::GetAncestor($foreground, 3) -ne $target) {
+    if ($foreground -ne $target -and [BeautifulCanvasWindow]::GetAncestor(
+        $foreground,
+        3
+    ) -ne $target) {
         throw 'Could not foreground Obsidian_Tests.'
     }
 } finally {
@@ -208,7 +214,10 @@ $foreground = [BeautifulCanvasWindow]::GetForegroundWindow()
     target_handle = $target.ToInt64()
     title = $target_title.ToString()
     foreground_handle = $foreground.ToInt64()
-    foreground = ($foreground -eq $target -or [BeautifulCanvasWindow]::GetAncestor($foreground, 3) -eq $target)
+    foreground = ($foreground -eq $target -or [BeautifulCanvasWindow]::GetAncestor(
+        $foreground,
+        3
+    ) -eq $target)
     visible = [BeautifulCanvasWindow]::IsWindowVisible($target)
 } | ConvertTo-Json -Compress
 """
