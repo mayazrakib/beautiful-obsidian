@@ -127,7 +127,18 @@ export function load_settings(value: unknown): InboxSettings {
         }
     }
 
-    for (const key of ["should_show_previews", "should_show_metadata", "should_show_capture", "should_save_uri_automatically", "should_open_after_capture", "should_clear_after_capture", "is_audio_enabled", "should_restore_due", "should_snap_cards", "should_show_grid"] as const) {
+    for (const key of [
+        "should_show_previews",
+        "should_show_metadata",
+        "should_show_capture",
+        "should_save_uri_automatically",
+        "should_open_after_capture",
+        "should_clear_after_capture",
+        "is_audio_enabled",
+        "should_restore_due",
+        "should_snap_cards",
+        "should_show_grid"
+    ] as const) {
         if (typeof input[key] === "boolean") {
             settings[key] = input[key];
         }
