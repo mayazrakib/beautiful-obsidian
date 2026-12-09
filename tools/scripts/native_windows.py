@@ -13,6 +13,7 @@ MOUNTED_VAULT = Path("/mnt/c/Users/Mayaz/OneDrive/Tests/Obsidian_Tests")
 MAX_EVAL_CHARACTERS = 3500
 RESULT_MARKER = "BEAUTIFUL_CANVAS_RESULT:"
 DEFAULT_CLI = "/mnt/c/Users/Mayaz/AppData/Local/Programs/Obsidian/Obsidian.com"
+
 VISIBLE_SOURCE = """
 const bw = window.electron.remote.getCurrentWindow();
 
@@ -32,6 +33,7 @@ for (let deadline = Date.now() + 1500; document.visibilityState !== 'visible' ||
     ));
 }
 """
+
 SETTLE_SOURCE = """
 for (let i = 0; i < 2; i++)
     await new Promise((
