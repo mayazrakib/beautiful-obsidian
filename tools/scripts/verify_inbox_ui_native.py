@@ -28,12 +28,15 @@ class NativeUiVerification(CanvasVerification):
             "Runtime.enable",
             {}
         )
+
         rectangle = self.native.evaluate("const e=document.querySelector('.side-dock-ribbon-action[aria-label=Inbox]');if(!e)throw Error('Native Inbox ribbon button missing');const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};")
         self.click(center(rectangle))
+
         self.wait_for(
             lambda: self.native.evaluate("return app.workspace.activeLeaf.getViewState().type==='bases'&&Boolean(app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_canvas'));"),
             "Inbox ribbon navigation"
         )
+
         self.check(
             "Native Inbox ribbon opens the dedicated Base tab",
             True
@@ -107,23 +110,29 @@ class NativeUiVerification(CanvasVerification):
         self.click(center(rectangle))
         self.button("Actions for selected captures")
         self.click(center(self.wait_menu("Mark processed")))
+
         self.wait_for(
             lambda: self.fixture(item_id)["item"]["status"] == "processed",
             "processed capture"
         )
+
         self.check(
             "Native selected action processes capture",
             True
         )
+
         self.menu_action("Undo last Inbox operation")
+
         self.wait_for(
             lambda: self.fixture(item_id)["item"]["status"] == "unprocessed",
             "undo process"
         )
+
         self.check(
             "Native Undo restores capture status",
             True
         )
+
         self.verify_defer_and_open(
             item_id,
             title
@@ -142,30 +151,38 @@ class NativeUiVerification(CanvasVerification):
 
         self.button("Actions for selected captures")
         self.click(center(self.wait_menu("Defer")))
+
         self.button(
             "Defer",
             modal=True
         )
+
         self.wait_for(
             lambda: self.fixture(item_id)["item"]["status"] == "deferred",
             "deferred capture"
         )
+
         self.check(
             "Native Defer stores a future review time",
             bool(self.fixture(item_id)["item"].get("review_at"))
         )
+
         self.menu_action("Undo last Inbox operation")
+
         self.wait_for(
             lambda: self.fixture(item_id)["item"]["status"] == "unprocessed",
             "undo defer"
         )
+
         self.check(
             "Native Undo reverses deferral",
             True
         )
+
         self.button(title)
         self.button("Open note")
         state = self.native.evaluate("return app.workspace.activeLeaf.getViewState();")
+
         self.check(
             "Open note navigates to captured Markdown",
             state.get("type") == "markdown" and state.get(
@@ -173,16 +190,19 @@ class NativeUiVerification(CanvasVerification):
                 {}
             ).get("file") == self.fixture(item_id)["item"]["path"]
         )
+
         self.open_inbox()
         self.search("")
         self.clear_selection()
 
     def workflows(self):
         self.native.guard()
+
         self.native.cdp(
             "Runtime.enable",
             {}
         )
+
         self.open_inbox()
         original_draft = self.native.evaluate(f"return app.loadLocalStorage({json.dumps(DRAFT_KEY)})??null;")
         title = "Native UI verification " + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -191,120 +211,155 @@ class NativeUiVerification(CanvasVerification):
 
         try:
             self.button("Capture")
+
             self.type_field(
                 "Capture title",
                 title
             )
+
             self.type_field(
                 "Capture details",
                 details
             )
+
             self.type_field(
                 "Capture tags",
                 "test native-ui"
             )
+
             self.native.key("Escape")
             self.button("Capture")
+
             self.check(
                 "Capture draft survives modal close and reopen",
                 self.field_value("Capture title") == title and self.field_value("Capture details") == details
             )
+
             self.native.key(
                 "Enter",
                 modifiers=2
             )
+
             fixture = self.wait_for(
                 lambda: self.find_fixture(title),
                 "captured fixture"
             )
+
             item_id = fixture["id"]
             self.report["fixture_id"] = item_id
+
             self.check(
                 "Keyboard capture persists the complete body",
                 self.fixture(item_id)["body"].strip() == details
             )
+
             self.search(title)
+
             self.wait_for(
                 lambda: self.card(item_id),
                 "captured fixture card"
             )
+
             self.button(title)
+
             self.wait_for(
                 lambda: self.field_value("Item title") == title,
                 "item inspector"
             )
+
             self.type_field(
                 "Item details",
                 details + "\n\nInspector draft."
             )
+
             self.button("Close details")
             self.button(title)
+
             self.check(
                 "Inspector draft survives close and reopen",
                 self.field_value("Item details") == details + "\n\nInspector draft."
             )
+
             self.button("Save changes")
+
             self.wait_for(
                 lambda: "Inspector draft." in self.fixture(item_id)["body"],
                 "inspector save"
             )
+
             self.check(
                 "Inspector save persists changes",
                 "Inspector draft." in self.fixture(item_id)["body"]
             )
+
             self.native.evaluate("const e=app.workspace.activeLeaf.view.containerEl.querySelector('select[aria-label=\"Item status\"]');e.focus();return true;")
             self.native.key("Home")
             self.native.key("ArrowDown")
             self.native.key("ArrowDown")
             self.native.key("Tab")
             self.button("Save changes")
+
             self.wait_for(
                 lambda: self.fixture(item_id)["item"]["status"] == "processed",
                 "processed status"
             )
+
             self.check(
                 "Native status dropdown processes a capture",
                 self.fixture(item_id)["item"]["status"] == "processed"
             )
+
             self.menu_action("Undo last Inbox operation")
+
             self.wait_for(
                 lambda: self.fixture(item_id)["item"]["status"] == "unprocessed",
                 "undo process"
             )
+
             self.check(
                 "Native Undo restores capture status",
                 self.fixture(item_id)["item"]["status"] == "unprocessed"
             )
+
             self.button("Close details")
+
             self.wait_for(
                 lambda: self.card(item_id),
                 "restored fixture card"
             )
+
             checkbox = self.native.evaluate(f"const e=app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_item[data-item-id=\"{item_id}\"] input[type=checkbox]');const r=e.getBoundingClientRect();return {{x:r.x,y:r.y,width:r.width,height:r.height}};")
             self.click(center(checkbox))
             self.button("Actions for selected captures")
             menu = self.native.evaluate("const e=[...document.querySelectorAll('.menu-item')].find(e=>/^Defer/.test(e.textContent.trim()));if(!e)throw Error('Defer action missing');const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};")
             self.click(center(menu))
+
             self.button(
                 "Defer",
                 modal=True
             )
+
             self.wait_for(
                 lambda: self.fixture(item_id)["item"]["status"] == "deferred",
                 "deferred capture"
             )
+
             self.check(
                 "Native Defer stores a future review time",
                 bool(self.fixture(item_id)["item"].get("review_at"))
             )
+
             self.menu_action("Undo last Inbox operation")
+
             self.wait_for(
                 lambda: self.fixture(item_id)["item"]["status"] == "unprocessed",
                 "undo defer"
             )
+
             self.button(title)
             self.button("Open note")
             opened = self.native.evaluate("return app.workspace.activeLeaf.getViewState();")
+
             self.check(
                 "Open note navigates to the captured Markdown file",
                 opened.get("type") == "markdown" and opened.get(
@@ -313,6 +368,7 @@ class NativeUiVerification(CanvasVerification):
                 ).get("file") == fixture["path"],
                 opened
             )
+
             self.open_inbox()
             self.search("")
             self.clear_selection()
@@ -332,6 +388,7 @@ class NativeUiVerification(CanvasVerification):
         value = "moonstone" if scheme == "light" else "obsidian"
         self.native.evaluate(VISIBLE_SOURCE + f"app.changeTheme({json.dumps(value)});" + SETTLE_SOURCE + "return true;")
         self.report["color_scheme_setup"] = "Scoped native app.changeTheme, the installed Appearance control's handler; core Settings UI selectors were not tested."
+
         self.wait_for(
             lambda: self.native.evaluate(f"return document.body.classList.contains('theme-{scheme}');"),
             scheme + " theme"
@@ -355,16 +412,19 @@ class NativeUiVerification(CanvasVerification):
             self.native.evaluate(VISIBLE_SOURCE + "const w=window.electron.remote.getCurrentWindow();if(w.isMaximized())w.unmaximize();w.setBounds({...w.getBounds(),width:680,height:900});" + SETTLE_SOURCE + "return true;")
             snapshot = self.visual_snapshot()
             self.report["narrow"] = snapshot
+
             self.check(
                 "Narrow desktop pane contains the Beautiful UI",
                 snapshot["root_scroll_width"] <= snapshot["root_width"] + 2 and snapshot["canvas"]["width"] > 100,
                 snapshot
             )
+
             self.report["screenshots"].append(self.native.screenshot("ui-narrow-default-dark.png"))
         finally:
             self.native.evaluate("const w=window.electron.remote.getCurrentWindow();w.setBounds(" + json.dumps(original["bounds"]) + ");" + ("w.maximize();" if original["maximized"] else "") + SETTLE_SOURCE + "return true;")
             restored = self.native.evaluate("const w=window.electron.remote.getCurrentWindow();return {bounds:w.getBounds(),maximized:w.isMaximized()};")
             self.report["window_restore"] = {"original": original, "restored": restored}
+
             self.check(
                 "Original test-window geometry restored",
                 restored["bounds"] == original["bounds"] and restored["maximized"] == original["maximized"]
@@ -397,6 +457,7 @@ class NativeUiVerification(CanvasVerification):
                     "theme:set",
                     "name=" + theme
                 )
+
                 self.wait_for(
                     lambda: self.native.evaluate(f"return app.customCss.theme==={json.dumps(theme)};"),
                     "community theme activation"
@@ -411,21 +472,25 @@ class NativeUiVerification(CanvasVerification):
 
                     if not theme:
                         overview = self.overview_snapshot()
+
                         self.check(
                             "Live " + scheme + " theme repaints the Canvas2D overview",
                             overview["opaque_samples"] > 0 and overview["hash"] != before_overview["hash"],
                             {"before": before_overview, "after": overview}
                         )
+
                         self.report["screenshots"].append(self.native.screenshot("ui-overview-default-" + scheme + ".png"))
                         self.menu_action("Reset camera")
 
                     snapshot = self.visual_snapshot()
                     self.report["themes"].append({"name": theme or "Default", "scheme": scheme, **snapshot})
+
                     self.check(
                         (theme or "Default") + " " + scheme + " has a usable canvas",
                         snapshot["canvas"]["width"] > 100 and snapshot["canvas"]["height"] > 100 and snapshot["root_scroll_width"] <= snapshot["root_width"] + 2,
                         snapshot
                     )
+
                     self.report["screenshots"].append(self.native.screenshot("ui-" + (theme.lower() or "default") + "-" + scheme + ".png"))
 
                     if not theme and scheme == "light":
@@ -435,26 +500,33 @@ class NativeUiVerification(CanvasVerification):
                 self.menu_action("Reset camera")
 
             self.report["retained_test_themes"] = ["Minimal", "Catppuccin"]
+
             self.native.command(
                 "theme:set",
                 "name="
             )
+
             self.color_scheme("dark")
             self.narrow()
             self.report["passed"] = True
         finally:
             self.native.key("Escape")
+
             self.native.command(
                 "theme:set",
                 "name=" + original["community"]
             )
+
             self.native.evaluate(f"app.changeTheme({json.dumps(original['base'])});return true;")
+
             self.wait_for(
                 lambda: self.native.evaluate(f"return app.vault.getConfig('theme')==={json.dumps(original['base'])}&&app.customCss.theme==={json.dumps(original['community'])};"),
                 "original appearance restoration"
             )
+
             self.native.evaluate(f"await app.vault.adapter.write('.obsidian/appearance.json',{json.dumps(original_file)});return true;")
             self.report["appearance_file_restored"] = appearance_path.read_text(encoding="utf-8") == original_file
+
             self.check(
                 "Original appearance file restored",
                 self.report["appearance_file_restored"]
@@ -463,11 +535,13 @@ class NativeUiVerification(CanvasVerification):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli")
+
     parser.add_argument(
         "--mode",
         choices=("workflows", "appearance"),
         default="workflows"
     )
+
     arguments = parser.parse_args()
     native = NativeVault(arguments.cli)
     native.guard()
@@ -493,6 +567,7 @@ def main():
         folder = MOUNTED_VAULT / ".obsidian" / "beautiful-inbox-evidence"
         folder.mkdir(exist_ok=True)
         path = folder / ("ui-" + arguments.mode + ".json")
+
         path.write_text(
             json.dumps(
                 verification.report,

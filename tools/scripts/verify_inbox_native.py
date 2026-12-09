@@ -404,6 +404,7 @@ def create_chunk_command(
     run_id
 ):
     acknowledgement = f"BEAUTIFUL_CHUNK:{run_id}:{index}"
+
     code = (
         "(()=>{"
         + create_eval_guard()
@@ -545,12 +546,16 @@ def run_benchmark(arguments):
         "minimum_items": arguments.minimum_items,
         "run_id": arguments.run_id
     }
+
     executable = resolve_cli(arguments.cli)
+
     state_key = "__beautiful_inbox_benchmark_" + arguments.run_id.replace(
         "-",
         "_"
     )
+
     options["state_key"] = state_key
+
     source = RENDERER_SOURCE.replace(
         "__OPTIONS__",
         json.dumps(
@@ -558,15 +563,19 @@ def run_benchmark(arguments):
             ensure_ascii=True
         )
     )
+
     state_key_json = json.dumps(state_key)
     run_id_json = json.dumps(arguments.run_id)
+
     chunk_commands = create_source_chunks(
         source,
         state_key,
         arguments.run_id
     )
+
     initialization_ack = f"BEAUTIFUL_INIT:{arguments.run_id}"
     cleanup_ack = f"BEAUTIFUL_CLEAN:{arguments.run_id}"
+
     initialization_code = (
         "(()=>{"
         + create_eval_guard()
@@ -576,6 +585,7 @@ def run_benchmark(arguments):
         + f"return {json.dumps(initialization_ack)};"
         + "})()"
     )
+
     cleanup_code = (
         "(()=>{"
         + create_eval_guard()
@@ -584,6 +594,7 @@ def run_benchmark(arguments):
         + f"return {json.dumps(cleanup_ack)};"
         + "})()"
     )
+
     final_code = (
         "(async()=>{"
         + create_eval_guard()
@@ -595,8 +606,10 @@ def run_benchmark(arguments):
         + "return await (0,eval)(source);"
         + "}finally{delete window[key];}})()"
     )
+
     report = None
     cleanup_failure = None
+
     version = execute_cli(
         executable,
         arguments.vault,
@@ -623,6 +636,7 @@ def run_benchmark(arguments):
         from native_windows import focus_test_vault
 
         focus_result = focus_test_vault()
+
         process = execute_cli(
             executable,
             arguments.vault,
@@ -630,16 +644,19 @@ def run_benchmark(arguments):
             arguments.timeout_seconds,
             final_code
         )
+
         report = parse_report(process.stdout)
         report["foreground_intervention"] = focus_result
         report["cli_exit_code"] = process.returncode
         report["transport_wall_time_excluded"] = True
+
         report["transport"] = {
             "source_chunks": len(chunk_commands),
             "maximum_eval_argument_characters": max(len("code=" + code) for code, _ in chunk_commands),
             "source_characters": len(source),
             "source_delivery": "guarded indexed assignments with acknowledgements"
         }
+
         report["cli_version"] = version.stdout.strip() if version.returncode == 0 else None
 
         if not report.get(
@@ -693,34 +710,41 @@ def run_benchmark(arguments):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+
     parser.add_argument(
         "--vault",
         default=TEST_VAULT_NAME
     )
+
     parser.add_argument(
         "--cli",
         help="Path to the official native Obsidian CLI executable."
     )
+
     parser.add_argument(
         "--output",
         type=Path,
         help="Create a new JSON report file without overwriting an existing file."
     )
+
     parser.add_argument(
         "--samples",
         type=int,
         default=30
     )
+
     parser.add_argument(
         "--minimum-items",
         type=int,
         default=10000
     )
+
     parser.add_argument(
         "--timeout-seconds",
         type=int,
         default=30
     )
+
     arguments = parser.parse_args()
     arguments.run_id = str(uuid.uuid4())
 
@@ -779,6 +803,7 @@ def main():
         except OSError as error:
             report["passed"] = False
             report["errors"].append({"type": "report output", "message": str(error)})
+
             serialized = json.dumps(
                 report,
                 indent=4,

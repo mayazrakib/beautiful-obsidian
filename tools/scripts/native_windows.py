@@ -74,6 +74,7 @@ $foreground = [BeautifulCanvasWindow]::GetForegroundWindow()
 
 def focus_test_vault():
     """Focus only the named vault. Call in the same blocking process as input."""
+
     completed = subprocess.run(
         ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", FOREGROUND_SOURCE],
         capture_output=True,
@@ -161,6 +162,7 @@ class NativeVault:
             "vault",
             "info=path"
         )
+
         paths = [line.strip().removeprefix("=> ") for line in output.splitlines() if "Obsidian_Tests" in line]
 
         if len(paths) != 1:
@@ -249,10 +251,12 @@ class NativeVault:
     ):
         parameters = {"key": key, "code": code or key, "modifiers": modifiers}
         virtual_codes = {"Enter": 13, "Escape": 27, "Tab": 9, "Backspace": 8, "Home": 36, "End": 35, "ArrowLeft": 37, "ArrowUp": 38, "ArrowRight": 39, "ArrowDown": 40}
+
         virtual_code = virtual_codes.get(
             key,
             ord(key.upper()) if len(key) == 1 else 0
         )
+
         parameters.update({"windowsVirtualKeyCode": virtual_code, "nativeVirtualKeyCode": virtual_code})
         commands = {"commands": ["selectAll"]} if key.lower() == "a" and modifiers & 2 else {}
         source = VISIBLE_SOURCE + "const d=window.electron.remote.getCurrentWebContents().debugger;await d.sendCommand('Input.dispatchKeyEvent'," + json.dumps({"type": "keyDown", **parameters, **commands}) + ");await d.sendCommand('Input.dispatchKeyEvent'," + json.dumps({"type": "keyUp", **parameters}) + ");" + SETTLE_SOURCE + "return true;"
@@ -263,6 +267,7 @@ class NativeVault:
             "Input.dispatchTouchEvent",
             {"type": "touchCancel", "touchPoints": []}
         )
+
         self.mouse(
             "mouseReleased",
             0,
@@ -281,6 +286,7 @@ class NativeVault:
         name
     ):
         path = WINDOWS_VAULT + "\\.obsidian\\beautiful-inbox-evidence\\" + name
+
         self.command(
             "dev:screenshot",
             "path=" + path
@@ -301,7 +307,9 @@ class NativeVault:
             delta,
             canvas_only=steps > 0
         )
+
         options = json.dumps({"start": start, "delta": delta, "modifiers": modifiers, "cancel": cancel, "steps": steps})
+
         source = r"""
 const o=OPTIONS,remote=window.electron?.remote;
 if(app.workspace.activeLeaf.view.containerEl.ownerDocument!==document)throw Error('Active leaf uses another WebContents; transport refused');
@@ -334,6 +342,7 @@ finally{try{await send('touchCancel');}catch(e){if(!String(e).includes('Must sen
             (0, 0),
             canvas_only=False
         )
+
         source = r"""
 VISIBLE
 const [x,y]=POINT,debug=window.electron.remote.getCurrentWebContents().debugger;
@@ -363,6 +372,7 @@ finally{if(down)await debug.sendCommand('Input.dispatchMouseEvent',{type:'mouseR
             point,
             (0, 0)
         )
+
         parameters = {"type": "mouseWheel", "x": point[0], "y": point[1], "deltaX": 0, "deltaY": delta_y, "modifiers": modifiers}
 
         return self.evaluate(VISIBLE_SOURCE + "await window.electron.remote.getCurrentWebContents().debugger.sendCommand('Input.dispatchMouseEvent'," + json.dumps(parameters) + ");" + SETTLE_SOURCE + "return true;")
@@ -402,6 +412,7 @@ SETTLE return result;
         canvas_only=True
     ):
         options = json.dumps({"start": start, "delta": delta, "canvas_only": canvas_only})
+
         source = r"""
 const o=OPTIONS,root=app.workspace.activeLeaf.view.containerEl,doc=root.ownerDocument;
 if(doc!==document)throw Error('Active leaf uses another WebContents; transport refused');
@@ -427,6 +438,7 @@ return true;
         modal=True
     ):
         options = json.dumps({"label": label, "text": str(text), "modal": modal})
+
         source = r"""
 const o=OPTIONS,doc=app.workspace.activeLeaf.view.containerEl.ownerDocument;
 if(doc!==document)throw Error('Active leaf uses another WebContents; transport refused');
@@ -466,7 +478,9 @@ finally{e.removeEventListener('input',listen);}
             start,
             delta
         )
+
         options = json.dumps({"start": start, "delta": delta, "steps": steps, "pointer_type": pointer_type})
+
         source = r"""
 const o=OPTIONS,debug=window.electron.remote.getCurrentWebContents().debugger;
 const result={raf_intervals_ms:[],pointer_intervals_ms:[],input_to_next_frame_ms:[],input_to_second_frame_ms:[],received_first_ms:[],received_second_ms:[],dispatch_delay_ms:[],cdp_command_ms:[],long_tasks:[],trusted_moves:0,mounted_max:0,phases:{}};
@@ -492,6 +506,7 @@ finally{active=false;cancelAnimationFrame(frame_id);for(const id of pending)canc
     "VISIBLE",
     VISIBLE_SOURCE
 )
+
         transport_names = {
             "raf_intervals_ms": "raf",
             "pointer_intervals_ms": "pointer",

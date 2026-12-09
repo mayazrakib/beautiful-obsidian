@@ -30,6 +30,7 @@ def create_vault(
         parents=True,
         exist_ok=True
     )
+
     write_new(
         vault_path / ".obsidian/app.json",
         json.dumps(
@@ -37,6 +38,7 @@ def create_vault(
             indent=4
         ) + "\n"
     )
+
     write_new(
         vault_path / ".obsidian/core-plugins.json",
         json.dumps(
@@ -44,28 +46,35 @@ def create_vault(
             indent=4
         ) + "\n"
     )
+
     write_new(
         vault_path / ".obsidian/community-plugins.json",
         "[]\n"
     )
+
     write_new(
         vault_path / "Welcome.md",
         "# Beautiful Inbox test vault\n\nThis isolated vault contains synthetic data for native verification.\n\nSee [[Meeting notes]] and [[Reference]].\n"
     )
+
     write_new(
         vault_path / "Meeting notes.md",
         "# Meeting notes\n\nA sample selection to capture with its source note.\n\n- Discuss the next release.\n- Review the design gallery.\n"
     )
+
     write_new(
         vault_path / "Reference.md",
         "# Reference\n\nA reference note that must remain intact when captured into Inbox.\n"
     )
+
     attachments = vault_path / "Attachments"
     attachments.mkdir(exist_ok=True)
+
     write_new(
         attachments / "sample.svg",
         '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#6b8e9f"/><text x="30" y="95" fill="white" font-size="24">Inbox test attachment</text></svg>\n'
     )
+
     audio_path = attachments / "sample.wav"
 
     if not audio_path.exists():
@@ -90,12 +99,15 @@ def create_vault(
             "+00:00",
             "Z"
         )
+
         item_id = str(uuid.uuid5(
             uuid.NAMESPACE_URL,
             f"beautiful-inbox-test-{index}"
         ))
+
         kind = ["text", "link", "note", "image", "audio", "email"][index % 6]
         status = "unprocessed" if index % 10 < 8 else "processed" if index % 10 == 8 else "archived"
+
         frontmatter = {
             "beautiful_inbox": True,
             "schema_version": 1,
@@ -109,6 +121,7 @@ def create_vault(
             "tags": ["test", "work" if index % 2 else "personal"],
             "inbox_preview": "Synthetic capture for search, grouping, and performance verification."
         }
+
         body = "A synthetic capture with enough text to exercise previews and truncation. " * 4
 
         if kind == "link":
@@ -131,6 +144,7 @@ def create_vault(
             value,
             ensure_ascii=False
         )}" for key, value in frontmatter.items()) + "\n---\n\n" + body + "\n"
+
         write_new(
             vault_path / f"Beautiful/Inbox/Items/Fixture {index:05d}.md",
             serialized
@@ -140,16 +154,19 @@ def create_vault(
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+
     parser.add_argument(
         "--path",
         type=Path,
         required=True
     )
+
     parser.add_argument(
         "--count",
         type=int,
         default=100
     )
+
     arguments = parser.parse_args()
 
     if not 0 <= arguments.count <= 10000:

@@ -75,6 +75,7 @@ def parse_persisted_frame(
 ):
     """Read only the four numeric properties in stringifyYaml's UUID card map."""
     pattern = r"(?m)^(\s*)[\"']?" + re.escape(item_id) + r"[\"']?:\s*$"
+
     match = re.search(
         pattern,
         content
@@ -207,6 +208,7 @@ class CanvasVerification:
         native
     ):
         self.native = native
+
         self.report = {
             "kind": "native Electron canvas interaction verification",
             "started_at": datetime.now(timezone.utc).isoformat(),
@@ -217,6 +219,7 @@ class CanvasVerification:
             "pointer_transport": "Native CDP touch pointer input; mouse motion is not blocked.",
             "limits": ["No physical microphone or live OAuth test.", "Community themes and mobile require separate acceptance."]
         }
+
         self.last_pointer = (0, 0)
 
     def check(
@@ -226,6 +229,7 @@ class CanvasVerification:
         evidence=None
     ):
         self.report["checks"].append({"name": name, "passed": bool(condition), "evidence": evidence})
+
         print(
             ("PASS " if condition else "FAIL ") + name,
             flush=True
@@ -356,10 +360,12 @@ class CanvasVerification:
         self.click(center(rectangle))
         menu = self.wait_menu("Position and size")
         self.click(center(menu))
+
         self.wait_for(
             lambda: self.native.evaluate("return document.querySelector('.modal input[aria-label=x]')?.getBoundingClientRect().width>0;"),
             "numeric modal fields"
         )
+
         entered = self.native.input_fields(frame)
 
         for key, value in frame.items():
@@ -374,10 +380,12 @@ class CanvasVerification:
 
         button = self.native.evaluate("const e=[...document.querySelectorAll('.modal button')].find(e=>e.textContent==='Apply');if(!e)throw Error('Apply missing');const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};")
         self.click(center(button))
+
         self.wait_for(
             lambda: self.native.evaluate("return !document.querySelector('.modal input[aria-label=x]');"),
             "numeric modal close"
         )
+
         self.wait_for(
             lambda: frame_matches(
                 self.card(item_id)["frame"],
@@ -403,6 +411,7 @@ class CanvasVerification:
         self.click(center(rectangle))
         menu = self.wait_menu(label)
         self.click(center(menu))
+
         self.wait_for(
             lambda: self.native.evaluate("return ![...document.querySelectorAll('.menu-item')].some(e=>e.getBoundingClientRect().width>0);"),
             "menu close"
@@ -421,36 +430,47 @@ class CanvasVerification:
             center(card[handle]),
             delta
         )
+
         started = time.perf_counter()
+
         metrics = self.native.stream_pointer(
             center(card[handle]),
             delta,
             pointer_type=pointer_type
         )
+
         metrics["pointer_type"] = pointer_type
         metrics["delta_screen_pixels"] = delta
         metrics["cli_round_trip_ms"] = (time.perf_counter() - started) * 1000
+
         metrics["summaries"] = {key: summarize_timings(value) for key, value in metrics.items() if key.endswith("_ms") and isinstance(
             value,
             list
         )}
+
         metrics["interpretation"] = "Trusted native CDP pointer input paced by renderer rAF. Command timing includes debugger transport. First/second-frame callbacks bracket an intervening renderer paint opportunity; neither proves compositor presentation. CLI round trip covers the complete stream, not each move."
+
         self.report.setdefault(
             "gesture_streams",
             {}
         )[name] = metrics
+
         metrics["final_frame"] = self.card(card["id"])["frame"]
+
         metrics["geometry_changed"] = not frame_matches(
             card["frame"],
             metrics["final_frame"]
         )
+
         metrics["functional_passed"] = not metrics.get("error") and metrics["trusted_moves"] >= 60 and len(metrics["raf_intervals_ms"]) >= 60 and metrics["geometry_changed"]
         budgets = {"raf_intervals_ms": 20, "input_to_next_frame_ms": 25, "input_to_second_frame_ms": 42}
         metrics["smoothness_budgets_p95_ms"] = budgets
+
         metrics["smoothness_passed"] = metrics["functional_passed"] and all(metrics["summaries"][key].get(
             "p95_ms",
             math.inf
         ) <= limit for key, limit in budgets.items()) and not any(entry["duration"] > 50 for entry in metrics["long_tasks"])
+
         metrics["long_tasks_by_phase"] = classify_long_tasks(
             metrics["long_tasks"],
             metrics.get(
@@ -458,12 +478,15 @@ class CanvasVerification:
                 {}
             )
         )
+
         motion_budgets = {"raf_intervals_ms": 20, "received_first_ms": 25, "received_second_ms": 42}
         metrics["renderer_motion_budgets_p95_ms"] = motion_budgets
+
         metrics["renderer_motion_passed"] = metrics["functional_passed"] and all(metrics["summaries"][key].get(
             "p95_ms",
             math.inf
         ) <= limit for key, limit in motion_budgets.items()) and not any(task["duration"] > 50 and task["phase"] in ("drag", "drag_to_drop_boundary") for task in metrics["long_tasks_by_phase"])
+
         self.report.setdefault(
             "gesture_streams",
             {}
@@ -487,6 +510,7 @@ class CanvasVerification:
         text
     ):
         original = self.native.evaluate("const e=app.workspace.activeLeaf.view.containerEl.querySelector('input[aria-label=\"Search Inbox\"]');e.focus();return e.value;")
+
         self.native.input_text(
             "Search Inbox",
             text,
@@ -504,22 +528,27 @@ class CanvasVerification:
                 lambda: (snapshot if (snapshot := self.snapshot())["cards"] and all(card["title"].startswith("Capture 099") for card in snapshot["cards"]) else None),
                 "fixture search results"
             )
+
             self.menu_action("Select all results")
             count = self.native.evaluate("const e=app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_selection_toolbar');return Number(e.textContent.match(/(\\d+) selected/)?.[1]??0);")
+
             self.check(
                 "Fixture search selects a meaningful group",
                 count >= 2 and count <= 200,
                 {"selected_count": count, "query": "Capture 099"}
             )
+
             snapshot = self.snapshot()
             viewport = snapshot["viewport"]
             card = next(card for card in snapshot["cards"] if all(viewport["x"] < x < viewport["x"] + viewport["width"] and viewport["y"] < y < viewport["y"] + viewport["height"] for x, y in (center(card["move"]), (center(card["move"])[0] + 32, center(card["move"])[1] + 16))))
+
             self.stream_metrics(
                 "selected_group_drag",
                 card,
                 "move",
                 (32, 16)
             )
+
             self.report["gesture_streams"]["selected_group_drag"]["selected_count"] = count
             self.menu_action("Undo canvas layout change")
         finally:
@@ -528,10 +557,12 @@ class CanvasVerification:
 
     def run(self):
         self.native.guard()
+
         self.native.cdp(
             "Runtime.enable",
             {}
         )
+
         self.native.evaluate("const p=app.plugins.plugins['beautiful-inbox'];if(!p)throw Error('Inbox plugin is not enabled');await p.open_inbox();return true;")
         self.search("")
         self.menu_action("Reset camera")
@@ -545,25 +576,31 @@ class CanvasVerification:
         fixture = fixture_result["item"]
         self.report["fixture_created"] = {"id": fixture["id"], "title": fixture_title}
         self.search(fixture_title)
+
         self.wait_for(
             lambda: (snapshot if len((snapshot := self.snapshot())["cards"]) == 1 and snapshot["cards"][0]["id"] == fixture["id"] else None),
             "exact fixture search rendering"
         )
+
         initial = self.wait_for(
             lambda: self.snapshot(),
             "Inbox canvas"
         )
+
         self.check(
             "Native renderer is visible and focused",
             initial["visible"] == "visible" and initial["focused"],
             initial
         )
+
         viewport = initial["viewport"]
         visible = [card for card in initial["cards"] if card["move"]["x"] >= viewport["x"] and card["move"]["y"] >= viewport["y"] and card["resize"]["x"] + card["resize"]["width"] < viewport["x"] + viewport["width"] and card["resize"]["y"] + card["resize"]["height"] < viewport["y"] + viewport["height"]]
+
         self.check(
             "A fully visible fixture card is available",
             bool(visible)
         )
+
         target = next(card for card in visible if card["id"] == fixture["id"])
         item_id = target["id"]
         self.report["item_id"] = item_id
@@ -571,17 +608,21 @@ class CanvasVerification:
         self.report["fixture_setup"] = target
         self.report["screenshots"] = [self.native.screenshot("canvas-before.png")]
         settings = self.native.evaluate("const s=app.plugins.plugins['beautiful-inbox'].get_settings();return {snap:s.should_snap_cards,grid:s.snap_grid_size};")
+
         self.check(
             "Grid snapping is enabled for this acceptance fixture",
             settings["snap"] and settings["grid"] > 0,
             settings
         )
+
         self.drag(
             center(target["move"]),
             (23.5, 17.25)
         )
+
         freeform = self.card(item_id)
         zoom = parse_camera_transform(initial["transform"])["zoom"]
+
         self.check(
             "Unmodified pointer movement preserves freeform precision",
             math.isclose(
@@ -595,12 +636,15 @@ class CanvasVerification:
             ),
             freeform
         )
+
         during = self.drag(
             center(freeform["move"]),
             (77, 43),
             modifiers=8
         )
+
         moved = self.card(item_id)
+
         self.check(
             "Actual pointer drag changes world coordinates",
             not frame_matches(
@@ -609,6 +653,7 @@ class CanvasVerification:
             ),
             moved
         )
+
         self.check(
             "Moved card snaps to grid or another card anchor",
             is_snapped(
@@ -618,10 +663,12 @@ class CanvasVerification:
             ),
             {"frame": moved["frame"], "guides_during_drag": during["guides"]}
         )
+
         self.wait_saved(
             item_id,
             moved["frame"]
         )
+
         self.drag(
             center(moved["move"]),
             self.bounded_delta(
@@ -630,7 +677,9 @@ class CanvasVerification:
             ),
             cancel=True
         )
+
         cancelled = self.card(item_id)
+
         self.check(
             "Escape cancels pointer move",
             frame_matches(
@@ -639,25 +688,31 @@ class CanvasVerification:
             ),
             cancelled
         )
+
         resize_delta = self.bounded_delta(
             center(cancelled["resize"]),
             (61, 47)
         )
+
         self.drag(
             center(cancelled["resize"]),
             resize_delta,
             modifiers=8
         )
+
         resized = self.card(item_id)
+
         self.check(
             "Actual pointer resize changes dimensions",
             resized["frame"]["width"] != cancelled["frame"]["width"] and resized["frame"]["height"] != cancelled["frame"]["height"],
             resized
         )
+
         self.wait_saved(
             item_id,
             resized["frame"]
         )
+
         self.verify_remaining(
             item_id,
             resized,
@@ -678,6 +733,7 @@ class CanvasVerification:
             ),
             cancel=True
         )
+
         self.check(
             "Escape cancels pointer resize",
             frame_matches(
@@ -685,12 +741,16 @@ class CanvasVerification:
                 resized["frame"]
             )
         )
+
         self.native.evaluate(f"app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_item[data-item-id=\"{item_id}\"] [data-canvas-handle=move]').focus();return true;")
+
         self.native.key(
             "ArrowRight",
             modifiers=2
         )
+
         keyboard_moved = self.card(item_id)
+
         self.check(
             "Keyboard moves card by one grid unit",
             math.isclose(
@@ -699,11 +759,14 @@ class CanvasVerification:
                 abs_tol=0.2
             )
         )
+
         self.native.key(
             "ArrowDown",
             modifiers=10
         )
+
         keyboard_resized = self.card(item_id)
+
         self.check(
             "Keyboard resizes card by one grid unit",
             math.isclose(
@@ -712,7 +775,9 @@ class CanvasVerification:
                 abs_tol=0.2
             )
         )
+
         self.menu_action("Undo canvas layout change")
+
         self.check(
             "Canvas undo reverses one keyboard transaction",
             frame_matches(
@@ -720,12 +785,16 @@ class CanvasVerification:
                 keyboard_moved["frame"]
             )
         )
+
         desired = {**keyboard_resized["frame"], "width": 352, "height": 240}
+
         self.numeric_dialog(
             item_id,
             desired
         )
+
         numeric = self.card(item_id)
+
         self.check(
             "Numeric dialog applies geometry",
             frame_matches(
@@ -734,38 +803,48 @@ class CanvasVerification:
             ),
             numeric
         )
+
         self.wait_saved(
             item_id,
             desired
         )
+
         self.menu_action("Fit selected captures")
         blank = self.native.evaluate("const root=app.workspace.activeLeaf.view.containerEl,c=root.querySelector('.beautiful_inbox_canvas'),doc=root.ownerDocument,r=c.getBoundingClientRect();for(let y=r.bottom-25;y>r.top+25;y-=24)for(let x=r.right-25;x>r.left+25;x-=24){const e=doc.elementFromPoint(x,y);if(e===c||e?.classList.contains('beautiful_inbox_canvas_world'))return {x,y};}throw Error('No blank canvas point');")
         before_pan = self.snapshot()["transform"]
+
         self.drag(
             (blank["x"], blank["y"]),
             (-28, -19)
         )
+
         after_pan = self.snapshot()["transform"]
+
         self.check(
             "Background pointer drag pans camera",
             before_pan != after_pan,
             {"before": before_pan, "after": after_pan}
         )
+
         self.native.wheel(
             (blank["x"], blank["y"]),
             -80,
             modifiers=2
         )
+
         after_zoom = self.wait_for(
             lambda: (value if (value := self.snapshot()["transform"]) != after_pan else None),
             "wheel zoom"
         )
+
         self.check(
             "Control wheel zoom changes transform",
             after_zoom != after_pan,
             after_zoom
         )
+
         camera = parse_camera_transform(after_zoom)
+
         self.wait_for(
             lambda: has_persisted_camera(
                 self.native.evaluate("const p=app.plugins.plugins['beautiful-inbox'];return await app.vault.read(await p.repository.ensure_base());"),
@@ -773,11 +852,14 @@ class CanvasVerification:
             ),
             "camera persistence"
         )
+
         self.native.evaluate("const l=app.workspace.activeLeaf;l.detach();await app.plugins.plugins['beautiful-inbox'].open_inbox();return true;")
+
         reopened = self.wait_for(
             lambda: self.card(item_id),
             "reopened card"
         )
+
         self.check(
             "Reopened Base preserves UUID geometry",
             frame_matches(
@@ -786,26 +868,31 @@ class CanvasVerification:
             ),
             reopened
         )
+
         self.check(
             "Reopened Base preserves camera",
             parse_camera_transform(self.snapshot()["transform"]) == camera,
             camera
         )
+
         self.search("")
         self.menu_action("Fit selected captures")
         self.report["items_at_stream_start"] = self.native.evaluate("return app.plugins.plugins['beautiful-inbox'].api.list({limit:1}).total;")
+
         self.stream_metrics(
             "single_card_drag",
             self.card(item_id),
             "move",
             (48, 24)
         )
+
         self.stream_metrics(
             "single_card_resize",
             self.card(item_id),
             "resize",
             (24, 16)
         )
+
         self.measure_selection()
 
         try:
@@ -828,24 +915,29 @@ class CanvasVerification:
 
         content = self.native.evaluate("const p=app.plugins.plugins['beautiful-inbox'];return await app.vault.read(await p.repository.ensure_base());")
         registered_source = (Path(__file__).resolve().parents[2] / "packages/inbox/src/ui/inbox_view.ts").read_text(encoding="utf-8")
+
         source_types = re.findall(
             r'registerBasesView\(\s*"([^"]+)"',
             registered_source
         )
+
         base_types = re.findall(
             r"(?m)^\s*(?:-\s*)?type:\s*[\"']?([A-Za-z_]+)",
             content
         )
+
         self.check(
             "Source registers only Beautiful Inbox Cards",
             source_types == ["beautiful_inbox_cards"],
             source_types
         )
+
         self.check(
             "Managed Base uses Cards without legacy List",
             "beautiful_inbox_cards" in base_types and "beautiful_inbox_list" not in base_types,
             base_types
         )
+
         self.report["limits"].append("Private Base registry was not inspected. Registration is checked in source and the managed Base; native view-picker options require separate visual review.")
         self.report["final"] = self.snapshot()
         self.report["screenshots"].append(self.native.screenshot("canvas-after.png"))
@@ -866,7 +958,9 @@ class HarnessTests(unittest.TestCase):
             parse_result('=> BEAUTIFUL_CANVAS_RESULT:{"ok":true}'),
             {"ok": True}
         )
+
         content = "views:\n  - beautiful_canvas_layout:\n      version: 1\n      cards:\n        abc:\n          x: -16\n          y: 32\n          width: 352\n          height: 240\n        def:\n          x: 999\n"
+
         self.assertEqual(
             parse_persisted_frame(
                 content,
@@ -883,16 +977,19 @@ class HarnessTests(unittest.TestCase):
 
     def test_snap_accepts_grid_and_alignment(self):
         frame = {"x": 32, "y": 48, "width": 352, "height": 240}
+
         self.assertTrue(is_snapped(
             frame,
             [],
             16
         ))
+
         self.assertFalse(is_snapped(
             {**frame, "x": 33},
             [],
             16
         ))
+
         self.assertTrue(is_snapped(
             {**frame, "x": 33},
             [{**frame, "x": 33}],
@@ -901,10 +998,12 @@ class HarnessTests(unittest.TestCase):
 
     def test_camera_parser(self):
         camera = parse_camera_transform("translate(-12px, 44px) scale(1.25)")
+
         self.assertTrue(has_persisted_camera(
             "  beautiful_canvas_camera:\n    x: -12\n    y: 44\n    zoom: 1.25\n  other: true\n",
             camera
         ))
+
         self.assertFalse(has_persisted_camera(
             "  other: true\n",
             camera
@@ -912,10 +1011,12 @@ class HarnessTests(unittest.TestCase):
 
     def test_long_task_phase_attribution(self):
         tasks = [{"start": 10, "duration": 60}, {"start": 90, "duration": 60}, {"start": 200, "duration": 70}]
+
         result = classify_long_tasks(
             tasks,
             {"drag": 5, "up": 100}
         )
+
         self.assertEqual(
             [task["phase"] for task in result],
             ["drag", "drag_to_drop_boundary", "drop_commit_or_post_drop"]
@@ -923,15 +1024,18 @@ class HarnessTests(unittest.TestCase):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+
     parser.add_argument(
         "--cli",
         help="Native Obsidian.com executable path."
     )
+
     parser.add_argument(
         "--self-test",
         action="store_true",
         help="Run pure transport/geometry tests without executing Obsidian."
     )
+
     arguments = parser.parse_args()
 
     if arguments.self_test:
@@ -943,6 +1047,7 @@ def main():
     verification = CanvasVerification(native)
     evidence_folder = MOUNTED_VAULT / ".obsidian" / "beautiful-inbox-evidence"
     native.guard()
+
     evidence_folder.mkdir(
         parents=True,
         exist_ok=True
@@ -962,6 +1067,7 @@ def main():
 
         verification.report["finished_at"] = datetime.now(timezone.utc).isoformat()
         path = evidence_folder / "canvas.json"
+
         path.write_text(
             json.dumps(
                 verification.report,
