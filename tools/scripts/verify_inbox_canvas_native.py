@@ -64,6 +64,7 @@ def is_snapped(
             abs_tol=0.2
         ) for anchor in anchors for target in targets):
             return False
+
     return True
 
 def parse_persisted_frame(
@@ -94,6 +95,7 @@ def parse_persisted_frame(
             result[field.group(1)] = float(field.group(2))
     if set(result) != {"x", "y", "width", "height"}:
         raise ValueError("The persisted card geometry is incomplete or not numeric.")
+
     return result
 
 def parse_camera_transform(transform):
@@ -103,6 +105,7 @@ def parse_camera_transform(transform):
     )
     if not match:
         raise ValueError("Unexpected canvas camera transform.")
+
     return dict(zip(
         ("x", "y", "zoom"),
         map(
@@ -134,6 +137,7 @@ def has_persisted_camera(
         )
         if field:
             fields[field.group(1)] = float(field.group(2))
+
     return all(key in fields and math.isclose(
         value,
         fields[key],
@@ -144,6 +148,7 @@ def summarize_timings(values):
     ordered = sorted(values)
     if not ordered:
         return {"count": 0}
+
     return {
         "count": len(ordered),
         "median_ms": ordered[len(ordered) // 2],
@@ -173,6 +178,7 @@ def classify_long_tasks(
         else:
             phase = "gesture_start"
         result.append({**task, "phase": phase})
+
     return result
 
 class CanvasVerification:
@@ -274,6 +280,7 @@ class CanvasVerification:
         item_id
     ):
         content = self.native.evaluate("const p=app.plugins.plugins['beautiful-inbox'];const f=await p.repository.ensure_base();return await app.vault.read(f);")
+
         return parse_persisted_frame(
             content,
             item_id
@@ -287,12 +294,14 @@ class CanvasVerification:
         def attempt():
             try:
                 value = self.persisted(item_id)
+
                 return value if frame_matches(
                     value,
                     frame
                 ) else None
             except ValueError:
                 return None
+
         return self.wait_for(
             attempt,
             "Base UUID geometry persistence"
@@ -448,6 +457,7 @@ class CanvasVerification:
             text,
             modal=False
         )
+
         return original
 
     def measure_selection(self):
@@ -883,6 +893,7 @@ def main():
     arguments = parser.parse_args()
     if arguments.self_test:
         suite = unittest.defaultTestLoader.loadTestsFromTestCase(HarnessTests)
+
         return 0 if unittest.TextTestRunner().run(suite).wasSuccessful() else 1
     native = NativeVault(arguments.cli)
     verification = CanvasVerification(native)
@@ -913,6 +924,7 @@ def main():
             encoding="utf-8"
         )
     print(json.dumps({"passed": verification.report["passed"], "evidence": str(path), "error": verification.report.get("error")}))
+
     return 0 if verification.report["passed"] else 1
 
 if __name__ == "__main__":

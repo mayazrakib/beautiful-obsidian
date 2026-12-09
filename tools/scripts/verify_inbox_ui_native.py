@@ -339,6 +339,7 @@ class NativeUiVerification(CanvasVerification):
         original = self.native.evaluate("const w=window.electron.remote.getCurrentWindow();return {bounds:w.getBounds(),maximized:w.isMaximized(),fullscreen:w.isFullScreen()};")
         if original["fullscreen"]:
             self.report["narrow_skipped"] = "The test window was fullscreen; its state was preserved."
+
             return
         try:
             self.native.evaluate(VISIBLE_SOURCE + "const w=window.electron.remote.getCurrentWindow();if(w.isMaximized())w.unmaximize();w.setBounds({...w.getBounds(),width:680,height:900});" + SETTLE_SOURCE + "return true;")
@@ -478,6 +479,7 @@ def main():
             encoding="utf-8"
         )
     print(json.dumps({"passed": verification.report["passed"], "evidence": str(path), "error": verification.report.get("error")}))
+
     return 0 if verification.report["passed"] else 1
 
 if __name__ == "__main__":

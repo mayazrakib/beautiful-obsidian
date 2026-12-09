@@ -86,12 +86,14 @@ def focus_test_vault():
     metadata = json.loads(completed.stdout.strip())
     if not metadata.get("foreground"):
         raise RuntimeError("The exact Obsidian_Tests window is not foreground.")
+
     return metadata
 
 def resolve_cli(configured_path=None):
     executable = configured_path or (DEFAULT_CLI if Path(DEFAULT_CLI).is_file() else shutil.which("Obsidian.com"))
     if not executable or not Path(executable).is_file():
         raise ValueError("Obsidian CLI was not found. Pass --cli with the native Obsidian.com path.")
+
     return str(executable)
 
 def validate_vault_path(value):
@@ -142,6 +144,7 @@ class NativeVault:
         )
         if completed.returncode:
             raise RuntimeError(f"Obsidian {command} failed: {completed.stderr[-600:]}")
+
         return completed.stdout
 
     def guard(self):
@@ -166,6 +169,7 @@ class NativeVault:
         code = f"(async()=>{{{guard}const value=await(async()=>{{{source}}})();return {json.dumps(RESULT_MARKER)}+JSON.stringify(value);}})()"
         if len("code=" + code) > MAX_EVAL_CHARACTERS:
             raise ValueError("The native eval payload exceeds 3500 characters. Split the operation.")
+
         return parse_result(self.command(
             "eval",
             "code=" + code
@@ -189,6 +193,7 @@ class NativeVault:
             ):
                 chunk = json.dumps(source[offset:offset + 1000])
                 self.evaluate(f"globalThis[{encoded_key}]+={chunk};return true;")
+
             return self.evaluate(f"const source=globalThis[{encoded_key}];delete globalThis[{encoded_key}];return await eval('(async()=>{{'+source+'}})()');")
         finally:
             self.evaluate(f"delete globalThis[{encoded_key}];return true;")
@@ -264,6 +269,7 @@ class NativeVault:
             "dev:screenshot",
             "path=" + path
         )
+
         return path
 
     def pointer_gesture(
@@ -300,6 +306,7 @@ finally{try{await send('touchCancel');}catch(e){if(!String(e).includes('Must sen
     "VISIBLE",
     VISIBLE_SOURCE
 )
+
         return self.evaluate(source)
 
     def pointer_tap(
@@ -327,6 +334,7 @@ finally{if(down)await debug.sendCommand('Input.dispatchMouseEvent',{type:'mouseR
     "SETTLE",
     SETTLE_SOURCE
 )
+
         return self.evaluate(source)
 
     def wheel(
@@ -340,6 +348,7 @@ finally{if(down)await debug.sendCommand('Input.dispatchMouseEvent',{type:'mouseR
             (0, 0)
         )
         parameters = {"type": "mouseWheel", "x": point[0], "y": point[1], "deltaX": 0, "deltaY": delta_y, "modifiers": modifiers}
+
         return self.evaluate(VISIBLE_SOURCE + "await window.electron.remote.getCurrentWebContents().debugger.sendCommand('Input.dispatchMouseEvent'," + json.dumps(parameters) + ");" + SETTLE_SOURCE + "return true;")
 
     def input_fields(
@@ -367,6 +376,7 @@ SETTLE return result;
     "SETTLE",
     SETTLE_SOURCE
 )
+
         return self.evaluate(source)
 
     def validate_segment(
@@ -391,6 +401,7 @@ return true;
     "OPTIONS",
     options
 )
+
         return self.evaluate(source)
 
     def input_text(
@@ -422,6 +433,7 @@ finally{e.removeEventListener('input',listen);}
     "SETTLE",
     SETTLE_SOURCE
 )
+
         return self.evaluate(source)
 
     def stream_pointer(
@@ -481,6 +493,7 @@ finally{active=false;cancelAnimationFrame(frame_id);for(const id of pending)canc
             "\n",
             ""
         ))
+
         return {next(
             (public_name for public_name, transport_name in transport_names.items() if key == transport_name),
             key
