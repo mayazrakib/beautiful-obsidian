@@ -258,7 +258,18 @@ class NativeVault:
         code=None
     ):
         parameters = {"key": key, "code": code or key, "modifiers": modifiers}
-        virtual_codes = {"Enter": 13, "Escape": 27, "Tab": 9, "Backspace": 8, "Home": 36, "End": 35, "ArrowLeft": 37, "ArrowUp": 38, "ArrowRight": 39, "ArrowDown": 40}
+        virtual_codes = {
+            "Enter": 13,
+            "Escape": 27,
+            "Tab": 9,
+            "Backspace": 8,
+            "Home": 36,
+            "End": 35,
+            "ArrowLeft": 37,
+            "ArrowUp": 38,
+            "ArrowRight": 39,
+            "ArrowDown": 40
+        }
 
         virtual_code = virtual_codes.get(
             key,
@@ -267,7 +278,11 @@ class NativeVault:
 
         parameters.update({"windowsVirtualKeyCode": virtual_code, "nativeVirtualKeyCode": virtual_code})
         commands = {"commands": ["selectAll"]} if key.lower() == "a" and modifiers & 2 else {}
-        source = VISIBLE_SOURCE + "const d=window.electron.remote.getCurrentWebContents().debugger;await d.sendCommand('Input.dispatchKeyEvent'," + json.dumps({"type": "keyDown", **parameters, **commands}) + ");await d.sendCommand('Input.dispatchKeyEvent'," + json.dumps({"type": "keyUp", **parameters}) + ");" + SETTLE_SOURCE + "return true;"
+        source = VISIBLE_SOURCE + "const d=window.electron.remote.getCurrentWebContents().debugger;await d.sendCommand('Input.dispatchKeyEvent'," + json.dumps({
+            "type": "keyDown",
+            **parameters,
+            **commands
+        }) + ");await d.sendCommand('Input.dispatchKeyEvent'," + json.dumps({"type": "keyUp", **parameters}) + ");" + SETTLE_SOURCE + "return true;"
         self.evaluate(source)
 
     def release_inputs(self):
