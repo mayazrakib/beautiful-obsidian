@@ -410,21 +410,129 @@ await d.sendCommand(
             canvas_only=steps > 0
         )
 
-        options = json.dumps({"start": start, "delta": delta, "modifiers": modifiers, "cancel": cancel, "steps": steps})
+        options = json.dumps(
+            {"start": start, "delta": delta, "modifiers": modifiers, "cancel": cancel, "steps": steps},
+            indent=4
+        )
 
         source = r"""
-const o=OPTIONS,remote=window.electron?.remote;
-if(app.workspace.activeLeaf.view.containerEl.ownerDocument!==document)throw Error('Active leaf uses another WebContents; transport refused');
+const o = OPTIONS;
+const remote = window.electron?.remote;
+
+if (app.workspace.activeLeaf.view.containerEl.ownerDocument !== document) {
+    throw Error('Active leaf uses another WebContents; transport refused');
+}
+
 VISIBLE
-if(!remote?.getCurrentWebContents)throw Error('Native debugger bridge unavailable');
-const debug=remote.getCurrentWebContents().debugger;
-if(!debug.isAttached())throw Error('Official CLI debugger is not attached');
-const bounded=async p=>{let t;try{return await Promise.race([p,new Promise((_,reject)=>{t=setTimeout(()=>reject(Error('Native pointer acknowledgement timed out')),2000);})]);}finally{clearTimeout(t);}};
-const frame=()=>{let id;return bounded(new Promise(resolve=>{id=requestAnimationFrame(resolve);})).finally(()=>cancelAnimationFrame(id));};
-const send=(type,x,y)=>bounded(debug.sendCommand('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'||type==='touchCancel'?[]:[{x,y,id:77}],modifiers:o.modifiers}));
+
+if (!remote?.getCurrentWebContents) {
+    throw Error('Native debugger bridge unavailable');
+}
+
+const debug = remote.getCurrentWebContents().debugger;
+
+if (!debug.isAttached()) {
+    throw Error('Official CLI debugger is not attached');
+}
+
+const bounded = async p => {
+    let t;
+
+    try {
+        return await Promise.race([
+            p,
+            new Promise((
+                _,
+                reject
+            ) => {
+                t = setTimeout(
+                    () => reject(Error('Native pointer acknowledgement timed out')),
+                    2000
+                );
+            })
+        ]);
+    } finally {
+        clearTimeout(t);
+    }
+};
+
+const frame = () => {
+    let id;
+
+    return bounded(new Promise(resolve => {
+        id = requestAnimationFrame(resolve);
+    })).finally(() => cancelAnimationFrame(id));
+};
+
+const send = (
+    type,
+    x,
+    y
+) => bounded(debug.sendCommand(
+    'Input.dispatchTouchEvent',
+    {
+        type,
+        touchPoints: type === 'touchEnd' || type === 'touchCancel' ? [] : [{
+            x,
+            y,
+            id: 77
+        }],
+        modifiers: o.modifiers
+    }
+));
 let result;
-try{await send('touchStart',...o.start);for(let i=1;i<=o.steps;i++){await frame();await send('touchMove',o.start[0]+o.delta[0]*i/o.steps,o.start[1]+o.delta[1]*i/o.steps);}await frame();result={guides:app.workspace.activeLeaf.view.containerEl.querySelectorAll('.beautiful_inbox_alignment_guide').length};if(o.cancel){await bounded(debug.sendCommand('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape'}));await bounded(debug.sendCommand('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape'}));}await send('touchEnd');await frame();return result;}
-finally{try{await send('touchCancel');}catch(e){if(!String(e).includes('Must send a TouchStart'))throw e;}}
+
+try {
+    await send(
+        'touchStart',
+        ...o.start
+    );
+
+    for (let i = 1; i <= o.steps; i++) {
+        await frame();
+        await send(
+            'touchMove',
+            o.start[0] + o.delta[0] * i / o.steps,
+            o.start[1] + o.delta[1] * i / o.steps
+        );
+    }
+
+    await frame();
+    result = {guides: app.workspace.activeLeaf.view.containerEl.querySelectorAll('.beautiful_inbox_alignment_guide').length};
+
+    if (o.cancel) {
+        await bounded(debug.sendCommand(
+            'Input.dispatchKeyEvent',
+            {
+                type: 'keyDown',
+                key: 'Escape',
+                code: 'Escape'
+            }
+        ));
+
+        await bounded(debug.sendCommand(
+            'Input.dispatchKeyEvent',
+            {
+                type: 'keyUp',
+                key: 'Escape',
+                code: 'Escape'
+            }
+        ));
+    }
+
+    await send('touchEnd');
+    await frame();
+
+    return result;
+} finally {
+    try {
+        await send('touchCancel');
+    } catch (e) {
+        if (!String(e).includes('Must send a TouchStart')) {
+            throw e;
+        }
+    }
+}
 """.replace(
     "OPTIONS",
     options
