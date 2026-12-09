@@ -607,7 +607,22 @@ return {
             )
 
     def clear_selection(self):
-        rectangle = self.native.evaluate("const e=[...app.workspace.activeLeaf.view.containerEl.querySelectorAll('button')].find(e=>e.textContent==='Clear selection');if(!e||e.closest('[hidden]'))return null;const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};")
+        rectangle = self.native.evaluate("""
+const e = [...app.workspace.activeLeaf.view.containerEl.querySelectorAll('button')].find(e => e.textContent === 'Clear selection');
+
+if (!e || e.closest('[hidden]')) {
+    return null;
+}
+
+const r = e.getBoundingClientRect();
+
+return {
+    x: r.x,
+    y: r.y,
+    width: r.width,
+    height: r.height
+};
+""")
 
         if rectangle:
             self.click(center(rectangle))
@@ -616,7 +631,12 @@ return {
         self,
         text
     ):
-        original = self.native.evaluate("const e=app.workspace.activeLeaf.view.containerEl.querySelector('input[aria-label=\"Search Inbox\"]');e.focus();return e.value;")
+        original = self.native.evaluate("""
+const e = app.workspace.activeLeaf.view.containerEl.querySelector('input[aria-label="Search Inbox"]');
+e.focus();
+
+return e.value;
+""")
 
         self.native.input_text(
             "Search Inbox",
@@ -637,7 +657,12 @@ return {
             )
 
             self.menu_action("Select all results")
-            count = self.native.evaluate("const e=app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_selection_toolbar');return Number(e.textContent.match(/(\\d+) selected/)?.[1]??0);")
+
+            count = self.native.evaluate(r"""
+const e = app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_selection_toolbar');
+
+return Number(e.textContent.match(/(\d+) selected/)?.[1] ?? 0);
+""")
 
             self.check(
                 "Fixture search selects a meaningful group",
@@ -670,7 +695,18 @@ return {
             {}
         )
 
-        self.native.evaluate("const p=app.plugins.plugins['beautiful-inbox'];if(!p)throw Error('Inbox plugin is not enabled');await p.open_inbox();return true;")
+        self.native.evaluate("""
+const p = app.plugins.plugins['beautiful-inbox'];
+
+if (!p) {
+    throw Error('Inbox plugin is not enabled');
+}
+
+await p.open_inbox();
+
+return true;
+""")
+
         self.search("")
         self.menu_action("Reset camera")
         has_grid = self.native.evaluate("return app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_canvas').classList.contains('has_grid');")
@@ -679,7 +715,14 @@ return {
             self.menu_action("Toggle alignment grid")
 
         fixture_title = "Native canvas fixture " + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        fixture_result = self.native.evaluate(f"return await app.plugins.plugins['beautiful-inbox'].api.capture({{title:{json.dumps(fixture_title)},body:'Synthetic native canvas acceptance fixture.'}});")
+
+        fixture_result = self.native.evaluate(f"""
+return await app.plugins.plugins['beautiful-inbox'].api.capture({{
+    title: {json.dumps(fixture_title)},
+    body: 'Synthetic native canvas acceptance fixture.'
+}});
+""")
+
         fixture = fixture_result["item"]
         self.report["fixture_created"] = {"id": fixture["id"], "title": fixture_title}
         self.search(fixture_title)
@@ -714,7 +757,15 @@ return {
         self.report["initial"] = target
         self.report["fixture_setup"] = target
         self.report["screenshots"] = [self.native.screenshot("canvas-before.png")]
-        settings = self.native.evaluate("const s=app.plugins.plugins['beautiful-inbox'].get_settings();return {snap:s.should_snap_cards,grid:s.snap_grid_size};")
+
+        settings = self.native.evaluate("""
+const s = app.plugins.plugins['beautiful-inbox'].get_settings();
+
+return {
+    snap: s.should_snap_cards,
+    grid: s.snap_grid_size
+};
+""")
 
         self.check(
             "Grid snapping is enabled for this acceptance fixture",
@@ -849,7 +900,11 @@ return {
             )
         )
 
-        self.native.evaluate(f"app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_item[data-item-id=\"{item_id}\"] [data-canvas-handle=move]').focus();return true;")
+        self.native.evaluate(f"""
+app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_item[data-item-id="{item_id}"] [data-canvas-handle=move]').focus();
+
+return true;
+""")
 
         self.native.key(
             "ArrowRight",
@@ -976,13 +1031,23 @@ throw Error('No blank canvas point');
 
         self.wait_for(
             lambda: has_persisted_camera(
-                self.native.evaluate("const p=app.plugins.plugins['beautiful-inbox'];return await app.vault.read(await p.repository.ensure_base());"),
+                self.native.evaluate("""
+const p = app.plugins.plugins['beautiful-inbox'];
+
+return await app.vault.read(await p.repository.ensure_base());
+"""),
                 camera
             ),
             "camera persistence"
         )
 
-        self.native.evaluate("const l=app.workspace.activeLeaf;l.detach();await app.plugins.plugins['beautiful-inbox'].open_inbox();return true;")
+        self.native.evaluate("""
+const l = app.workspace.activeLeaf;
+l.detach();
+await app.plugins.plugins['beautiful-inbox'].open_inbox();
+
+return true;
+""")
 
         reopened = self.wait_for(
             lambda: self.card(item_id),
@@ -1006,7 +1071,7 @@ throw Error('No blank canvas point');
 
         self.search("")
         self.menu_action("Fit selected captures")
-        self.report["items_at_stream_start"] = self.native.evaluate("return app.plugins.plugins['beautiful-inbox'].api.list({limit:1}).total;")
+        self.report["items_at_stream_start"] = self.native.evaluate("return app.plugins.plugins['beautiful-inbox'].api.list({limit: 1}).total;")
 
         self.stream_metrics(
             "single_card_drag",
@@ -1042,7 +1107,12 @@ throw Error('No blank canvas point');
                 {}
             )["optional_single_card_mouse_drag"] = {"passed": False, "error": str(error)}
 
-        content = self.native.evaluate("const p=app.plugins.plugins['beautiful-inbox'];return await app.vault.read(await p.repository.ensure_base());")
+        content = self.native.evaluate("""
+const p = app.plugins.plugins['beautiful-inbox'];
+
+return await app.vault.read(await p.repository.ensure_base());
+""")
+
         registered_source = (Path(__file__).resolve().parents[2] / "packages/inbox/src/ui/inbox_view.ts").read_text(encoding="utf-8")
 
         source_types = re.findall(
