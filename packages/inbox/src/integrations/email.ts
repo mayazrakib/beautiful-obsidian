@@ -613,7 +613,8 @@ export class InboxEmailService implements EmailService {
                     const processed_ids = [...page.current_cursor.processed_ids];
 
                     for (const capture of page.captures) {
-                        if (remaining <= 0) break;
+                        if (remaining <= 0)
+                            break;
                         assert_not_cancelled(signal);
                         const result = await this.host.repository.capture(capture);
                         this.set_state({
@@ -622,8 +623,10 @@ export class InboxEmailService implements EmailService {
 
                         });
                         processed_count += 1;
-                        if (capture.external_id) processed_ids.push(capture.external_id);
-                        if (result.status === "created") remaining -= 1;
+                        if (capture.external_id)
+                            processed_ids.push(capture.external_id);
+                        if (result.status === "created")
+                            remaining -= 1;
                     }
 
                     assert_not_cancelled(signal);

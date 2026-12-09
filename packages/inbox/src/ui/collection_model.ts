@@ -54,7 +54,8 @@ export function resolve_active_item_id(
     active: Element | null,
     fallback?: string
 ): string | undefined {
-    if (!active || !collection.contains(active)) return undefined;
+    if (!active || !collection.contains(active))
+        return undefined;
 
     return active.closest<HTMLElement>(".beautiful_inbox_item")?.dataset.itemId ?? fallback;
 }
@@ -86,7 +87,8 @@ export function select_interactive_nodes<Node extends { item: { id: string; }; }
     );
 
     for (const node of visible) {
-        if (chosen.size >= MAX_INTERACTIVE_CARDS) break;
+        if (chosen.size >= MAX_INTERACTIVE_CARDS)
+            break;
 
         chosen.set(
             node.item.id,
@@ -98,7 +100,8 @@ export function select_interactive_nodes<Node extends { item: { id: string; }; }
 }
 
 export function can_start_card_drag(target: Element): boolean {
-    if (target.closest('[data-canvas-handle="move"]')) return true;
+    if (target.closest('[data-canvas-handle="move"]'))
+        return true;
 
     return !target.closest('input,button,a,textarea,select,[role="button"],.clickable-icon,[contenteditable="true"]');
 }

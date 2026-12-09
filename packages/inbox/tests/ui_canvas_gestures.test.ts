@@ -129,7 +129,8 @@ function create_fixture() {
     const flush = () => {
         const pending = [...callbacks.values()];
         callbacks.clear();
-        for (const callback of pending) callback(performance.now());
+        for (const callback of pending)
+            callback(performance.now());
     };
     canvas.set_groups([{
         key: "all",
@@ -139,7 +140,8 @@ function create_fixture() {
     }]);
     flush();
     const card = container.querySelector<HTMLElement>(".beautiful_inbox_item");
-    if (!card) throw new Error("Missing mounted capture.");
+    if (!card)
+        throw new Error("Missing mounted capture.");
     const original: CanvasFrame = {
         x: Number.parseFloat(card.style.left),
         y: Number.parseFloat(card.style.top),
@@ -149,7 +151,8 @@ function create_fixture() {
     };
     const handle = (mode: "move" | "resize") => {
         const element = card.querySelector<HTMLElement>(`[data-canvas-handle="${mode}"]`);
-        if (!element) throw new Error("Missing capture handle.");
+        if (!element)
+            throw new Error("Missing capture handle.");
 
         return element;
     };
@@ -208,7 +211,8 @@ function send_pointer(
 }
 
 afterEach(() => {
-    for (const owner of OWNERS.splice(0)) owner.unload();
+    for (const owner of OWNERS.splice(0))
+        owner.unload();
     document.body.replaceChildren();
     vi.restoreAllMocks();
 });

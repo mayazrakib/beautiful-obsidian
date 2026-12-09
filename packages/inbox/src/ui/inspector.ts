@@ -56,7 +56,8 @@ export class InboxInspector {
     }
 
     refresh(): void {
-        if (!this.current_id) return;
+        if (!this.current_id)
+            return;
 
         const item = this.host.repository.get_item(this.current_id);
 
@@ -80,7 +81,8 @@ export class InboxInspector {
     }
 
     async open_item(item: InboxItem): Promise<void> {
-        if (this.current_id === item.id && this.revision === item.revision) return;
+        if (this.current_id === item.id && this.revision === item.revision)
+            return;
 
         this.generation += 1;
         const generation = this.generation;
@@ -139,7 +141,8 @@ export class InboxInspector {
         try {
             const body = await this.host.repository.read_body(item.id);
 
-            if (generation !== this.generation) return;
+            if (generation !== this.generation)
+                return;
 
             loading.dispose();
             const saved: unknown = this.host.app.loadLocalStorage(this.get_draft_key(item.id));
@@ -172,7 +175,8 @@ export class InboxInspector {
 
             const attachments = await this.host.repository.list_attachments(item.id);
 
-            if (generation !== this.generation) return;
+            if (generation !== this.generation)
+                return;
 
             this.render_attachments(
                 surface,
@@ -180,7 +184,8 @@ export class InboxInspector {
                 attachments
             );
         } catch (error) {
-            if (generation !== this.generation) return;
+            if (generation !== this.generation)
+                return;
 
             loading.dispose();
 
@@ -200,7 +205,8 @@ export class InboxInspector {
     ): void {
         const draft = this.draft;
 
-        if (!draft) return;
+        if (!draft)
+            return;
 
         const fields = surface.create_region("beautiful_inbox_item_fields");
 
@@ -438,7 +444,8 @@ export class InboxInspector {
                 const files = Array.from(input.files ?? []);
                 input.value = "";
 
-                if (!files.length) return;
+                if (!files.length)
+                    return;
 
                 void this.host.repository.attach_files(
                     item.id,
@@ -525,7 +532,8 @@ export class InboxInspector {
     }
 
     private save_draft(): void {
-        if (!this.current_id || !this.draft) return;
+        if (!this.current_id || !this.draft)
+            return;
 
         this.is_dirty = true;
 
@@ -545,7 +553,8 @@ export class InboxInspector {
     private async save_item(item: InboxItem): Promise<void> {
         const draft = this.draft;
 
-        if (!draft) return;
+        if (!draft)
+            return;
 
         const submitted = { ...draft };
         const generation = this.generation;
@@ -585,13 +594,15 @@ export class InboxInspector {
                 );
             }
 
-            if (generation !== this.generation || this.draft !== draft) return;
+            if (generation !== this.generation || this.draft !== draft)
+                return;
 
             this.is_dirty = has_newer_edits;
             this.revision = result.revision;
             this.set_message(has_newer_edits ? "Submitted changes saved. Your newer edits remain in the local draft." : "Changes saved.");
         } catch (error) {
-            if (generation !== this.generation) return;
+            if (generation !== this.generation)
+                return;
 
             this.set_message(
                 error instanceof Error ? error.message : "The item could not be saved. Your draft is preserved.",
@@ -604,7 +615,8 @@ export class InboxInspector {
         message: string,
         is_error = false
     ): void {
-        if (!this.feedback) return;
+        if (!this.feedback)
+            return;
 
         this.feedback.element.textContent = message;
         this.feedback.element.dataset.state = is_error ? "error" : "info";

@@ -491,7 +491,8 @@ export class InboxSettingTab extends PluginSettingTab {
             );
             this.preview_modal = modal;
             modal.setCloseCallback(() => {
-                if (this.preview_modal === modal) this.preview_modal = undefined;
+                if (this.preview_modal === modal)
+                    this.preview_modal = undefined;
             });
             modal.open();
         } catch (error) {

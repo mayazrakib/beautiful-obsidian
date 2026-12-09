@@ -135,7 +135,8 @@ describe(
 
                 const pinned = nodes[9999];
 
-                if (!pinned) throw new Error("Missing fixture.");
+                if (!pinned)
+                    throw new Error("Missing fixture.");
 
                 const selected = select_interactive_nodes(
                     nodes,

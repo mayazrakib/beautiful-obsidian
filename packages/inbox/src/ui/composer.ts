@@ -30,7 +30,8 @@ function has_matching_capture_fields(
     candidate: unknown,
     draft: CaptureDraft
 ): boolean {
-    if (!candidate || typeof candidate !== "object") return false;
+    if (!candidate || typeof candidate !== "object")
+        return false;
 
     const saved = candidate as Partial<CaptureDraft>;
 
@@ -280,7 +281,8 @@ export class CaptureComposer {
             this.surface.element,
             "dragover",
             (event) => {
-                if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
+                if (event.dataTransfer?.types.includes("Files"))
+                    event.preventDefault();
             }
         );
 
@@ -402,7 +404,8 @@ export class CaptureComposer {
     }
 
     private async capture(): Promise<void> {
-        if (this.is_busy) return;
+        if (this.is_busy)
+            return;
 
         if (!this.draft.title.trim() && !this.draft.body.trim() && !this.files.length) {
             this.set_message(
@@ -422,7 +425,8 @@ export class CaptureComposer {
         for (const key of ["source_note", "source_id", "external_id", "captured_at"] as const) {
             const value = this.options.input?.[key];
 
-            if (value !== undefined) input_context[key] = value;
+            if (value !== undefined)
+                input_context[key] = value;
         }
 
         this.is_busy = true;
@@ -450,7 +454,8 @@ export class CaptureComposer {
             });
             const id = retry_id ?? result?.item.id;
 
-            if (!id) throw new Error("The capture did not return an item.");
+            if (!id)
+                throw new Error("The capture did not return an item.");
 
             this.captured_id = this.edit_version === submitted_version ? id : undefined;
 
@@ -478,16 +483,19 @@ export class CaptureComposer {
             this.captured_id = undefined;
 
             if (has_newer_draft) {
-                if (owns_saved_draft) this.save_draft();
+                if (owns_saved_draft)
+                    this.save_draft();
                 this.set_message(owns_saved_draft
                     ? "Captured the submitted version. Your newer edits and pending attachments are still in this draft."
                     : "Captured the submitted version. A newer capture draft in another window was preserved.");
             } else {
                 this.set_message(result?.status === "duplicate" ? "This item was already captured." : "Captured to Inbox.");
 
-                if (this.host.get_settings().should_clear_after_capture) this.clear_draft();
+                if (this.host.get_settings().should_clear_after_capture)
+                    this.clear_draft();
 
-                if (this.host.get_settings().should_open_after_capture) await this.host.open_inbox();
+                if (this.host.get_settings().should_open_after_capture)
+                    await this.host.open_inbox();
 
                 this.options.on_captured?.();
             }
@@ -554,7 +562,8 @@ export class CaptureComposer {
 
     private async toggle_recording(): Promise<void> {
         try {
-            if (this.host.audio.get_state().phase === "recording") await this.host.audio.stop();
+            if (this.host.audio.get_state().phase === "recording")
+                await this.host.audio.stop();
             else await this.host.audio.start();
         } catch (error) {
             this.set_message(

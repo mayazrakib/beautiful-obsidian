@@ -335,11 +335,14 @@ export class InboxCanvas {
         this.surface.register(() => {
             this.is_alive = false;
 
-            if (this.frame_id !== undefined) this.get_window().cancelAnimationFrame(this.frame_id);
+            if (this.frame_id !== undefined)
+                this.get_window().cancelAnimationFrame(this.frame_id);
 
-            if (this.gesture_frame_id !== undefined) this.get_window().cancelAnimationFrame(this.gesture_frame_id);
+            if (this.gesture_frame_id !== undefined)
+                this.get_window().cancelAnimationFrame(this.gesture_frame_id);
 
-            if (this.camera_timer !== undefined) this.get_window().clearTimeout(this.camera_timer);
+            if (this.camera_timer !== undefined)
+                this.get_window().clearTimeout(this.camera_timer);
 
             if (this.gesture) this.finish_gesture(
                 this.gesture.pointer_id,
@@ -431,7 +434,8 @@ export class InboxCanvas {
     }
 
     fit_all(): void {
-        if (!this.geometry.nodes.length) return;
+        if (!this.geometry.nodes.length)
+            return;
 
         this.camera = fit_camera(
             this.geometry.bounds,
@@ -608,11 +612,13 @@ export class InboxCanvas {
     }
 
     private schedule_render(): void {
-        if (!this.is_alive || this.frame_id !== undefined) return;
+        if (!this.is_alive || this.frame_id !== undefined)
+            return;
 
         this.frame_id = this.get_window().requestAnimationFrame(() => {
             this.frame_id = undefined;
-            if (this.gesture && this.gesture.mode !== "pan") return;
+            if (this.gesture && this.gesture.mode !== "pan")
+                return;
             this.render();
         });
     }
@@ -629,7 +635,8 @@ export class InboxCanvas {
     }
 
     private render(): void {
-        if (!this.is_alive) return;
+        if (!this.is_alive)
+            return;
 
         const { x, y, zoom } = this.camera;
         this.world.element.style.transform = `translate(${x}px, ${y}px) scale(${zoom})`;
@@ -678,7 +685,8 @@ export class InboxCanvas {
             this.focused_id
         );
 
-        if (active_id) this.focused_id = active_id;
+        if (active_id)
+            this.focused_id = active_id;
 
         const overview = should_render_overview(
             zoom,
@@ -687,7 +695,8 @@ export class InboxCanvas {
 
         this.empty_state.element.hidden = this.geometry.nodes.length > 0;
 
-        if (overview && active_id) this.element.focus({ preventScroll: true });
+        if (overview && active_id)
+            this.element.focus({ preventScroll: true });
 
         this.is_overview = overview;
         this.overview.hidden = !overview;
@@ -695,7 +704,8 @@ export class InboxCanvas {
         this.world.element.hidden = overview;
 
         if (overview) {
-            for (const card of this.mounted.values()) card.surface.dispose();
+            for (const card of this.mounted.values())
+                card.surface.dispose();
 
             this.mounted.clear();
             this.draw_overview(visible);
@@ -766,7 +776,8 @@ export class InboxCanvas {
             if (![...this.mounted.values()].some((card) => card.title.tabIndex === 0)) {
                 const first = this.mounted.values().next().value as MountedCard | undefined;
 
-                if (first) first.title.tabIndex = 0;
+                if (first)
+                    first.title.tabIndex = 0;
             }
 
             if (active && !active.isConnected && active_id) {
@@ -791,7 +802,8 @@ export class InboxCanvas {
         this.overview.height = Math.ceil(height * ratio);
         const context = this.overview.getContext("2d");
 
-        if (!context) return;
+        if (!context)
+            return;
 
         context.setTransform(
             ratio,
@@ -902,7 +914,8 @@ export class InboxCanvas {
                 label: `Select ${item.title}`,
                 value: this.bindings.selected.has(item.id),
                 on_change: (value) => {
-                    if (value) this.bindings.selected.add(item.id); else this.bindings.selected.delete(item.id);
+                    if (value)
+                        this.bindings.selected.add(item.id); else this.bindings.selected.delete(item.id);
 
                     this.selection_anchor = item.id;
                     this.bindings.on_selection();
@@ -930,7 +943,8 @@ export class InboxCanvas {
             header,
             {
                 label: item.title,
-                on_click: () => { if (performance.now() > this.ignore_click_until) this.bindings.on_open(this.host.repository.get_item(item.id) ?? item); }
+                on_click: () => { if (performance.now() > this.ignore_click_until)
+                    this.bindings.on_open(this.host.repository.get_item(item.id) ?? item); }
             }
         ).buttonEl;
 
@@ -949,7 +963,8 @@ export class InboxCanvas {
             {
                 label: `Move ${item.title}. Arrow keys move; Shift moves farther.`,
                 icon: "grip",
-                on_click: () => { if (performance.now() > this.ignore_click_until) this.open_geometry_dialog(item.id); }
+                on_click: () => { if (performance.now() > this.ignore_click_until)
+                    this.open_geometry_dialog(item.id); }
             }
         );
 
@@ -1017,7 +1032,8 @@ export class InboxCanvas {
             (event) => {
                 const target = event.target as HTMLElement;
 
-                if (!can_start_card_drag(target)) return;
+                if (!can_start_card_drag(target))
+                    return;
 
                 this.begin_card(
                     event,
@@ -1065,16 +1081,19 @@ export class InboxCanvas {
                 if (this.thumbnail_cache.size > 256) {
                     const first = this.thumbnail_cache.keys().next().value;
 
-                    if (first) this.thumbnail_cache.delete(first);
+                    if (first)
+                        this.thumbnail_cache.delete(first);
                 }
             }
 
             void request.promise.then((attachments) => {
-                if (!surface.element.isConnected) return;
+                if (!surface.element.isConnected)
+                    return;
 
                 const attachment = attachments.find((value) => value.kind === "image");
 
-                if (!attachment) return;
+                if (!attachment)
+                    return;
 
                 const image = card.content.element.ownerDocument.createElement("img");
                 image.className = "beautiful_inbox_card_thumbnail";
@@ -1090,7 +1109,8 @@ export class InboxCanvas {
             {
                 label: `Resize ${item.title}. Arrow keys resize; Shift resizes farther.`,
                 icon: "move-diagonal-2",
-                on_click: () => { if (performance.now() > this.ignore_click_until) this.open_geometry_dialog(item.id); }
+                on_click: () => { if (performance.now() > this.ignore_click_until)
+                    this.open_geometry_dialog(item.id); }
             }
         );
 
@@ -1117,11 +1137,13 @@ export class InboxCanvas {
     }
 
     private begin_background(event: PointerEvent): void {
-        if (this.gesture || (event.button !== 0 && event.button !== 1)) return;
+        if (this.gesture || (event.button !== 0 && event.button !== 1))
+            return;
 
         const target = event.target as HTMLElement;
 
-        if (target.closest(".beautiful_inbox_item")) return;
+        if (target.closest(".beautiful_inbox_item"))
+            return;
 
         event.preventDefault();
         event.stopPropagation();
@@ -1146,11 +1168,13 @@ export class InboxCanvas {
         id: string,
         mode: "move" | "resize"
     ): void {
-        if (event.button !== 0 || this.gesture) return;
+        if (event.button !== 0 || this.gesture)
+            return;
 
         const node = this.geometry.by_id.get(id);
 
-        if (!node) return;
+        if (!node)
+            return;
 
         event.preventDefault();
         event.stopPropagation();
@@ -1215,7 +1239,8 @@ export class InboxCanvas {
     }
 
     private queue_pointer(event: PointerEvent): void {
-        if (!this.gesture || this.gesture.pointer_id !== event.pointerId) return;
+        if (!this.gesture || this.gesture.pointer_id !== event.pointerId)
+            return;
         // Pointer events can outpace display frames; only the latest sample is painted.
         this.pending_pointer = {
             pointer_id: event.pointerId,
@@ -1226,7 +1251,8 @@ export class InboxCanvas {
                 this.should_snap()
             )
         };
-        if (this.gesture_frame_id !== undefined) return;
+        if (this.gesture_frame_id !== undefined)
+            return;
         this.gesture_frame_id = this.get_window().requestAnimationFrame(() => {
             this.gesture_frame_id = undefined;
             this.flush_pointer();
@@ -1234,17 +1260,20 @@ export class InboxCanvas {
     }
 
     private flush_pointer(): void {
-        if (this.gesture_frame_id !== undefined) this.get_window().cancelAnimationFrame(this.gesture_frame_id);
+        if (this.gesture_frame_id !== undefined)
+            this.get_window().cancelAnimationFrame(this.gesture_frame_id);
         this.gesture_frame_id = undefined;
         const sample = this.pending_pointer;
         this.pending_pointer = undefined;
-        if (sample) this.update_gesture(sample);
+        if (sample)
+            this.update_gesture(sample);
     }
 
     private update_gesture(event: CanvasPointerSample): void {
         const gesture = this.gesture;
 
-        if (!gesture || gesture.pointer_id !== event.pointer_id) return;
+        if (!gesture || gesture.pointer_id !== event.pointer_id)
+            return;
 
         const screen_x = event.client_x - gesture.start_x;
         const screen_y = event.client_y - gesture.start_y;
@@ -1265,7 +1294,8 @@ export class InboxCanvas {
         } else {
             const primary = gesture.item_id ? gesture.originals.get(gesture.item_id) : undefined;
 
-            if (!primary) return;
+            if (!primary)
+                return;
 
             let frame = calculate_gesture_frame(
                 primary,
@@ -1307,16 +1337,19 @@ export class InboxCanvas {
             };
         }
 
-        if (gesture.mode === "pan") this.render();
+        if (gesture.mode === "pan")
+            this.render();
         else this.paint_gesture(gesture);
     }
 
     private paint_gesture(gesture: CanvasGesture): void {
         // A shared delta keeps a large selection proportional to mounted cards while moving.
         for (const [id, card] of this.mounted) {
-            if (!gesture.originals.has(id)) continue;
+            if (!gesture.originals.has(id))
+                continue;
             const style = card.surface.element.style;
-            if (gesture.mode === "move") style.transform = `translate3d(${this.move_delta.x}px, ${this.move_delta.y}px, 0)`;
+            if (gesture.mode === "move")
+                style.transform = `translate3d(${this.move_delta.x}px, ${this.move_delta.y}px, 0)`;
             else {
                 const frame = this.preview_frames.get(id);
                 if (frame) {
@@ -1334,19 +1367,25 @@ export class InboxCanvas {
     ): void {
         const gesture = this.gesture;
 
-        if (!gesture || gesture.pointer_id !== pointer_id) return;
+        if (!gesture || gesture.pointer_id !== pointer_id)
+            return;
 
         this.pending_pointer = undefined;
-        if (this.gesture_frame_id !== undefined) this.get_window().cancelAnimationFrame(this.gesture_frame_id);
+        if (this.gesture_frame_id !== undefined)
+            this.get_window().cancelAnimationFrame(this.gesture_frame_id);
         this.gesture_frame_id = undefined;
         this.gesture = undefined;
 
-        if (this.element.hasPointerCapture(pointer_id)) this.element.releasePointerCapture(pointer_id);
+        if (this.element.hasPointerCapture(pointer_id))
+            this.element.releasePointerCapture(pointer_id);
 
-        if (gesture.has_moved) this.ignore_click_until = performance.now() + 250;
+        if (gesture.has_moved)
+            this.ignore_click_until = performance.now() + 250;
 
-        if (should_cancel) this.camera = gesture.camera;
-        else if (gesture.mode === "pan" && gesture.has_moved) this.persist_camera();
+        if (should_cancel)
+            this.camera = gesture.camera;
+        else if (gesture.mode === "pan" && gesture.has_moved)
+            this.persist_camera();
         else if (gesture.has_moved && gesture.mode !== "pan") {
             if (gesture.mode === "move") {
                 for (const [id, original] of gesture.originals) this.preview_frames.set(
@@ -1365,7 +1404,8 @@ export class InboxCanvas {
                 frame
             ));
 
-            if (has_conflict) this.host.notify("The layout changed elsewhere. This gesture was canceled to preserve that change.");
+            if (has_conflict)
+                this.host.notify("The layout changed elsewhere. This gesture was canceled to preserve that change.");
             else this.commit_frames(new Map(this.preview_frames));
         }
 
@@ -1413,7 +1453,8 @@ export class InboxCanvas {
         event.preventDefault();
         event.stopPropagation();
 
-        if (this.gesture) return;
+        if (this.gesture)
+            return;
 
         const bounds = this.element.getBoundingClientRect();
 
@@ -1436,7 +1477,8 @@ export class InboxCanvas {
         y: number,
         factor: number
     ): void {
-        if (this.gesture) return;
+        if (this.gesture)
+            return;
 
         const zoom = Math.max(
             0.0001,
@@ -1454,7 +1496,8 @@ export class InboxCanvas {
     }
 
     private persist_camera(): void {
-        if (this.camera_timer !== undefined) this.get_window().clearTimeout(this.camera_timer);
+        if (this.camera_timer !== undefined)
+            this.get_window().clearTimeout(this.camera_timer);
 
         this.camera_timer = this.get_window().setTimeout(
             () => {
@@ -1492,7 +1535,8 @@ export class InboxCanvas {
         string,
         CanvasFrame | undefined
     >): void {
-        if (!updates.size) return;
+        if (!updates.size)
+            return;
 
         const latest = parse_canvas_layout(this.bindings.read("beautiful_canvas_layout"));
         const before = new Map<
@@ -1547,7 +1591,8 @@ export class InboxCanvas {
     private handle_keyboard(event: KeyboardEvent): void {
         const target = event.target as HTMLElement;
 
-        if (target.closest("input,textarea,select,[contenteditable='true']") || event.defaultPrevented) return;
+        if (target.closest("input,textarea,select,[contenteditable='true']") || event.defaultPrevented)
+            return;
 
         if (event.key === "Escape" && this.gesture) {
             event.preventDefault();
@@ -1573,7 +1618,8 @@ export class InboxCanvas {
             event.preventDefault();
             event.stopPropagation();
 
-            for (const node of this.geometry.nodes) this.bindings.selected.add(node.item.id);
+            for (const node of this.geometry.nodes)
+                this.bindings.selected.add(node.item.id);
 
             this.bindings.on_selection();
             this.update_selection();
@@ -1626,12 +1672,14 @@ export class InboxCanvas {
             event.stopPropagation();
             const current = node ?? this.geometry.nodes[0];
 
-            if (current) this.reveal_node(current);
+            if (current)
+                this.reveal_node(current);
 
             return;
         }
 
-        if (!node) return;
+        if (!node)
+            return;
 
         if (event.key === " ") {
             event.preventDefault();
@@ -1656,7 +1704,8 @@ export class InboxCanvas {
                     ) + 1
                 )) this.bindings.selected.add(item_id);
             } else {
-                if (this.bindings.selected.has(node.item.id)) this.bindings.selected.delete(node.item.id); else this.bindings.selected.add(node.item.id);
+                if (this.bindings.selected.has(node.item.id))
+                    this.bindings.selected.delete(node.item.id); else this.bindings.selected.add(node.item.id);
 
                 this.selection_anchor = node.item.id;
             }
@@ -1667,7 +1716,8 @@ export class InboxCanvas {
             return;
         }
 
-        if (!event.key.startsWith("Arrow")) return;
+        if (!event.key.startsWith("Arrow"))
+            return;
 
         event.preventDefault();
         event.stopPropagation();
@@ -1687,7 +1737,8 @@ export class InboxCanvas {
             for (const item_id of ids) {
                 const frame = this.geometry.by_id.get(item_id)?.frame;
 
-                if (!frame) continue;
+                if (!frame)
+                    continue;
 
                 updates.set(
                     item_id,
@@ -1745,7 +1796,8 @@ export class InboxCanvas {
             return score(left) - score(right);
         })[0];
 
-        if (nearest) this.reveal_node(nearest);
+        if (nearest)
+            this.reveal_node(nearest);
     }
 
     private reveal_node(
@@ -1753,7 +1805,8 @@ export class InboxCanvas {
         should_focus = true,
         minimum_zoom = 0.35
     ): void {
-        if (should_focus) this.focused_id = node.item.id;
+        if (should_focus)
+            this.focused_id = node.item.id;
 
         this.camera = fit_camera(
             node.frame,
@@ -1774,7 +1827,8 @@ export class InboxCanvas {
         this.persist_camera();
         this.render();
 
-        if (should_focus) this.mounted.get(node.item.id)?.title.focus({ preventScroll: true });
+        if (should_focus)
+            this.mounted.get(node.item.id)?.title.focus({ preventScroll: true });
     }
 
     private reveal_at(
@@ -1804,7 +1858,8 @@ export class InboxCanvas {
             right.frame.y + right.frame.height / 2 - y
         ))[0];
 
-        if (nearest) this.reveal_node(nearest);
+        if (nearest)
+            this.reveal_node(nearest);
         else this.zoom_at(
             client_x - bounds.left,
             client_y - bounds.top,
@@ -1821,7 +1876,8 @@ export class InboxCanvas {
             const guide = this.guide_values[index];
             let line = this.guide_pool[index];
             if (!guide) {
-                if (line) line.hidden = true;
+                if (line)
+                    line.hidden = true;
                 continue;
             }
             if (!line) {
@@ -1852,7 +1908,8 @@ export class InboxCanvas {
     private open_geometry_dialog(id: string): void {
         const node = this.geometry.by_id.get(id);
 
-        if (!node) return;
+        if (!node)
+            return;
 
         const values = { ...node.frame };
 

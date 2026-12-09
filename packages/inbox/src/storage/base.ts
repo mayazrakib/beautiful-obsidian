@@ -22,7 +22,8 @@ export async function ensure_folder(
         true
     );
 
-    if (!normalized) return;
+    if (!normalized)
+        return;
 
     let current = "";
 
@@ -38,7 +39,8 @@ export async function ensure_folder(
             try {
                 await app.vault.createFolder(current);
             } catch (error) {
-                if (!(app.vault.getAbstractFileByPath(current) instanceof TFolder)) throw error;
+                if (!(app.vault.getAbstractFileByPath(current) instanceof TFolder))
+                    throw error;
             }
         }
     }
@@ -97,7 +99,8 @@ export async function upgrade_inbox_base(
         view
     ));
 
-    if (!has_legacy) return renamed_views;
+    if (!has_legacy)
+        return renamed_views;
 
     const views: Record<
         string,
@@ -211,7 +214,8 @@ export async function ensure_inbox_base(
     ).trim();
     const name = sanitize_filename(requested_name);
 
-    if (name !== requested_name) throw new Error("The Inbox Base name contains invalid filename characters.");
+    if (name !== requested_name)
+        throw new Error("The Inbox Base name contains invalid filename characters.");
 
     const path = folder ? `${folder}/${name}.base` : `${name}.base`;
     const existing = app.vault.getAbstractFileByPath(path);
@@ -225,7 +229,8 @@ export async function ensure_inbox_base(
         return existing;
     }
 
-    if (existing) throw new Error("The Inbox Base path is occupied by a folder.");
+    if (existing)
+        throw new Error("The Inbox Base path is occupied by a folder.");
 
     await ensure_folder(
         app,
@@ -260,7 +265,8 @@ export async function ensure_inbox_base(
     } catch (error) {
         const created = app.vault.getAbstractFileByPath(path);
 
-        if (created instanceof TFile) return created;
+        if (created instanceof TFile)
+            return created;
 
         throw error;
     }

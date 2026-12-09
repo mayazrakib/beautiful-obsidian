@@ -62,7 +62,8 @@ describe(
                 ), (await api.import([{ title: "Import" }]))[0]?.item];
 
                 for (const record of records) {
-                    if (!record) throw new Error("Missing fixture result.");
+                    if (!record)
+                        throw new Error("Missing fixture result.");
                     record.path = "Changed.md";
                     record.tags.push("changed");
                 }

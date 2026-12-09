@@ -66,7 +66,8 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
             this.is_disposed = true;
             this.resolve_ready?.();
             this.auth_modal?.close();
-            for (const modal of this.active_modals) modal.close();
+            for (const modal of this.active_modals)
+                modal.close();
             this.active_modals.clear();
             this.audio.dispose();
             this.email.dispose();
@@ -76,9 +77,11 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
         this.app.workspace.onLayoutReady(() => {
             this.run_action(
                 async () => {
-                    if (this.is_disposed) return;
+                    if (this.is_disposed)
+                        return;
                     await this.repository.start();
-                    if (this.is_disposed) return;
+                    if (this.is_disposed)
+                        return;
                     this.is_ready = true;
                     this.resolve_ready?.();
                     await this.refresh_inbox_leaves();
@@ -113,8 +116,10 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
 
     async when_ready(): Promise<void> {
         await this.ready_promise;
-        if (this.initialization_error) throw this.initialization_error;
-        if (this.is_disposed) throw new Error("Beautiful Inbox is no longer enabled.");
+        if (this.initialization_error)
+            throw this.initialization_error;
+        if (this.is_disposed)
+            throw new Error("Beautiful Inbox is no longer enabled.");
     }
 
     get_settings(): InboxSettings {
@@ -230,8 +235,10 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
         });
         modal.setCloseCallback(() => {
             unsubscribe();
-            if (this.email.get_state().is_syncing) this.email.cancel();
-            if (this.auth_modal === modal) this.auth_modal = undefined;
+            if (this.email.get_state().is_syncing)
+                this.email.cancel();
+            if (this.auth_modal === modal)
+                this.auth_modal = undefined;
         });
         modal.open();
     }
@@ -242,7 +249,8 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
             const path: unknown = state.state?.file;
             const file = typeof path === "string" ? this.app.vault.getAbstractFileByPath(path) : null;
 
-            if (!(file instanceof TFile) || file.extension !== "base") continue;
+            if (!(file instanceof TFile) || file.extension !== "base")
+                continue;
 
             let parsed: unknown;
 
@@ -252,12 +260,14 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
                 continue;
             }
 
-            if (!parsed || typeof parsed !== "object" || !("views" in parsed) || !Array.isArray(parsed.views)) continue;
+            if (!parsed || typeof parsed !== "object" || !("views" in parsed) || !Array.isArray(parsed.views))
+                continue;
 
             const views = parsed.views.filter((view): view is { name?: string; type?: string } => Boolean(view) && typeof view === "object");
             const active_view = views.find((view) => view.name === state.state?.viewName) ?? views[0];
 
-            if (typeof active_view?.type !== "string" || !active_view.type.startsWith("beautiful_inbox_")) continue;
+            if (typeof active_view?.type !== "string" || !active_view.type.startsWith("beautiful_inbox_"))
+                continue;
 
             const renamed_views = await upgrade_inbox_base(
                 this.app,

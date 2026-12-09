@@ -239,7 +239,8 @@ export function parse_json_captures(
 ): CaptureInput[] {
     const parsed: unknown = JSON.parse(value);
 
-    if (!Array.isArray(parsed) || parsed.length > limit) throw new Error(`Provide a JSON array containing no more than ${limit} captures.`);
+    if (!Array.isArray(parsed) || parsed.length > limit)
+        throw new Error(`Provide a JSON array containing no more than ${limit} captures.`);
 
     const kinds: CaptureKind[] = ["text", "link", "note", "file", "image", "audio", "email"];
 
@@ -247,7 +248,8 @@ export function parse_json_captures(
         value: unknown,
         index: number
     ) => {
-        if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error(`Capture ${index + 1} must be an object.`);
+        if (!value || typeof value !== "object" || Array.isArray(value))
+            throw new Error(`Capture ${index + 1} must be an object.`);
 
         const candidate = value as Record<
             string,
@@ -259,21 +261,26 @@ export function parse_json_captures(
         for (const key of ["title", "body", "source_url", "source_note", "source_id", "external_id", "captured_at"] as const) {
             const field = candidate[key];
 
-            if (field !== undefined && typeof field !== "string") throw new Error(`Capture ${index + 1}: ${key} must be text.`);
+            if (field !== undefined && typeof field !== "string")
+                throw new Error(`Capture ${index + 1}: ${key} must be text.`);
 
-            if (typeof field === "string") result[key] = field;
+            if (typeof field === "string")
+                result[key] = field;
         }
 
-        if (!result.title?.trim() && !result.body?.trim()) throw new Error(`Capture ${index + 1} needs a title or body.`);
+        if (!result.title?.trim() && !result.body?.trim())
+            throw new Error(`Capture ${index + 1} needs a title or body.`);
 
         if (candidate.kind !== undefined) {
-            if (typeof candidate.kind !== "string" || !kinds.includes(candidate.kind as CaptureKind)) throw new Error(`Capture ${index + 1}: unsupported kind.`);
+            if (typeof candidate.kind !== "string" || !kinds.includes(candidate.kind as CaptureKind))
+                throw new Error(`Capture ${index + 1}: unsupported kind.`);
 
             result.kind = candidate.kind as CaptureKind;
         }
 
         if (candidate.tags !== undefined) {
-            if (!Array.isArray(candidate.tags) || !candidate.tags.every((tag: unknown) => typeof tag === "string")) throw new Error(`Capture ${index + 1}: tags must be a text array.`);
+            if (!Array.isArray(candidate.tags) || !candidate.tags.every((tag: unknown) => typeof tag === "string"))
+                throw new Error(`Capture ${index + 1}: tags must be a text array.`);
 
             result.tags = candidate.tags as string[];
         }
@@ -411,7 +418,8 @@ export function open_import_modal(host: InboxHost): BeautifulModal {
                             for (const capture of approved) {
                                 const result = await host.repository.capture(capture);
 
-                                if (result.status === "duplicate") duplicates += 1;
+                                if (result.status === "duplicate")
+                                    duplicates += 1;
                                 else created += 1;
                             }
 
@@ -575,7 +583,8 @@ export function open_process_next(host: InboxHost): BeautifulModal {
                 status: "processed" | "archived" | "deferred",
                 review_at?: string
             ): Promise<void> => {
-                if (!current_id) return;
+                if (!current_id)
+                    return;
 
                 const result = await host.repository.process_items(
                     [current_id],
@@ -583,7 +592,8 @@ export function open_process_next(host: InboxHost): BeautifulModal {
                     review_at
                 );
 
-                if (result.failed.length) throw new Error(result.failed.map((failure) => failure.message).join("; "));
+                if (result.failed.length)
+                    throw new Error(result.failed.map((failure) => failure.message).join("; "));
 
                 open_next();
             };
@@ -622,7 +632,8 @@ export function open_process_next(host: InboxHost): BeautifulModal {
             surface.register(host.repository.subscribe(() => {
                 const item = current_id ? host.repository.get_item(current_id) : undefined;
 
-                if (current_id && (!item || item.status !== "unprocessed")) open_next();
+                if (current_id && (!item || item.status !== "unprocessed"))
+                    open_next();
                 else inspector.refresh();
             }));
 

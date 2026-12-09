@@ -184,7 +184,9 @@ export class InboxBasesView extends BasesView {
                     label: "Select all results",
                     icon: "check-check",
                     on_click: () => {
-                        for (const group of this.filtered) for (const item of group.items) this.selected_ids.add(item.id);
+                        for (const group of this.filtered)
+                            for (const item of group.items)
+                            this.selected_ids.add(item.id);
 
                         this.update_selection();
                     }
@@ -357,7 +359,8 @@ export class InboxBasesView extends BasesView {
                                 for (const id of ids) {
                                     const item = host.repository.get_item(id);
 
-                                    if (!item) continue;
+                                    if (!item)
+                                        continue;
 
                                     try {
                                         await host.repository.update_item(
@@ -454,9 +457,11 @@ export class InboxBasesView extends BasesView {
             const email = host.email.get_state();
             const messages: string[] = [];
 
-            if (!["idle", "unavailable"].includes(audio.phase)) messages.push(`Audio: ${audio.message}`);
+            if (!["idle", "unavailable"].includes(audio.phase))
+                messages.push(`Audio: ${audio.message}`);
 
-            if (email.is_syncing) messages.push(`Email: ${email.message}`);
+            if (email.is_syncing)
+                messages.push(`Email: ${email.message}`);
 
             integration_status.element.textContent = messages.join(" · ");
             integration_status.element.hidden = messages.length === 0;
@@ -471,15 +476,18 @@ export class InboxBasesView extends BasesView {
             () => {
                 update_audio_button();
 
-                if (host.get_settings().should_show_capture) this.ensure_inline_capture();
+                if (host.get_settings().should_show_capture)
+                    this.ensure_inline_capture();
 
-                if (this.capture_details) this.capture_details.hidden = !host.get_settings().should_show_capture;
+                if (this.capture_details)
+                    this.capture_details.hidden = !host.get_settings().should_show_capture;
 
                 this.schedule_render();
             }
         ));
 
-        if (host.get_settings().should_show_capture) this.ensure_inline_capture();
+        if (host.get_settings().should_show_capture)
+            this.ensure_inline_capture();
 
         this.surface.register(host.repository.subscribe(() => {
             this.onDataUpdated();
@@ -489,22 +497,26 @@ export class InboxBasesView extends BasesView {
         this.surface.register(() => {
             this.is_alive = false;
 
-            if (this.frame_id !== undefined) this.get_window().cancelAnimationFrame(this.frame_id);
+            if (this.frame_id !== undefined)
+                this.get_window().cancelAnimationFrame(this.frame_id);
         });
 
         this.update_selection();
     }
 
     onDataUpdated(): void {
-        if (!this.data || !this.is_alive) return;
+        if (!this.data || !this.is_alive)
+            return;
 
         const all_items = this.host.repository.list_items();
         const by_path = new Map(all_items.map((item) => [item.path, item]));
         const all_ids = new Set(all_items.map((item) => item.id));
 
-        for (const id of this.selected_ids) if (!all_ids.has(id)) this.selected_ids.delete(id);
+        for (const id of this.selected_ids) if (!all_ids.has(id))
+            this.selected_ids.delete(id);
 
-        for (const id of this.search_cache.keys()) if (!all_ids.has(id)) this.search_cache.delete(id);
+        for (const id of this.search_cache.keys()) if (!all_ids.has(id))
+            this.search_cache.delete(id);
 
         this.groups = this.data.groupedData.map((group) => ({
             label: group.hasKey() ? group.key?.toString() ?? "" : "",
@@ -516,7 +528,8 @@ export class InboxBasesView extends BasesView {
     }
 
     private ensure_inline_capture(): void {
-        if (this.capture_details) return;
+        if (this.capture_details)
+            return;
 
         const capture = this.surface.element.ownerDocument.createElement("details");
         capture.className = "beautiful_inbox_quick_capture";
@@ -641,7 +654,8 @@ export class InboxBasesView extends BasesView {
     }
 
     private schedule_render(): void {
-        if (this.frame_id !== undefined || !this.is_alive) return;
+        if (this.frame_id !== undefined || !this.is_alive)
+            return;
 
         this.frame_id = this.get_window().requestAnimationFrame(() => {
             this.frame_id = undefined;
@@ -650,7 +664,8 @@ export class InboxBasesView extends BasesView {
     }
 
     private render_collection(): void {
-        if (!this.is_alive) return;
+        if (!this.is_alive)
+            return;
 
         if (this.needs_filter) {
             this.filtered = filter_groups(
@@ -720,7 +735,8 @@ export class InboxBasesView extends BasesView {
     }
 
     private async run_operation(operation: () => Promise<OperationReport>): Promise<void> {
-        if (this.is_busy) return;
+        if (this.is_busy)
+            return;
 
         const current_id = this.inspector.get_item_id();
         const current_index = current_id ? this.index_by_id.get(current_id)?.index ?? 0 : 0;
@@ -731,7 +747,8 @@ export class InboxBasesView extends BasesView {
             const report = await operation();
             this.feedback.element.hidden = report.failed.length === 0;
 
-            if (!report.failed.length) this.host.notify(`${report.succeeded.length} Inbox captures updated.`);
+            if (!report.failed.length)
+                this.host.notify(`${report.succeeded.length} Inbox captures updated.`);
 
             this.feedback.element.textContent = `${report.succeeded.length} updated${report.failed.length ? `; ${report.failed.length} failed: ${report.failed.map((failure) => failure.message).join("; ")}` : "."}`;
             this.feedback.element.dataset.state = report.failed.length ? "error" : "success";
@@ -741,7 +758,8 @@ export class InboxBasesView extends BasesView {
                 report.failed.length ? "alert" : "status"
             );
 
-            for (const id of report.succeeded) this.selected_ids.delete(id);
+            for (const id of report.succeeded)
+                this.selected_ids.delete(id);
 
             this.inspector.refresh();
             this.onDataUpdated();
@@ -753,7 +771,8 @@ export class InboxBasesView extends BasesView {
                     this.render_collection();
                     const next = this.filtered.flatMap((group) => group.items)[current_index];
 
-                    if (next) void this.inspector.open_item(next);
+                    if (next)
+                        void this.inspector.open_item(next);
                     else this.inspector.close();
                 }
             }
@@ -810,7 +829,8 @@ export function register_inbox_views(
     const active_views = new Set<InboxBasesView>();
 
     plugin.register(() => {
-        for (const view of [...active_views]) view.unload();
+        for (const view of [...active_views])
+            view.unload();
 
         active_views.clear();
     });

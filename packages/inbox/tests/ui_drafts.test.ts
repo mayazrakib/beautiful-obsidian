@@ -99,7 +99,8 @@ function create_fixture() {
                 key: string,
                 value: unknown
             ): void {
-                if (value === null) stored.delete(key);
+                if (value === null)
+                    stored.delete(key);
                 else stored.set(
                     key,
                     structuredClone(value)
@@ -151,7 +152,8 @@ function edit_input(
 ): void {
     const input = container.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[aria-label="${label}"]`);
 
-    if (!input) throw new Error(`Input not found: ${label}`);
+    if (!input)
+        throw new Error(`Input not found: ${label}`);
 
     input.value = value;
     input.dispatchEvent(new Event("input"));
@@ -163,7 +165,8 @@ function click_button(
 ): void {
     const button = Array.from(container.querySelectorAll("button")).find((candidate) => candidate.textContent === label);
 
-    if (!button) throw new Error(`Button not found: ${label}`);
+    if (!button)
+        throw new Error(`Button not found: ${label}`);
 
     button.click();
 }
@@ -174,7 +177,8 @@ function queue_file(
 ): void {
     const input = container.querySelector<HTMLInputElement>('input[type="file"]');
 
-    if (!input) throw new Error("File input not found.");
+    if (!input)
+        throw new Error("File input not found.");
 
     Object.defineProperty(
         input,
@@ -188,7 +192,8 @@ function queue_file(
 }
 
 afterEach(() => {
-    for (const owner of OWNERS.splice(0)) owner.unload();
+    for (const owner of OWNERS.splice(0))
+        owner.unload();
 
     document.body.replaceChildren();
 });
