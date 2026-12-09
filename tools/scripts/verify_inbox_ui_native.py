@@ -29,11 +29,30 @@ class NativeUiVerification(CanvasVerification):
             {}
         )
 
-        rectangle = self.native.evaluate("const e=document.querySelector('.side-dock-ribbon-action[aria-label=Inbox]');if(!e)throw Error('Native Inbox ribbon button missing');const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};")
+        rectangle = self.native.evaluate("""
+const e = document.querySelector('.side-dock-ribbon-action[aria-label=Inbox]');
+
+if (!e) {
+    throw Error('Native Inbox ribbon button missing');
+}
+
+const r = e.getBoundingClientRect();
+
+return {
+    x: r.x,
+    y: r.y,
+    width: r.width,
+    height: r.height
+};
+""")
+
         self.click(center(rectangle))
 
         self.wait_for(
-            lambda: self.native.evaluate("return app.workspace.activeLeaf.getViewState().type==='bases'&&Boolean(app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_canvas'));"),
+            lambda: self.native.evaluate("""
+return app.workspace.activeLeaf.getViewState().type === 'bases'
+    && Boolean(app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_canvas'));
+"""),
             "Inbox ribbon navigation"
         )
 
@@ -58,7 +77,14 @@ class NativeUiVerification(CanvasVerification):
     ):
         self.report["last_action"] = "fill " + label
         modal = self.native.evaluate("return Boolean(document.querySelector('.modal')); ")
-        summary = self.native.evaluate(f"const root=document.querySelector('.modal')??app.workspace.activeLeaf.view.containerEl,e=root.querySelector('[aria-label='+CSS.escape({json.dumps(label)})+']'),d=e?.closest('details:not([open])');return d?.querySelector('summary')?.textContent??null;")
+
+        summary = self.native.evaluate(f"""
+const root = document.querySelector('.modal') ?? app.workspace.activeLeaf.view.containerEl;
+const e = root.querySelector('[aria-label=' + CSS.escape({json.dumps(label)}) + ']');
+const d = e?.closest('details:not([open])');
+
+return d?.querySelector('summary')?.textContent ?? null;
+""")
 
         if summary:
             self.button(
@@ -79,13 +105,22 @@ class NativeUiVerification(CanvasVerification):
         self,
         label
     ):
-        return self.native.evaluate(f"const root=document.querySelector('.modal')??app.workspace.activeLeaf.view.containerEl;return root.querySelector('[aria-label='+CSS.escape({json.dumps(label)})+']')?.value??null;")
+        return self.native.evaluate(f"""
+const root = document.querySelector('.modal') ?? app.workspace.activeLeaf.view.containerEl;
+
+return root.querySelector('[aria-label=' + CSS.escape({json.dumps(label)}) + ']')?.value ?? null;
+""")
 
     def find_fixture(
         self,
         title
     ):
-        return self.native.evaluate(f"return app.plugins.plugins['beautiful-inbox'].api.list({{limit:200,offset:0}}).items.find(e=>e.title==={json.dumps(title)})??null;")
+        return self.native.evaluate(f"""
+return app.plugins.plugins['beautiful-inbox'].api.list({{
+    limit: 200,
+    offset: 0
+}}).items.find(e => e.title === {json.dumps(title)}) ?? null;
+""")
 
     def fixture(
         self,
