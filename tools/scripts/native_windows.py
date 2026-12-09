@@ -61,54 +61,156 @@ using System;
 using System.Text;
 using System.Runtime.InteropServices;
 public static class BeautifulCanvasWindow {
-    public delegate bool Callback(IntPtr handle, IntPtr parameter);
-    [DllImport("user32.dll")] public static extern bool EnumWindows(Callback callback, IntPtr parameter);
-    [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr handle, StringBuilder text, int count);
-    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
-    [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr handle, uint flags);
-    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr handle, out uint process);
-    [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint first, uint second, bool attach);
-    [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr handle, int command);
-    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr handle);
-    [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr handle);
-    [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr handle);
-    [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
+    public delegate bool Callback(
+        IntPtr handle,
+        IntPtr parameter
+    );
+
+    [DllImport("user32.dll")]
+    public static extern bool EnumWindows(
+        Callback callback,
+        IntPtr parameter
+    );
+
+    [DllImport(
+        "user32.dll",
+        CharSet = CharSet.Unicode
+    )]
+    public static extern int GetWindowText(
+        IntPtr handle,
+        StringBuilder text,
+        int count
+    );
+
+    [DllImport("user32.dll")]
+    public static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    public static extern IntPtr GetAncestor(
+        IntPtr handle,
+        uint flags
+    );
+
+    [DllImport("user32.dll")]
+    public static extern uint GetWindowThreadProcessId(
+        IntPtr handle,
+        out uint process
+    );
+
+    [DllImport("user32.dll")]
+    public static extern bool AttachThreadInput(
+        uint first,
+        uint second,
+        bool attach
+    );
+
+    [DllImport("user32.dll")]
+    public static extern bool ShowWindow(
+        IntPtr handle,
+        int command
+    );
+
+    [DllImport("user32.dll")]
+    public static extern bool SetForegroundWindow(IntPtr handle);
+
+    [DllImport("user32.dll")]
+    public static extern bool IsWindowVisible(IntPtr handle);
+
+    [DllImport("user32.dll")]
+    public static extern bool IsIconic(IntPtr handle);
+
+    [DllImport("kernel32.dll")]
+    public static extern uint GetCurrentThreadId();
 }
 '@
 $script:beautiful_matches = [System.Collections.Generic.List[IntPtr]]::new()
-$callback = [BeautifulCanvasWindow+Callback]{ param($handle, $parameter)
+$callback = [BeautifulCanvasWindow+Callback]{
+    param(
+        $handle,
+        $parameter
+    )
+
     $title = [System.Text.StringBuilder]::new(1024)
-    [void][BeautifulCanvasWindow]::GetWindowText($handle, $title, 1024)
+    [void][BeautifulCanvasWindow]::GetWindowText(
+        $handle,
+        $title,
+        1024
+    )
+
     if ($title.ToString() -match '(?<![A-Za-z0-9_])Obsidian_Tests(?![A-Za-z0-9_])' -and $title.ToString() -match 'Obsidian') {
         $script:beautiful_matches.Add($handle)
     }
     return $true
 }
-[void][BeautifulCanvasWindow]::EnumWindows($callback, [IntPtr]::Zero)
-if ($script:beautiful_matches.Count -ne 1) { throw 'Expected exactly one Obsidian_Tests native window.' }
+
+[void][BeautifulCanvasWindow]::EnumWindows(
+    $callback,
+    [IntPtr]::Zero
+)
+if ($script:beautiful_matches.Count -ne 1) {
+    throw 'Expected exactly one Obsidian_Tests native window.'
+}
+
 $target = $script:beautiful_matches[0]
-if ([BeautifulCanvasWindow]::IsIconic($target)) { [void][BeautifulCanvasWindow]::ShowWindow($target, 9) }
+
+if ([BeautifulCanvasWindow]::IsIconic($target)) {
+    [void][BeautifulCanvasWindow]::ShowWindow(
+        $target,
+        9
+    )
+}
+
 $current_thread = [BeautifulCanvasWindow]::GetCurrentThreadId()
 [uint32]$process_id = 0
-$foreground_thread = [BeautifulCanvasWindow]::GetWindowThreadProcessId([BeautifulCanvasWindow]::GetForegroundWindow(), [ref]$process_id)
-$target_thread = [BeautifulCanvasWindow]::GetWindowThreadProcessId($target, [ref]$process_id)
+$foreground_thread = [BeautifulCanvasWindow]::GetWindowThreadProcessId(
+    [BeautifulCanvasWindow]::GetForegroundWindow(),
+    [ref]$process_id
+)
+$target_thread = [BeautifulCanvasWindow]::GetWindowThreadProcessId(
+    $target,
+    [ref]$process_id
+)
 $attached = [System.Collections.Generic.List[uint32]]::new()
 try {
     foreach ($thread in @($foreground_thread, $target_thread) | Select-Object -Unique) {
         if ($thread -ne 0 -and $thread -ne $current_thread) {
-            if ([BeautifulCanvasWindow]::AttachThreadInput($current_thread, $thread, $true)) { $attached.Add($thread) }
+            if ([BeautifulCanvasWindow]::AttachThreadInput(
+                $current_thread,
+                $thread,
+                $true
+            )) {
+                $attached.Add($thread)
+            }
         }
     }
     [void][BeautifulCanvasWindow]::SetForegroundWindow($target)
     $foreground = [BeautifulCanvasWindow]::GetForegroundWindow()
-    if ($foreground -ne $target -and [BeautifulCanvasWindow]::GetAncestor($foreground, 3) -ne $target) { throw 'Could not foreground Obsidian_Tests.' }
+    if ($foreground -ne $target -and [BeautifulCanvasWindow]::GetAncestor($foreground, 3) -ne $target) {
+        throw 'Could not foreground Obsidian_Tests.'
+    }
 } finally {
-    foreach ($thread in $attached) { [void][BeautifulCanvasWindow]::AttachThreadInput($current_thread, $thread, $false) }
+    foreach ($thread in $attached) {
+        [void][BeautifulCanvasWindow]::AttachThreadInput(
+            $current_thread,
+            $thread,
+            $false
+        )
+    }
 }
 $target_title = [System.Text.StringBuilder]::new(1024)
-[void][BeautifulCanvasWindow]::GetWindowText($target, $target_title, 1024)
+[void][BeautifulCanvasWindow]::GetWindowText(
+    $target,
+    $target_title,
+    1024
+)
 $foreground = [BeautifulCanvasWindow]::GetForegroundWindow()
-@{ target_handle=$target.ToInt64(); title=$target_title.ToString(); foreground_handle=$foreground.ToInt64(); foreground=($foreground -eq $target -or [BeautifulCanvasWindow]::GetAncestor($foreground, 3) -eq $target); visible=[BeautifulCanvasWindow]::IsWindowVisible($target) } | ConvertTo-Json -Compress
+@{
+    target_handle = $target.ToInt64()
+    title = $target_title.ToString()
+    foreground_handle = $foreground.ToInt64()
+    foreground = ($foreground -eq $target -or [BeautifulCanvasWindow]::GetAncestor($foreground, 3) -eq $target)
+    visible = [BeautifulCanvasWindow]::IsWindowVisible($target)
+} | ConvertTo-Json -Compress
 """
 
 def focus_test_vault():
