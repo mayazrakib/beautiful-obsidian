@@ -40,11 +40,40 @@ export function convert_html_to_text(html: string): string {
     template.innerHTML = html;
     const content = template.content;
 
-    for (const element of content.querySelectorAll("script,style,iframe,object,embed,img,image,picture,source,link,base,meta,audio,video,svg,math,template,noscript")) {
+    for (const element of content.querySelectorAll(`
+        script,
+        style,
+        iframe,
+        object,
+        embed,
+        img,
+        image,
+        picture,
+        source,
+        link,
+        base,
+        meta,
+        audio,
+        video,
+        svg,
+        math,
+        template,
+        noscript
+    `)) {
         element.remove();
     }
 
-    for (const element of content.querySelectorAll("br,p,div,li,tr,h1,h2,h3,h4")) {
+    for (const element of content.querySelectorAll(`
+        br,
+        p,
+        div,
+        li,
+        tr,
+        h1,
+        h2,
+        h3,
+        h4
+    `)) {
         element.append(document.createTextNode("\n"));
     }
 

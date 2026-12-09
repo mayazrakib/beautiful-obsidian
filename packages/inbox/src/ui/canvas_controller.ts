@@ -1656,7 +1656,12 @@ export class InboxCanvas {
     private handle_keyboard(event: KeyboardEvent): void {
         const target = event.target as HTMLElement;
 
-        if (target.closest("input,textarea,select,[contenteditable='true']") || event.defaultPrevented)
+        if (target.closest(`
+            input,
+            textarea,
+            select,
+            [contenteditable='true']
+        `) || event.defaultPrevented)
             return;
 
         if (event.key === "Escape" && this.gesture) {

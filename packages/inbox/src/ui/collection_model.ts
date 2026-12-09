@@ -104,5 +104,14 @@ export function can_start_card_drag(target: Element): boolean {
     if (target.closest('[data-canvas-handle="move"]'))
         return true;
 
-    return !target.closest('input,button,a,textarea,select,[role="button"],.clickable-icon,[contenteditable="true"]');
+    return !target.closest(`
+        input,
+        button,
+        a,
+        textarea,
+        select,
+        [role="button"],
+        .clickable-icon,
+        [contenteditable="true"]
+    `);
 }
