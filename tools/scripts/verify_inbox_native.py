@@ -395,7 +395,11 @@ def parse_report(output):
     raise ValueError("Obsidian did not return a structured benchmark result.")
 
 def create_eval_guard():
-    return 'if(app.vault.getName()!=="Obsidian_Tests"){throw new Error("Wrong benchmark vault.");}'
+    return """
+    if (app.vault.getName() !== "Obsidian_Tests") {
+        throw new Error("Wrong benchmark vault.");
+    }
+"""
 
 def create_chunk_command(
     source_chunk,
@@ -406,15 +410,20 @@ def create_chunk_command(
     acknowledgement = f"BEAUTIFUL_CHUNK:{run_id}:{index}"
 
     code = (
-        "(()=>{"
+        "(() => {\n"
         + create_eval_guard()
-        + f"const state=window[{json.dumps(state_key)}];"
-        + f"if(!state||state.run_id!=={json.dumps(run_id)}){{throw new Error('Benchmark transport state missing.');}}"
-        + f"state.chunks[{index}]={json.dumps(
+        + f"    const state = window[{json.dumps(state_key)}];\n"
+        + f"""
+    if (!state || state.run_id !== {json.dumps(run_id)}) {{
+        throw new Error('Benchmark transport state missing.');
+    }}
+
+"""
+        + f"    state.chunks[{index}] = {json.dumps(
             source_chunk,
             ensure_ascii=True
-        )};"
-        + f"return {json.dumps(acknowledgement)};"
+        )};\n"
+        + f"\n    return {json.dumps(acknowledgement)};\n"
         + "})()"
     )
 
