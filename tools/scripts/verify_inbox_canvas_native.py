@@ -942,7 +942,13 @@ class CanvasVerification:
         self.report["final"] = self.snapshot()
         self.report["screenshots"].append(self.native.screenshot("canvas-after.png"))
         self.report["functional_passed"] = True
-        self.report["smoothness_passed"] = all(self.report["gesture_streams"][name]["smoothness_passed"] for name in ("single_card_drag", "single_card_resize", "selected_group_drag"))
+
+        self.report["smoothness_passed"] = all(self.report["gesture_streams"][name]["smoothness_passed"] for name in (
+            "single_card_drag",
+            "single_card_resize",
+            "selected_group_drag"
+        ))
+
         self.report["passed_scope"] = "Required native functional checks. Smoothness acceptance is reported separately."
         self.report["passed"] = True
 
