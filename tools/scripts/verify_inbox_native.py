@@ -22,7 +22,11 @@ RENDERER_SOURCE = r"""
     const report = {
         kind: "native Electron renderer benchmark", vault: options.vault,
         run_id: options.run_id, layout: "cards canvas", started_at: new Date().toISOString(),
-        thresholds_ms: { warm_open: 250, metadata_search: 150, capture_to_visible: 300 },
+        thresholds_ms: {
+            warm_open: 250,
+            metadata_search: 150,
+            capture_to_visible: 300
+        },
         sample_count: options.samples, required_items: options.minimum_items,
         acceptance_target_items: 10000, captures_are_retained: true,
         groups: {}, capture_ids: [], search_states: [], failed_samples: [], errors: [],
@@ -43,13 +47,18 @@ RENDERER_SOURCE = r"""
             const doc = render_document();
             const win = doc.defaultView ?? window;
             report.last_frame_environment = {
-                visibility: doc.visibilityState, has_focus: doc.hasFocus(), title: doc.title,
+                visibility: doc.visibilityState,
+                has_focus: doc.hasFocus(),
+                title: doc.title,
                 is_main_document: doc === document
             };
             if (doc.visibilityState !== "visible" || !doc.hasFocus()) {
                 throw new Error(`Native test-vault renderer is not foreground: visibility=${doc.visibilityState}, focus=${doc.hasFocus()}. Environmental failure.`);
             }
-            await new Promise((resolve, reject) => {
+            await new Promise((
+                resolve,
+                reject
+            ) => {
                 let frame_id;
                 let timer;
                 const cancel = () => {
@@ -72,7 +81,11 @@ RENDERER_SOURCE = r"""
             });
         }
     };
-    const wait_until = async (predicate, description, timeout_ms = 4000) => {
+    const wait_until = async (
+        predicate,
+        description,
+        timeout_ms = 4000
+    ) => {
         const started = performance.now();
         while (true) {
             check_running();
@@ -98,7 +111,10 @@ RENDERER_SOURCE = r"""
     };
     const collect_dom_bound = () => {
         const count = get_root().querySelectorAll(".beautiful_inbox_item").length;
-        report.maximum_mounted_items = Math.max(report.maximum_mounted_items, count);
+        report.maximum_mounted_items = Math.max(
+            report.maximum_mounted_items,
+            count
+        );
         if (count > 200) throw new Error(`Inbox mounted ${count} interactive cards; maximum is 200.`);
         const overview = is_overview();
         if (!count && !overview) throw new Error("Canvas rendered neither interactive cards nor an explicit overview.");
@@ -114,15 +130,30 @@ RENDERER_SOURCE = r"""
         check_running();
         const input = get_search();
         input.value = query;
-        input.dispatchEvent(new (input.ownerDocument.defaultView.Event)("input", { bubbles: true }));
+        input.dispatchEvent(new (input.ownerDocument.defaultView.Event)(
+            "input",
+            { bubbles: true }
+        ));
     };
-    const summarize = (samples, threshold_ms) => {
-        const ordered = [...samples].sort((first, second) => first - second);
+    const summarize = (
+        samples,
+        threshold_ms
+    ) => {
+        const ordered = [...samples].sort((
+            first,
+            second
+        ) => first - second);
         const p95_ms = ordered[Math.ceil(ordered.length * 0.95) - 1] ?? null;
         return {
             samples_ms: [...samples], p95_ms, minimum_ms: ordered[0] ?? null,
             maximum_ms: ordered[ordered.length - 1] ?? null, threshold_ms,
-            slow_samples: samples.map((duration_ms, index) => ({ index, duration_ms })).filter((sample) => sample.duration_ms > threshold_ms),
+            slow_samples: samples.map((
+                duration_ms,
+                index
+            ) => ({
+                index,
+                duration_ms
+            })).filter((sample) => sample.duration_ms > threshold_ms),
             passed: samples.length >= 30 && p95_ms !== null && p95_ms <= threshold_ms
         };
     };
@@ -133,12 +164,19 @@ RENDERER_SOURCE = r"""
         if (owner_window !== window) throw new Error("Native benchmark requires the active Inbox in the CLI renderer window; move the popout tab back before retrying.");
         const native_window = owner_window.electron?.remote?.getCurrentWindow?.();
         if (!native_window || native_window.isDestroyed()) throw new Error("The native test-vault window bridge is unavailable.");
-        const before = { visibility: doc.visibilityState, has_focus: doc.hasFocus(), was_minimized: native_window.isMinimized() };
+        const before = {
+            visibility: doc.visibilityState,
+            has_focus: doc.hasFocus(),
+            was_minimized: native_window.isMinimized()
+        };
         if (before.was_minimized) native_window.restore();
         native_window.show();
         native_window.focus();
         const started = performance.now();
-        await new Promise((resolve, reject) => {
+        await new Promise((
+            resolve,
+            reject
+        ) => {
             let timer;
             const cancel = () => {
                 owner_window.clearTimeout(timer);
@@ -154,7 +192,10 @@ RENDERER_SOURCE = r"""
                     } else if (performance.now() - started >= 2000) {
                         state.cancel_waiters.delete(cancel);
                         reject(new Error(`Native focus did not settle within 2000ms: visibility=${doc.visibilityState}, focus=${doc.hasFocus()}.`));
-                    } else timer = owner_window.setTimeout(poll, 25);
+                    } else timer = owner_window.setTimeout(
+                        poll,
+                        25
+                    );
                 } catch (error) {
                     state.cancel_waiters.delete(cancel);
                     reject(error);
@@ -163,26 +204,47 @@ RENDERER_SOURCE = r"""
             state.cancel_waiters.add(cancel);
             poll();
         });
-        (report.native_focus_interventions ??= []).push({ scenario, before, after: { visibility: doc.visibilityState, has_focus: doc.hasFocus() }, settled_ms: performance.now() - started });
+        (report.native_focus_interventions ??= []).push({ scenario, before, after: {
+            visibility: doc.visibilityState,
+            has_focus: doc.hasFocus()
+        }, settled_ms: performance.now() - started });
     };
-    const on_error = (event) => report.errors.push({ type: "renderer error", message: event.message || "Unknown renderer error" });
-    const on_rejection = (event) => report.errors.push({ type: "unhandled rejection", message: String(event.reason?.message ?? event.reason) });
+    const on_error = (event) => report.errors.push({
+        type: "renderer error",
+        message: event.message || "Unknown renderer error"
+    });
+    const on_rejection = (event) => report.errors.push({
+        type: "unhandled rejection",
+        message: String(event.reason?.message ?? event.reason)
+    });
     let current_sample;
     try {
         check_running();
         state.phase = "running";
         state.started_at = new Date().toISOString();
-        window.addEventListener("error", on_error);
-        window.addEventListener("unhandledrejection", on_rejection);
+        window.addEventListener(
+            "error",
+            on_error
+        );
+        window.addEventListener(
+            "unhandledrejection",
+            on_rejection
+        );
         await focus_render_window("initial setup");
         const plugin = app.plugins.plugins["beautiful-inbox"];
         if (!plugin?.api?.capture || !plugin.repository || typeof plugin.open_inbox !== "function") throw new Error("Beautiful Inbox public API is unavailable.");
-        await wait_until(() => plugin.api.list({ limit: 1 }).total >= options.minimum_items, "the required indexed fixture");
+        await wait_until(
+            () => plugin.api.list({ limit: 1 }).total >= options.minimum_items,
+            "the required indexed fixture"
+        );
         report.initial_item_count = plugin.api.list({ limit: 1 }).total;
         report.qualifies_for_10k_acceptance = report.initial_item_count >= 10000;
         check_running();
         await plugin.open_inbox();
-        await wait_until(() => find_root()?.querySelector(".beautiful_inbox_canvas"), "the cards canvas");
+        await wait_until(
+            () => find_root()?.querySelector(".beautiful_inbox_canvas"),
+            "the cards canvas"
+        );
         await wait_frames();
         report.view_state = app.workspace.activeLeaf.getViewState();
         const root = get_root();
@@ -198,14 +260,24 @@ RENDERER_SOURCE = r"""
             document_visibility: doc.visibilityState, document_has_focus: doc.hasFocus(),
             main_document_visibility: document.visibilityState, main_document_has_focus: document.hasFocus(),
             owner_is_main_document: doc === document,
-            viewport: { width: win.innerWidth, height: win.innerHeight, device_pixel_ratio: win.devicePixelRatio },
-            inbox_size: { width: root.clientWidth, height: root.clientHeight }
+            viewport: {
+                width: win.innerWidth,
+                height: win.innerHeight,
+                device_pixel_ratio: win.devicePixelRatio
+            },
+            inbox_size: {
+                width: root.clientWidth,
+                height: root.clientHeight
+            }
         };
         for (const [label, value] of [["Inbox status", "unprocessed"], ["Capture kind", "all"]]) {
             const select = root.querySelector(`select[aria-label="${label}"]`);
             if (select) {
                 check_running(); select.value = value;
-                select.dispatchEvent(new win.Event("change", { bubbles: true }));
+                select.dispatchEvent(new win.Event(
+                    "change",
+                    { bubbles: true }
+                ));
             }
         }
         set_search("");
@@ -225,7 +297,10 @@ RENDERER_SOURCE = r"""
         const warm = [];
         report.warm_open_method = "Detach only the active Inbox Base leaf, reveal preserved Welcome.md, then time a new native Base leaf open, populated cards/overview readiness, and two rendered frames.";
         report.warm_open_leaf_ids = [];
-        report.groups.warm_open = summarize(warm, 250);
+        report.groups.warm_open = summarize(
+            warm,
+            250
+        );
         for (let index = 0; index < options.samples; index++) {
             check_running();
             await focus_render_window(`warm reopen sample ${index + 1} setup`);
@@ -242,7 +317,11 @@ RENDERER_SOURCE = r"""
             await wait_frames();
             check_running();
             const started = performance.now();
-            current_sample = { group: "warm_open", index, started };
+            current_sample = {
+                group: "warm_open",
+                index,
+                started
+            };
             await plugin.open_inbox();
             await wait_until(() => {
                 const inbox = find_root();
@@ -256,8 +335,14 @@ RENDERER_SOURCE = r"""
             const remaining_leaves = new Set();
             app.workspace.iterateAllLeaves((leaf) => { remaining_leaves.add(leaf); });
             if (preserved_leaves.some((leaf) => !remaining_leaves.has(leaf))) throw new Error("A non-Inbox leaf changed during warm reopen verification.");
-            report.warm_open_leaf_ids.push({ previous: previous_leaf_id, reopened: reopened_leaf.id });
-            report.groups.warm_open = summarize(warm, 250);
+            report.warm_open_leaf_ids.push({
+                previous: previous_leaf_id,
+                reopened: reopened_leaf.id
+            });
+            report.groups.warm_open = summarize(
+                warm,
+                250
+            );
             collect_dom_bound();
             current_sample = undefined;
         }
@@ -269,27 +354,46 @@ RENDERER_SOURCE = r"""
         }));
         await focus_render_window("metadata search");
         const search = [];
-        report.groups.metadata_search = summarize(search, 150);
+        report.groups.metadata_search = summarize(
+            search,
+            150
+        );
         get_search().focus();
         for (let index = 0; index < options.samples; index++) {
             check_running();
             const query = queries[index % queries.length];
             const started = performance.now();
-            current_sample = { group: "metadata_search", index, started };
+            current_sample = {
+                group: "metadata_search",
+                index,
+                started
+            };
             set_search(query);
             await wait_frames();
             search.push(performance.now() - started);
-            report.groups.metadata_search = summarize(search, 150);
+            report.groups.metadata_search = summarize(
+                search,
+                150
+            );
             const mounted = [...get_root().querySelectorAll(".beautiful_inbox_item")];
             const matching_ids = expected.get(query);
             const overview = is_overview();
             const overview_label = get_canvas().querySelector(".beautiful_inbox_overview_label")?.textContent ?? "";
-            report.search_states.push({ query, overview, interactive_cards: mounted.length, expected_matches: matching_ids.size, overview_label });
+            report.search_states.push({
+                query,
+                overview,
+                interactive_cards: mounted.length,
+                expected_matches: matching_ids.size,
+                overview_label
+            });
             if (!matching_ids.size) throw new Error(`Fixture has no results for '${query}'.`);
             if (mounted.some((card) => !matching_ids.has(card.dataset.itemId))) throw new Error(`Search rendered a card outside '${query}' results.`);
             if (overview) {
                 report.overview_samples++;
-                const visible_count = Number(overview_label.split(" captures")[0].replace(/[^0-9]/g, ""));
+                const visible_count = Number(overview_label.split(" captures")[0].replace(
+                    /[^0-9]/g,
+                    ""
+                ));
                 if (visible_count !== matching_ids.size) throw new Error(`Overview result count differs for '${query}'.`);
             } else if (!mounted.length) throw new Error(`Search rendered no interactive results for '${query}'.`);
             collect_dom_bound();
@@ -299,38 +403,70 @@ RENDERER_SOURCE = r"""
         await wait_frames();
         const canvas = get_canvas();
         canvas.focus();
-        canvas.dispatchEvent(new (canvas.ownerDocument.defaultView.KeyboardEvent)("keydown", { key: "Home", bubbles: true }));
+        canvas.dispatchEvent(new (canvas.ownerDocument.defaultView.KeyboardEvent)("keydown", {
+            key: "Home",
+            bubbles: true
+        }));
         await wait_frames();
         if (is_overview()) throw new Error("Home keyboard action did not restore an interactive origin view before capture measurements.");
         await focus_render_window("capture to visible");
         const capture = [];
-        report.groups.capture_to_visible = summarize(capture, 300);
+        report.groups.capture_to_visible = summarize(
+            capture,
+            300
+        );
         for (let index = 0; index < options.samples; index++) {
             check_running();
             const started = performance.now();
-            current_sample = { group: "capture_to_visible", index, started };
+            current_sample = {
+                group: "capture_to_visible",
+                index,
+                started
+            };
             const captured = await plugin.api.capture({
                 title: `Native benchmark ${options.run_id} ${index + 1}`,
                 body: "Synthetic capture created by the native Inbox performance harness.",
-                kind: "text", tags: ["native-benchmark"], source_id: "native-benchmark",
+                kind: "text",
+                tags: ["native-benchmark"],
+                source_id: "native-benchmark",
                 external_id: `${options.run_id}:${index + 1}`
             });
             report.capture_ids.push(captured.item.id);
-            await wait_until(() => [...get_root().querySelectorAll(".beautiful_inbox_item")].some((card) => card.dataset.itemId === captured.item.id && (() => { const card_rect = card.getBoundingClientRect(); const viewport_rect = get_canvas().getBoundingClientRect(); return card_rect.width > 0 && card_rect.left < viewport_rect.right && card_rect.right > viewport_rect.left && card_rect.top < viewport_rect.bottom && card_rect.bottom > viewport_rect.top; })()), `capture ${index + 1} visible in the canvas`);
+            await wait_until(
+                () => [...get_root().querySelectorAll(".beautiful_inbox_item")].some((card) => card.dataset.itemId === captured.item.id && (() => { const card_rect = card.getBoundingClientRect(); const viewport_rect = get_canvas().getBoundingClientRect(); return card_rect.width > 0 && card_rect.left < viewport_rect.right && card_rect.right > viewport_rect.left && card_rect.top < viewport_rect.bottom && card_rect.bottom > viewport_rect.top; })()),
+                `capture ${index + 1} visible in the canvas`
+            );
             await wait_frames();
             capture.push(performance.now() - started);
-            report.groups.capture_to_visible = summarize(capture, 300);
+            report.groups.capture_to_visible = summarize(
+                capture,
+                300
+            );
             current_sample = undefined;
             collect_dom_bound();
         }
         report.final_item_count = plugin.api.list({ limit: 1 }).total;
         report.passed = report.qualifies_for_10k_acceptance && Object.values(report.groups).length === 3 && Object.values(report.groups).every((group) => group.passed) && report.maximum_mounted_items <= 200 && report.errors.length === 0;
     } catch (error) {
-        if (current_sample) report.failed_samples.push({ group: current_sample.group, index: current_sample.index, duration_ms: performance.now() - current_sample.started, message: String(error.message ?? error) });
-        report.errors.push({ type: "benchmark failure", message: String(error.message ?? error) });
+        if (current_sample) report.failed_samples.push({
+            group: current_sample.group,
+            index: current_sample.index,
+            duration_ms: performance.now() - current_sample.started,
+            message: String(error.message ?? error)
+        });
+        report.errors.push({
+            type: "benchmark failure",
+            message: String(error.message ?? error)
+        });
     } finally {
-        window.removeEventListener("error", on_error);
-        window.removeEventListener("unhandledrejection", on_rejection);
+        window.removeEventListener(
+            "error",
+            on_error
+        );
+        window.removeEventListener(
+            "unhandledrejection",
+            on_rejection
+        );
         report.cancelled = Boolean(state?.cancelled);
         report.completed_at = new Date().toISOString();
         if (state) { state.phase = "finished"; state.finished_at = report.completed_at; }
