@@ -585,36 +585,67 @@ def run_benchmark(arguments):
     initialization_ack = f"BEAUTIFUL_INIT:{arguments.run_id}"
     cleanup_ack = f"BEAUTIFUL_CLEAN:{arguments.run_id}"
 
-    initialization_code = (
-        "(()=>{"
-        + create_eval_guard()
-        + f"const key={state_key_json};const existing=window[key];"
-        + f"if(existing&&(existing.run_id!=={run_id_json}||existing.chunks.length!=={len(chunk_commands)})){{throw new Error('Benchmark transport conflict.');}}"
-        + f"window[key]??={{run_id:{run_id_json},chunks:new Array({len(chunk_commands)}),cancelled:false,phase:'loading',cancel_waiters:new Set()}};"
-        + f"return {json.dumps(initialization_ack)};"
-        + "})()"
-    )
+    initialization_code = f"""(() => {{{create_eval_guard()}
+    const key = {state_key_json};
+    const existing = window[key];
 
-    cleanup_code = (
-        "(()=>{"
-        + create_eval_guard()
-        + f"const key={state_key_json};"
-        + f"const state=window[key];if(state?.run_id==={run_id_json}){{state.cancelled=true;for(const cancel of state.cancel_waiters??[]){{cancel();}}state.chunks=[];if(state.phase!=='running'){{delete window[key];}}}}"
-        + f"return {json.dumps(cleanup_ack)};"
-        + "})()"
-    )
+    if (existing && (existing.run_id !== {run_id_json} || existing.chunks.length !== {len(chunk_commands)})) {{
+        throw new Error('Benchmark transport conflict.');
+    }}
 
-    final_code = (
-        "(async()=>{"
-        + create_eval_guard()
-        + f"const key={state_key_json};"
-        + "try{const state=window[key];"
-        + f"if(!state||state.run_id!=={run_id_json}||state.chunks.length!=={len(chunk_commands)}||state.chunks.filter(value=>typeof value==='string').length!=={len(chunk_commands)}){{throw new Error('Incomplete benchmark source.');}}"
-        + "const source=state.chunks.join('');"
-        + f"if(source.length!=={len(source.encode('utf-16-le')) // 2}){{throw new Error('Benchmark source length mismatch.');}}"
-        + "return await (0,eval)(source);"
-        + "}finally{delete window[key];}})()"
-    )
+    window[key] ??= {{
+        run_id: {run_id_json},
+        chunks: new Array({len(chunk_commands)}),
+        cancelled: false,
+        phase: 'loading',
+        cancel_waiters: new Set()
+    }};
+
+    return {json.dumps(initialization_ack)};
+}})()"""
+
+    cleanup_code = f"""(() => {{{create_eval_guard()}
+    const key = {state_key_json};
+    const state = window[key];
+
+    if (state?.run_id === {run_id_json}) {{
+        state.cancelled = true;
+
+        for (const cancel of state.cancel_waiters ?? []) {{
+            cancel();
+        }}
+
+        state.chunks = [];
+
+        if (state.phase !== 'running') {{
+            delete window[key];
+        }}
+    }}
+
+    return {json.dumps(cleanup_ack)};
+}})()"""
+
+    final_code = f"""(async () => {{{create_eval_guard()}
+    const key = {state_key_json};
+
+    try {{
+        const state = window[key];
+
+        if (!state || state.run_id !== {run_id_json} || state.chunks.length !== {len(chunk_commands)} || state.chunks.filter(value => typeof value === 'string').length !== {len(chunk_commands)}) {{
+            throw new Error('Incomplete benchmark source.');
+        }}
+
+        const source = state.chunks.join('');
+
+        if (source.length !== {len(source.encode('utf-16-le')) // 2}) {{
+            throw new Error('Benchmark source length mismatch.');
+        }}
+
+        return await (0, eval)(source);
+    }} finally {{
+        delete window[key];
+    }}
+}})()"""
 
     report = None
     cleanup_failure = None
