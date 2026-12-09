@@ -166,7 +166,18 @@ return app.plugins.plugins['beautiful-inbox'].api.list({{
         self,
         item_id
     ):
-        return self.native.evaluate(VISIBLE_SOURCE + f"return await Promise.race([app.plugins.plugins['beautiful-inbox'].api.read({json.dumps(item_id)}),new Promise((_,reject)=>setTimeout(()=>reject(Error('Fixture read timed out')),2000))]);")
+        return self.native.evaluate(VISIBLE_SOURCE + f"""
+return await Promise.race([
+    app.plugins.plugins['beautiful-inbox'].api.read({json.dumps(item_id)}),
+    new Promise((
+        _,
+        reject
+    ) => setTimeout(
+        () => reject(Error('Fixture read timed out')),
+        2000
+    ))
+]);
+""")
 
     def verify_actions(
         self,
@@ -181,7 +192,26 @@ return app.plugins.plugins['beautiful-inbox'].api.list({{
             self.button("Close details")
 
         self.clear_selection()
-        rectangle = self.native.evaluate(VISIBLE_SOURCE + f"const e=app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_item[data-item-id=\"{item_id}\"] input[type=checkbox]');e.scrollIntoView({{block:'nearest'}});" + SETTLE_SOURCE + "const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};")
+
+        rectangle = self.native.evaluate(
+            VISIBLE_SOURCE
+            + f"""
+const e = app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_item[data-item-id="{item_id}"] input[type=checkbox]');
+e.scrollIntoView({{block: 'nearest'}});
+"""
+            + SETTLE_SOURCE
+            + """
+const r = e.getBoundingClientRect();
+
+return {
+    x: r.x,
+    y: r.y,
+    width: r.width,
+    height: r.height
+};
+"""
+        )
+
         self.click(center(rectangle))
         self.button("Actions for selected captures")
         self.click(center(self.wait_menu("Mark processed")))
@@ -219,7 +249,30 @@ return app.plugins.plugins['beautiful-inbox'].api.list({{
         title
     ):
         self.card(item_id)
-        rectangle = self.native.evaluate(VISIBLE_SOURCE + f"const e=app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_item[data-item-id=\"{item_id}\"] input[type=checkbox]');if(e.checked)return null;e.scrollIntoView({{block:'nearest'}});" + SETTLE_SOURCE + "const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};")
+
+        rectangle = self.native.evaluate(
+            VISIBLE_SOURCE
+            + f"""
+const e = app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_item[data-item-id="{item_id}"] input[type=checkbox]');
+
+if (e.checked) {{
+    return null;
+}}
+
+e.scrollIntoView({{block: 'nearest'}});
+"""
+            + SETTLE_SOURCE
+            + """
+const r = e.getBoundingClientRect();
+
+return {
+    x: r.x,
+    y: r.y,
+    width: r.width,
+    height: r.height
+};
+"""
+        )
 
         if rectangle:
             self.click(center(rectangle))
@@ -367,7 +420,13 @@ return app.plugins.plugins['beautiful-inbox'].api.list({{
                 "Inspector draft." in self.fixture(item_id)["body"]
             )
 
-            self.native.evaluate("const e=app.workspace.activeLeaf.view.containerEl.querySelector('select[aria-label=\"Item status\"]');e.focus();return true;")
+            self.native.evaluate("""
+const e = app.workspace.activeLeaf.view.containerEl.querySelector('select[aria-label="Item status"]');
+e.focus();
+
+return true;
+""")
+
             self.native.key("Home")
             self.native.key("ArrowDown")
             self.native.key("ArrowDown")
@@ -403,10 +462,38 @@ return app.plugins.plugins['beautiful-inbox'].api.list({{
                 "restored fixture card"
             )
 
-            checkbox = self.native.evaluate(f"const e=app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_item[data-item-id=\"{item_id}\"] input[type=checkbox]');const r=e.getBoundingClientRect();return {{x:r.x,y:r.y,width:r.width,height:r.height}};")
+            checkbox = self.native.evaluate(f"""
+const e = app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_item[data-item-id="{item_id}"] input[type=checkbox]');
+const r = e.getBoundingClientRect();
+
+return {{
+    x: r.x,
+    y: r.y,
+    width: r.width,
+    height: r.height
+}};
+""")
+
             self.click(center(checkbox))
             self.button("Actions for selected captures")
-            menu = self.native.evaluate("const e=[...document.querySelectorAll('.menu-item')].find(e=>/^Defer/.test(e.textContent.trim()));if(!e)throw Error('Defer action missing');const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};")
+
+            menu = self.native.evaluate("""
+const e = [...document.querySelectorAll('.menu-item')].find(e => /^Defer/.test(e.textContent.trim()));
+
+if (!e) {
+    throw Error('Defer action missing');
+}
+
+const r = e.getBoundingClientRect();
+
+return {
+    x: r.x,
+    y: r.y,
+    width: r.width,
+    height: r.height
+};
+""")
+
             self.click(center(menu))
 
             self.button(
