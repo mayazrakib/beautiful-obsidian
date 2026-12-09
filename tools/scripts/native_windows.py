@@ -81,9 +81,12 @@ def focus_test_vault():
         timeout=20,
         check=False
     )
+
     if completed.returncode:
         raise RuntimeError(f"Test window foregrounding failed: {completed.stderr[-800:]}")
+
     metadata = json.loads(completed.stdout.strip())
+
     if not metadata.get("foreground"):
         raise RuntimeError("The exact Obsidian_Tests window is not foreground.")
 
@@ -91,6 +94,7 @@ def focus_test_vault():
 
 def resolve_cli(configured_path=None):
     executable = configured_path or (DEFAULT_CLI if Path(DEFAULT_CLI).is_file() else shutil.which("Obsidian.com"))
+
     if not executable or not Path(executable).is_file():
         raise ValueError("Obsidian CLI was not found. Pass --cli with the native Obsidian.com path.")
 
@@ -103,8 +107,10 @@ def validate_vault_path(value):
 def parse_result(output):
     for line in reversed(output.splitlines()):
         line = line.removeprefix("=> ").strip()
+
         try:
             decoded = json.loads(line)
+
             if isinstance(
                 decoded,
                 str
@@ -112,11 +118,13 @@ def parse_result(output):
                 line = decoded
         except json.JSONDecodeError:
             pass
+
         if RESULT_MARKER in line:
             return json.loads(line.split(
                 RESULT_MARKER,
                 1
             )[1])
+
     raise ValueError(f"Native CLI returned no structured result: {output[-600:]}")
 
 class NativeVault:
@@ -142,6 +150,7 @@ class NativeVault:
             timeout=self.timeout_seconds,
             check=False
         )
+
         if completed.returncode:
             raise RuntimeError(f"Obsidian {command} failed: {completed.stderr[-600:]}")
 
@@ -153,8 +162,10 @@ class NativeVault:
             "info=path"
         )
         paths = [line.strip().removeprefix("=> ") for line in output.splitlines() if "Obsidian_Tests" in line]
+
         if len(paths) != 1:
             raise ValueError("Could not verify the native test vault path.")
+
         validate_vault_path(paths[0])
         self.evaluate("return {name:app.vault.getName(),path:app.vault.adapter.getBasePath()};")
 
@@ -167,6 +178,7 @@ class NativeVault:
     ):
         guard = f"if(app.vault.getName()!=={json.dumps(TEST_VAULT)}||app.vault.adapter.getBasePath().toLowerCase()!=={json.dumps(WINDOWS_VAULT.lower())})throw Error('Wrong test vault');"
         code = f"(async()=>{{{guard}const value=await(async()=>{{{source}}})();return {json.dumps(RESULT_MARKER)}+JSON.stringify(value);}})()"
+
         if len("code=" + code) > MAX_EVAL_CHARACTERS:
             raise ValueError("The native eval payload exceeds 3500 characters. Split the operation.")
 
@@ -180,11 +192,14 @@ class NativeVault:
         source
     ):
         """Stage bounded source chunks, then run one native evaluation."""
+
         if len(source) > 20000:
             raise ValueError("Native verification source exceeds its staging bound.")
+
         key = "__beautiful_native_" + uuid.uuid4().hex
         encoded_key = json.dumps(key)
         self.evaluate(f"if(Object.hasOwn(globalThis,{encoded_key}))throw Error('Temporary key collision');globalThis[{encoded_key}]='';return true;")
+
         try:
             for offset in range(
                 0,
@@ -254,6 +269,7 @@ class NativeVault:
             0,
             "left"
         )
+
         for key in ("Control", "Shift", "Alt", "Meta"):
             self.cdp(
                 "Input.dispatchKeyEvent",
@@ -445,6 +461,7 @@ finally{e.removeEventListener('input',listen);}
     ):
         if pointer_type not in ("touch", "mouse"):
             raise ValueError("Unsupported native pointer transport.")
+
         self.validate_segment(
             start,
             delta
@@ -484,11 +501,13 @@ finally{active=false;cancelAnimationFrame(frame_id);for(const id of pending)canc
             "trusted_moves": "trusted",
             "mounted_max": "mounted"
         }
+
         for public_name, transport_name in transport_names.items():
             source = source.replace(
                 public_name,
                 transport_name
             )
+
         result = self.evaluate_script(source.replace(
             "\n",
             ""

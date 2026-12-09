@@ -56,16 +56,19 @@ class NativeUiVerification(CanvasVerification):
         self.report["last_action"] = "fill " + label
         modal = self.native.evaluate("return Boolean(document.querySelector('.modal')); ")
         summary = self.native.evaluate(f"const root=document.querySelector('.modal')??app.workspace.activeLeaf.view.containerEl,e=root.querySelector('[aria-label='+CSS.escape({json.dumps(label)})+']'),d=e?.closest('details:not([open])');return d?.querySelector('summary')?.textContent??null;")
+
         if summary:
             self.button(
                 summary,
                 modal=modal
             )
+
         result = self.native.input_text(
             label,
             value,
             modal=modal
         )
+
         if result["value"] != value:
             raise AssertionError("Native input did not replace the field value.")
 
@@ -95,8 +98,10 @@ class NativeUiVerification(CanvasVerification):
         self.open_inbox()
         self.search(title)
         self.card(item_id)
+
         if self.native.evaluate("return Boolean(app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_inspector.is_open')); "):
             self.button("Close details")
+
         self.clear_selection()
         rectangle = self.native.evaluate(VISIBLE_SOURCE + f"const e=app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_item[data-item-id=\"{item_id}\"] input[type=checkbox]');e.scrollIntoView({{block:'nearest'}});" + SETTLE_SOURCE + "const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};")
         self.click(center(rectangle))
@@ -131,8 +136,10 @@ class NativeUiVerification(CanvasVerification):
     ):
         self.card(item_id)
         rectangle = self.native.evaluate(VISIBLE_SOURCE + f"const e=app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_item[data-item-id=\"{item_id}\"] input[type=checkbox]');if(e.checked)return null;e.scrollIntoView({{block:'nearest'}});" + SETTLE_SOURCE + "const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};")
+
         if rectangle:
             self.click(center(rectangle))
+
         self.button("Actions for selected captures")
         self.click(center(self.wait_menu("Defer")))
         self.button(
@@ -181,6 +188,7 @@ class NativeUiVerification(CanvasVerification):
         title = "Native UI verification " + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         details = "Synthetic native UI fixture.\n\nCapture draft and inspector verification."
         self.report["fixture_title"] = title
+
         try:
             self.button("Capture")
             self.type_field(
@@ -337,10 +345,12 @@ class NativeUiVerification(CanvasVerification):
 
     def narrow(self):
         original = self.native.evaluate("const w=window.electron.remote.getCurrentWindow();return {bounds:w.getBounds(),maximized:w.isMaximized(),fullscreen:w.isFullScreen()};")
+
         if original["fullscreen"]:
             self.report["narrow_skipped"] = "The test window was fullscreen; its state was preserved."
 
             return
+
         try:
             self.native.evaluate(VISIBLE_SOURCE + "const w=window.electron.remote.getCurrentWindow();if(w.isMaximized())w.unmaximize();w.setBounds({...w.getBounds(),width:680,height:900});" + SETTLE_SOURCE + "return true;")
             snapshot = self.visual_snapshot()
@@ -371,14 +381,17 @@ class NativeUiVerification(CanvasVerification):
         self.report["original_appearance"] = original
         self.report["themes"] = []
         self.report["screenshots"] = []
+
         try:
             installed = self.native.command("themes").splitlines()
+
             for name in ("Minimal", "Catppuccin"):
                 if name not in installed:
                     self.native.command(
                         "theme:install",
                         "name=" + name
                     )
+
             for theme in ("", "Minimal", "Catppuccin"):
                 self.native.command(
                     "theme:set",
@@ -388,11 +401,14 @@ class NativeUiVerification(CanvasVerification):
                     lambda: self.native.evaluate(f"return app.customCss.theme==={json.dumps(theme)};"),
                     "community theme activation"
                 )
+
                 if not theme:
                     self.menu_action("Fit all captures")
                     before_overview = self.overview_snapshot()
+
                 for scheme in ("light", "dark"):
                     self.color_scheme(scheme)
+
                     if not theme:
                         overview = self.overview_snapshot()
                         self.check(
@@ -402,6 +418,7 @@ class NativeUiVerification(CanvasVerification):
                         )
                         self.report["screenshots"].append(self.native.screenshot("ui-overview-default-" + scheme + ".png"))
                         self.menu_action("Reset camera")
+
                     snapshot = self.visual_snapshot()
                     self.report["themes"].append({"name": theme or "Default", "scheme": scheme, **snapshot})
                     self.check(
@@ -410,10 +427,13 @@ class NativeUiVerification(CanvasVerification):
                         snapshot
                     )
                     self.report["screenshots"].append(self.native.screenshot("ui-" + (theme.lower() or "default") + "-" + scheme + ".png"))
+
                     if not theme and scheme == "light":
                         self.menu_action("Fit all captures")
                         before_overview = self.overview_snapshot()
+
                 self.menu_action("Reset camera")
+
             self.report["retained_test_themes"] = ["Minimal", "Catppuccin"]
             self.native.command(
                 "theme:set",
@@ -452,6 +472,7 @@ def main():
     native = NativeVault(arguments.cli)
     native.guard()
     verification = NativeUiVerification(native)
+
     try:
         getattr(
             verification,
@@ -467,6 +488,7 @@ def main():
         except Exception as error:
             verification.report["cleanup_error"] = str(error)
             verification.report["passed"] = False
+
         verification.report["finished_at"] = datetime.now(timezone.utc).isoformat()
         folder = MOUNTED_VAULT / ".obsidian" / "beautiful-inbox-evidence"
         folder.mkdir(exist_ok=True)
@@ -478,6 +500,7 @@ def main():
             ) + "\n",
             encoding="utf-8"
         )
+
     print(json.dumps({"passed": verification.report["passed"], "evidence": str(path), "error": verification.report.get("error")}))
 
     return 0 if verification.report["passed"] else 1

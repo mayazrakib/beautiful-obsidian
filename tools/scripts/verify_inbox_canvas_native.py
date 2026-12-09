@@ -56,8 +56,10 @@ def is_snapped(
             abs_tol=0.02
         ):
             continue
+
         anchors = [frame[position] + frame[size] * ratio for ratio in (0, 0.5, 1)]
         targets = [other[position] + other[size] * ratio for other in others for ratio in (0, 0.5, 1)]
+
         if not any(math.isclose(
             anchor,
             target,
@@ -77,22 +79,29 @@ def parse_persisted_frame(
         pattern,
         content
     )
+
     if not match:
         raise ValueError("The persisted Base has no layout entry for the card UUID.")
+
     indentation = len(match.group(1))
     result = {}
+
     for line in content[match.end():].splitlines():
         if not line.strip():
             continue
+
         if len(line) - len(line.lstrip()) <= indentation:
             break
+
         field = re.fullmatch(
             r"\s+(x|y|width|height):\s+(-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)\s*",
             line,
             re.I
         )
+
         if field:
             result[field.group(1)] = float(field.group(2))
+
     if set(result) != {"x", "y", "width", "height"}:
         raise ValueError("The persisted card geometry is incomplete or not numeric.")
 
@@ -103,6 +112,7 @@ def parse_camera_transform(transform):
         r"translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\) scale\(([\d.]+)\)",
         transform
     )
+
     if not match:
         raise ValueError("Unexpected canvas camera transform.")
 
@@ -122,19 +132,25 @@ def has_persisted_camera(
         r"(?m)^(\s*)beautiful_canvas_camera:\s*$",
         content
     )
+
     if not match:
         return False
+
     indentation = len(match.group(1))
     fields = {}
+
     for line in content[match.end():].splitlines():
         if not line.strip():
             continue
+
         if len(line) - len(line.lstrip()) <= indentation:
             break
+
         field = re.fullmatch(
             r"\s+(x|y|zoom):\s+(-?[\d.eE+-]+)\s*",
             line
         )
+
         if field:
             fields[field.group(1)] = float(field.group(2))
 
@@ -146,6 +162,7 @@ def has_persisted_camera(
 
 def summarize_timings(values):
     ordered = sorted(values)
+
     if not ordered:
         return {"count": 0}
 
@@ -164,8 +181,10 @@ def classify_long_tasks(
     phases
 ):
     result = []
+
     for task in tasks:
         start, end = task["start"], task["start"] + task["duration"]
+
         if "up" in phases and start >= phases["up"]:
             phase = "drop_commit_or_post_drop"
         elif "up" in phases and end > phases["up"]:
@@ -177,6 +196,7 @@ def classify_long_tasks(
             phase = "drag"
         else:
             phase = "gesture_start"
+
         result.append({**task, "phase": phase})
 
     return result
@@ -210,6 +230,7 @@ class CanvasVerification:
             ("PASS " if condition else "FAIL ") + name,
             flush=True
         )
+
         if not condition:
             raise AssertionError(name)
 
@@ -227,14 +248,18 @@ class CanvasVerification:
     ):
         deadline = time.monotonic() + timeout
         latest = None
+
         while time.monotonic() < deadline:
             try:
                 latest = predicate()
             except StopIteration:
                 latest = None
+
             if latest:
                 return latest
+
             time.sleep(0.08)
+
         raise TimeoutError(f"Timed out waiting for {description}.")
 
     def card(
@@ -269,10 +294,13 @@ class CanvasVerification:
         preferred
     ):
         viewport = self.snapshot()["viewport"]
+
         for delta in (preferred, (-preferred[0], -preferred[1])):
             x, y = start[0] + delta[0], start[1] + delta[1]
+
             if viewport["x"] + 2 < x < viewport["x"] + viewport["width"] - 2 and viewport["y"] + 2 < y < viewport["y"] + viewport["height"] - 2:
                 return delta
+
         raise ValueError("Neither test gesture direction fits the active canvas. No input was sent.")
 
     def persisted(
@@ -312,8 +340,10 @@ class CanvasVerification:
         point
     ):
         valid = self.native.evaluate(f"return {point[0]}>=0&&{point[1]}>=0&&{point[0]}<innerWidth&&{point[1]}<innerHeight&&Boolean(document.elementFromPoint({point[0]},{point[1]}));")
+
         if not valid:
             raise ValueError("A native click target is outside the visible renderer. No pointer input was sent.")
+
         self.native.pointer_tap(point)
 
     def numeric_dialog(
@@ -331,14 +361,17 @@ class CanvasVerification:
             "numeric modal fields"
         )
         entered = self.native.input_fields(frame)
+
         for key, value in frame.items():
             actual = entered[key]
+
             if not actual["trusted"] or not math.isclose(
                 float(actual["value"]),
                 value,
                 abs_tol=0.001
             ):
                 raise AssertionError("Native numeric editing did not replace the existing field value.")
+
         button = self.native.evaluate("const e=[...document.querySelectorAll('.modal button')].find(e=>e.textContent==='Apply');if(!e)throw Error('Apply missing');const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};")
         self.click(center(button))
         self.wait_for(
@@ -435,6 +468,7 @@ class CanvasVerification:
             "gesture_streams",
             {}
         )[name] = metrics
+
         if required:
             self.check(
                 name + " delivers trusted native pointer moves and geometry changes",
@@ -444,6 +478,7 @@ class CanvasVerification:
 
     def clear_selection(self):
         rectangle = self.native.evaluate("const e=[...app.workspace.activeLeaf.view.containerEl.querySelectorAll('button')].find(e=>e.textContent==='Clear selection');if(!e||e.closest('[hidden]'))return null;const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};")
+
         if rectangle:
             self.click(center(rectangle))
 
@@ -463,6 +498,7 @@ class CanvasVerification:
     def measure_selection(self):
         self.clear_selection()
         original_search = self.search("Capture 099")
+
         try:
             self.wait_for(
                 lambda: (snapshot if (snapshot := self.snapshot())["cards"] and all(card["title"].startswith("Capture 099") for card in snapshot["cards"]) else None),
@@ -500,8 +536,10 @@ class CanvasVerification:
         self.search("")
         self.menu_action("Reset camera")
         has_grid = self.native.evaluate("return app.workspace.activeLeaf.view.containerEl.querySelector('.beautiful_inbox_canvas').classList.contains('has_grid');")
+
         if not has_grid:
             self.menu_action("Toggle alignment grid")
+
         fixture_title = "Native canvas fixture " + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         fixture_result = self.native.evaluate(f"return await app.plugins.plugins['beautiful-inbox'].api.capture({{title:{json.dumps(fixture_title)},body:'Synthetic native canvas acceptance fixture.'}});")
         fixture = fixture_result["item"]
@@ -769,6 +807,7 @@ class CanvasVerification:
             (24, 16)
         )
         self.measure_selection()
+
         try:
             self.stream_metrics(
                 "optional_single_card_mouse_drag",
@@ -786,6 +825,7 @@ class CanvasVerification:
                 "gesture_streams",
                 {}
             )["optional_single_card_mouse_drag"] = {"passed": False, "error": str(error)}
+
         content = self.native.evaluate("const p=app.plugins.plugins['beautiful-inbox'];return await app.vault.read(await p.repository.ensure_base());")
         registered_source = (Path(__file__).resolve().parents[2] / "packages/inbox/src/ui/inbox_view.ts").read_text(encoding="utf-8")
         source_types = re.findall(
@@ -817,6 +857,7 @@ class CanvasVerification:
 class HarnessTests(unittest.TestCase):
     def test_guard_rejects_other_vault(self):
         validate_vault_path(WINDOWS_VAULT)
+
         with self.assertRaises(ValueError):
             validate_vault_path(r"C:\Users\Mayaz\OneDrive\Notes")
 
@@ -833,6 +874,7 @@ class HarnessTests(unittest.TestCase):
             ),
             {"x": -16, "y": 32, "width": 352, "height": 240}
         )
+
         with self.assertRaises(ValueError):
             parse_persisted_frame(
                 content,
@@ -891,10 +933,12 @@ def main():
         help="Run pure transport/geometry tests without executing Obsidian."
     )
     arguments = parser.parse_args()
+
     if arguments.self_test:
         suite = unittest.defaultTestLoader.loadTestsFromTestCase(HarnessTests)
 
         return 0 if unittest.TextTestRunner().run(suite).wasSuccessful() else 1
+
     native = NativeVault(arguments.cli)
     verification = CanvasVerification(native)
     evidence_folder = MOUNTED_VAULT / ".obsidian" / "beautiful-inbox-evidence"
@@ -903,6 +947,7 @@ def main():
         parents=True,
         exist_ok=True
     )
+
     try:
         verification.run()
     except Exception as error:
@@ -914,6 +959,7 @@ def main():
         except Exception as error:
             verification.report["cleanup_error"] = str(error)
             verification.report["passed"] = False
+
         verification.report["finished_at"] = datetime.now(timezone.utc).isoformat()
         path = evidence_folder / "canvas.json"
         path.write_text(
@@ -923,6 +969,7 @@ def main():
             ) + "\n",
             encoding="utf-8"
         )
+
     print(json.dumps({"passed": verification.report["passed"], "evidence": str(path), "error": verification.report.get("error")}))
 
     return 0 if verification.report["passed"] else 1
