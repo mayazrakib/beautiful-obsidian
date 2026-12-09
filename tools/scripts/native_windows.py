@@ -398,7 +398,7 @@ return true;
 const source = globalThis[{encoded_key}];
 delete globalThis[{encoded_key}];
 
-return await eval('(async()=>{{' + source + '}})()');
+return await eval('(async () => {{\\n' + source + '\\n}})()');
 """)
         finally:
             self.evaluate(f"""

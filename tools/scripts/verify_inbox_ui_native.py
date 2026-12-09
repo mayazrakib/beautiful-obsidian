@@ -72,7 +72,11 @@ return app.workspace.activeLeaf.getViewState().type === 'bases'
             VISIBLE_SOURCE
             + f"""
 const root = {root};
-const e = [...root.querySelectorAll('button,[role=button],summary')].find(e =>
+const e = [...root.querySelectorAll(`
+    button,
+    [role=button],
+    summary
+`)].find(e =>
     (e.getAttribute('aria-label') === {json.dumps(label)} || e.textContent.trim() === {json.dumps(label)})
     && e.getBoundingClientRect().width > 0
 );
