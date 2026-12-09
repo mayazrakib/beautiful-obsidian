@@ -238,10 +238,18 @@ class NativeVault:
         buttons=0,
         modifiers=0
     ):
-        self.cdp("Input.dispatchMouseEvent", {
-            "type": kind, "x": x, "y": y, "button": button,
-            "buttons": buttons, "clickCount": 1, "modifiers": modifiers
-        })
+        self.cdp(
+            "Input.dispatchMouseEvent",
+            {
+                "type": kind,
+                "x": x,
+                "y": y,
+                "button": button,
+                "buttons": buttons,
+                "clickCount": 1,
+                "modifiers": modifiers
+            }
+        )
 
     def key(
         self,
