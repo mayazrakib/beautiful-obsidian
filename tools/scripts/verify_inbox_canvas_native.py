@@ -346,7 +346,12 @@ class CanvasVerification:
         self,
         item_id
     ):
-        content = self.native.evaluate("const p=app.plugins.plugins['beautiful-inbox'];const f=await p.repository.ensure_base();return await app.vault.read(f);")
+        content = self.native.evaluate("""
+const p = app.plugins.plugins['beautiful-inbox'];
+const f = await p.repository.ensure_base();
+
+return await app.vault.read(f);
+""")
 
         return parse_persisted_frame(
             content,
@@ -378,7 +383,13 @@ class CanvasVerification:
         self,
         point
     ):
-        valid = self.native.evaluate(f"return {point[0]}>=0&&{point[1]}>=0&&{point[0]}<innerWidth&&{point[1]}<innerHeight&&Boolean(document.elementFromPoint({point[0]},{point[1]}));")
+        valid = self.native.evaluate(f"""
+return {point[0]} >= 0 && {point[1]} >= 0 && {point[0]} < innerWidth && {point[1]} < innerHeight
+    && Boolean(document.elementFromPoint(
+        {point[0]},
+        {point[1]}
+    ));
+""")
 
         if not valid:
             raise ValueError("A native click target is outside the visible renderer. No pointer input was sent.")
@@ -391,13 +402,25 @@ class CanvasVerification:
         frame
     ):
         selector = f'.beautiful_inbox_item[data-item-id="{item_id}"]'
-        rectangle = self.native.evaluate(f"const e=app.workspace.activeLeaf.view.containerEl.querySelector({json.dumps(selector)}).querySelector('[aria-label^=\"More actions for\"]');const r=e.getBoundingClientRect();return {{x:r.x,y:r.y,width:r.width,height:r.height}};")
+
+        rectangle = self.native.evaluate(f"""
+const e = app.workspace.activeLeaf.view.containerEl.querySelector({json.dumps(selector)}).querySelector('[aria-label^="More actions for"]');
+const r = e.getBoundingClientRect();
+
+return {{
+    x: r.x,
+    y: r.y,
+    width: r.width,
+    height: r.height
+}};
+""")
+
         self.click(center(rectangle))
         menu = self.wait_menu("Position and size")
         self.click(center(menu))
 
         self.wait_for(
-            lambda: self.native.evaluate("return document.querySelector('.modal input[aria-label=x]')?.getBoundingClientRect().width>0;"),
+            lambda: self.native.evaluate("return document.querySelector('.modal input[aria-label=x]')?.getBoundingClientRect().width > 0;"),
             "numeric modal fields"
         )
 
@@ -413,7 +436,23 @@ class CanvasVerification:
             ):
                 raise AssertionError("Native numeric editing did not replace the existing field value.")
 
-        button = self.native.evaluate("const e=[...document.querySelectorAll('.modal button')].find(e=>e.textContent==='Apply');if(!e)throw Error('Apply missing');const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};")
+        button = self.native.evaluate("""
+const e = [...document.querySelectorAll('.modal button')].find(e => e.textContent === 'Apply');
+
+if (!e) {
+    throw Error('Apply missing');
+}
+
+const r = e.getBoundingClientRect();
+
+return {
+    x: r.x,
+    y: r.y,
+    width: r.width,
+    height: r.height
+};
+""")
+
         self.click(center(button))
 
         self.wait_for(
@@ -434,7 +473,24 @@ class CanvasVerification:
         label
     ):
         return self.wait_for(
-            lambda: self.native.evaluate(f"const e=[...document.querySelectorAll('.menu-item')].find(e=>e.textContent.includes({json.dumps(label)})&&e.getBoundingClientRect().width>0);if(!e)return null;const r=e.getBoundingClientRect();return {{x:r.x,y:r.y,width:r.width,height:r.height}};"),
+            lambda: self.native.evaluate(f"""
+const e = [...document.querySelectorAll('.menu-item')].find(e =>
+    e.textContent.includes({json.dumps(label)}) && e.getBoundingClientRect().width > 0
+);
+
+if (!e) {{
+    return null;
+}}
+
+const r = e.getBoundingClientRect();
+
+return {{
+    x: r.x,
+    y: r.y,
+    width: r.width,
+    height: r.height
+}};
+"""),
             "menu item " + label
         )
 
@@ -442,13 +498,29 @@ class CanvasVerification:
         self,
         label
     ):
-        rectangle = self.native.evaluate("const e=app.workspace.activeLeaf.view.containerEl.querySelector('[aria-label=\"More Inbox actions\"]');if(!e)throw Error('Inbox menu missing');const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};")
+        rectangle = self.native.evaluate("""
+const e = app.workspace.activeLeaf.view.containerEl.querySelector('[aria-label="More Inbox actions"]');
+
+if (!e) {
+    throw Error('Inbox menu missing');
+}
+
+const r = e.getBoundingClientRect();
+
+return {
+    x: r.x,
+    y: r.y,
+    width: r.width,
+    height: r.height
+};
+""")
+
         self.click(center(rectangle))
         menu = self.wait_menu(label)
         self.click(center(menu))
 
         self.wait_for(
-            lambda: self.native.evaluate("return ![...document.querySelectorAll('.menu-item')].some(e=>e.getBoundingClientRect().width>0);"),
+            lambda: self.native.evaluate("return ![...document.querySelectorAll('.menu-item')].some(e => e.getBoundingClientRect().width > 0);"),
             "menu close"
         )
 
