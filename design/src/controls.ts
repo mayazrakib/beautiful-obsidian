@@ -89,6 +89,7 @@ export function create_button(
     const button = new ButtonComponent(surface.element);
     button.setButtonText(options.label);
     button.setDisabled(options.is_disabled ?? false);
+
     button.onClick(bind_callback(
         surface,
         options.on_click
@@ -131,6 +132,7 @@ export function create_icon_button(
 
     button.extraSettingsEl.tabIndex = 0;
     button.setDisabled(options.is_disabled ?? false);
+
     button.onClick(bind_callback(
         surface,
         options.on_click
@@ -170,6 +172,7 @@ export function create_text_input(
     input.setValue(options.value ?? "");
     input.setPlaceholder(options.placeholder ?? "");
     input.setDisabled(options.is_disabled ?? false);
+
     input.onChange(bind_callback(
         surface,
         options.on_change
@@ -197,6 +200,7 @@ export function create_toggle(
 
     toggle.setValue(options.value);
     toggle.setDisabled(options.is_disabled ?? false);
+
     toggle.onChange(bind_callback(
         surface,
         options.on_change
@@ -232,6 +236,7 @@ export function create_dropdown(
     dropdown.addOptions({ ...options.options });
     dropdown.setValue(options.value);
     dropdown.setDisabled(options.is_disabled ?? false);
+
     dropdown.onChange(bind_callback(
         surface,
         options.on_change
@@ -273,6 +278,7 @@ export function create_menu(
         menu.addItem((item) => {
             item.setTitle(action.label);
             item.setDisabled(action.is_disabled ?? false);
+
             item.onClick(bind_callback(
                 surface,
                 action.on_click

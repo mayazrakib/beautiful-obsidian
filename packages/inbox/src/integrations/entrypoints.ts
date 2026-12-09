@@ -145,6 +145,7 @@ export function register_capture_entrypoints(
 
         return operation();
     });
+
     plugin.registerObsidianProtocolHandler(
         "beautiful-inbox",
         (params) => {

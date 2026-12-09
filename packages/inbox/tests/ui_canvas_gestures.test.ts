@@ -25,7 +25,9 @@ function create_fixture() {
         number,
         FrameRequestCallback
     >();
+
     let sequence = 0;
+
     vi.spyOn(
         window,
         "requestAnimationFrame"
@@ -37,10 +39,12 @@ function create_fixture() {
 
         return sequence;
     });
+
     vi.spyOn(
         window,
         "cancelAnimationFrame"
     ).mockImplementation((id) => { callbacks.delete(id); });
+
     const item: InboxItem = {
         id: "capture_1",
         path: "Inbox/First.md",
@@ -53,10 +57,12 @@ function create_fixture() {
         revision: "revision_1"
 
     };
+
     const configuration = new Map<
         string,
         unknown
     >();
+
     const write = vi.fn((
         key: string,
         value: unknown
@@ -66,10 +72,12 @@ function create_fixture() {
             structuredClone(value)
         );
     });
+
     const listeners = new Map<
         string,
         () => void
     >();
+
     const workspace = {
         on: vi.fn((
             event: string,
@@ -85,6 +93,7 @@ function create_fixture() {
         offref: vi.fn((reference: { event: string }) => { listeners.delete(reference.event); })
 
     };
+
     const host = {
         app: { workspace },
         repository: {
@@ -96,11 +105,13 @@ function create_fixture() {
         notify: vi.fn()
 
     } as unknown as InboxHost;
+
     const owner = new Component();
     owner.load();
     OWNERS.push(owner);
     const container = document.createElement("div");
     document.body.append(container);
+
     const canvas = new InboxCanvas(
         create_surface(
             owner,
@@ -116,7 +127,9 @@ function create_fixture() {
 
         }
     );
+
     const captured = new Set<number>();
+
     Object.assign(
         canvas.element,
         {
@@ -126,6 +139,7 @@ function create_fixture() {
 
         }
     );
+
     const flush = () => {
         const pending = [...callbacks.values()];
         callbacks.clear();
@@ -133,12 +147,14 @@ function create_fixture() {
         for (const callback of pending)
             callback(performance.now());
     };
+
     canvas.set_groups([{
         key: "all",
         label: "",
         items: [item]
 
     }]);
+
     flush();
     const card = container.querySelector<HTMLElement>(".beautiful_inbox_item");
 
@@ -152,6 +168,7 @@ function create_fixture() {
         height: Number.parseFloat(card.style.height)
 
     };
+
     const handle = (mode: "move" | "resize") => {
         const element = card.querySelector<HTMLElement>(`[data-canvas-handle="${mode}"]`);
 
@@ -160,6 +177,7 @@ function create_fixture() {
 
         return element;
     };
+
     const saved = () => (configuration.get("beautiful_canvas_layout") as {
         cards: Record<
             string,
@@ -206,11 +224,13 @@ function send_pointer(
 
         }
     );
+
     Object.defineProperty(
         event,
         "pointerId",
         { value: 7 }
     );
+
     target.dispatchEvent(event);
 }
 
@@ -229,6 +249,7 @@ describe(
             "coalesces a pointer burst and preserves fractional free-form movement without saving previews",
             () => {
                 const fixture = create_fixture();
+
                 send_pointer(
                     fixture.handle("move"),
                     "pointerdown",
@@ -251,12 +272,14 @@ describe(
                 expect(fixture.card.style.transform).toBe("translate3d(40.25px, 11.5px, 0)");
                 expect(fixture.card.style.left).toBe(`${fixture.original.x}px`);
                 expect(fixture.write).not.toHaveBeenCalled();
+
                 send_pointer(
                     fixture.canvas.element,
                     "pointerup",
                     140.25,
                     111.5
                 );
+
                 expect(fixture.saved()?.x).toBe(fixture.original.x + 40.25);
                 expect(fixture.saved()?.y).toBe(fixture.original.y + 11.5);
                 expect(fixture.write).toHaveBeenCalledTimes(1);
@@ -267,18 +290,21 @@ describe(
             "uses Shift for grid snapping and commits the final pointerup sample without waiting for a frame",
             () => {
                 const fixture = create_fixture();
+
                 send_pointer(
                     fixture.handle("move"),
                     "pointerdown",
                     100,
                     100
                 );
+
                 send_pointer(
                     fixture.canvas.element,
                     "pointermove",
                     105,
                     105
                 );
+
                 send_pointer(
                     fixture.canvas.element,
                     "pointerup",
@@ -286,6 +312,7 @@ describe(
                     121.5,
                     true
                 );
+
                 expect(fixture.saved()?.x).toBe(64);
                 expect(fixture.saved()?.y).toBe(48);
                 expect(fixture.card.style.transform).toBe("");
@@ -297,21 +324,25 @@ describe(
             "resizes freely and restores both dimensions when Escape cancels",
             () => {
                 const fixture = create_fixture();
+
                 send_pointer(
                     fixture.handle("resize"),
                     "pointerdown",
                     100,
                     100
                 );
+
                 send_pointer(
                     fixture.canvas.element,
                     "pointermove",
                     119.25,
                     127.5
                 );
+
                 fixture.flush();
                 expect(fixture.card.style.width).toBe(`${fixture.original.width + 19.25}px`);
                 expect(fixture.card.style.height).toBe(`${fixture.original.height + 27.5}px`);
+
                 fixture.canvas.element.dispatchEvent(new KeyboardEvent(
                     "keydown",
                     {
@@ -320,6 +351,7 @@ describe(
 
                     }
                 ));
+
                 expect(fixture.card.style.width).toBe(`${fixture.original.width}px`);
                 expect(fixture.card.style.height).toBe(`${fixture.original.height}px`);
                 expect(fixture.write).not.toHaveBeenCalled();
@@ -330,18 +362,21 @@ describe(
             "defers background projection replacement until the active gesture ends",
             () => {
                 const fixture = create_fixture();
+
                 send_pointer(
                     fixture.handle("move"),
                     "pointerdown",
                     100,
                     100
                 );
+
                 send_pointer(
                     fixture.canvas.element,
                     "pointermove",
                     117.25,
                     119.5
                 );
+
                 fixture.canvas.set_groups([{
                     key: "all",
                     label: "",
@@ -353,15 +388,18 @@ describe(
                     }]
 
                 }]);
+
                 fixture.flush();
                 expect(fixture.card.isConnected).toBe(true);
                 expect(fixture.card.textContent).toContain("First capture");
+
                 send_pointer(
                     fixture.canvas.element,
                     "pointerup",
                     117.25,
                     119.5
                 );
+
                 fixture.flush();
                 expect(fixture.canvas.element.textContent).toContain("Background update");
                 expect(fixture.saved()?.x).toBe(fixture.original.x + 17.25);
@@ -382,22 +420,28 @@ describe(
                     textAlign: ""
 
                 };
+
                 vi.spyOn(
                     HTMLCanvasElement.prototype,
                     "getContext"
                 ).mockReturnValue(context as unknown as CanvasRenderingContext2D);
+
                 const fixture = create_fixture();
+
                 fixture.canvas.element.style.setProperty(
                     "--text-muted",
                     "rgb(1, 2, 3)"
                 );
+
                 fixture.canvas.zoom_by(0.1);
                 fixture.flush();
                 expect(context.fillStyle).toBe("rgb(1, 2, 3)");
+
                 fixture.canvas.element.style.setProperty(
                     "--text-muted",
                     "rgb(4, 5, 6)"
                 );
+
                 fixture.emit_theme();
                 expect(fixture.callbacks.size).toBe(1);
                 fixture.flush();
@@ -413,18 +457,21 @@ describe(
             "discards a queued movement when the view unloads",
             () => {
                 const fixture = create_fixture();
+
                 send_pointer(
                     fixture.handle("move"),
                     "pointerdown",
                     100,
                     100
                 );
+
                 send_pointer(
                     fixture.canvas.element,
                     "pointermove",
                     180,
                     130
                 );
+
                 fixture.owner.unload();
                 fixture.flush();
                 expect(fixture.write).not.toHaveBeenCalled();

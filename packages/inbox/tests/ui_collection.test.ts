@@ -193,10 +193,12 @@ describe(
             () => {
                 const action = document.createElement("div");
                 action.className = "clickable-icon extra-setting-button";
+
                 action.setAttribute(
                     "role",
                     "button"
                 );
+
                 const icon = document.createElement("span");
                 action.append(icon);
                 expect(can_start_card_drag(icon)).toBe(false);
@@ -210,10 +212,12 @@ describe(
             () => {
                 const handle = document.createElement("div");
                 handle.className = "clickable-icon";
+
                 handle.setAttribute(
                     "role",
                     "button"
                 );
+
                 handle.dataset.canvasHandle = "move";
                 const icon = document.createElement("span");
                 handle.append(icon);

@@ -58,14 +58,17 @@ function create_fixture(accounts: EmailAccount[] = []) {
         string,
         string
     >();
+
     const items = new Map<
         string,
         InboxItem
     >();
+
     const attachments = new Map<
         string,
         InboxAttachment[]
     >();
+
     const repository_listeners = new Set<() => void>();
     let active_item: InboxItem | undefined;
 
@@ -274,10 +277,12 @@ describe(
             async () => {
                 const account = create_account();
                 const fixture = create_fixture([account]);
+
                 fixture.secrets.set(
                     account.secret_id ?? "",
                     JSON.stringify({ refresh_token: "refresh" })
                 );
+
                 use_gmail_fixture([]);
                 const service = new InboxEmailService(fixture.host);
                 CLEANUPS.push(() => service.dispose());
@@ -303,10 +308,12 @@ describe(
             async () => {
                 const account = create_account();
                 const fixture = create_fixture([account]);
+
                 fixture.secrets.set(
                     account.secret_id ?? "",
                     JSON.stringify({ refresh_token: "refresh" })
                 );
+
                 use_gmail_fixture([]);
                 const service = new InboxEmailService(fixture.host);
                 CLEANUPS.push(() => service.dispose());
@@ -330,10 +337,12 @@ describe(
                 const account = create_account();
                 const fixture = create_fixture([account]);
                 fixture.settings.import_limit = 2;
+
                 fixture.secrets.set(
                     account.secret_id ?? "",
                     JSON.stringify({ refresh_token: "refresh" })
                 );
+
                 use_gmail_fixture(["one", "two", "three"]);
                 const service = new InboxEmailService(fixture.host);
                 CLEANUPS.push(() => service.dispose());
@@ -799,10 +808,12 @@ describe(
     () => {
         function register_fixture() {
             const fixture = create_fixture();
+
             const cli = new Map<
                 string,
                 (params: CliData) => string | Promise<string>
             >();
+
             let uri_handler: ((params: Record<
                 string,
                 string

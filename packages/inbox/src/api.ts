@@ -43,6 +43,7 @@ export function create_inbox_api(
                 1,
                 MAX_PAGE_SIZE
             );
+
             const offset = validate_integer(
                 options.offset ?? 0,
                 0,

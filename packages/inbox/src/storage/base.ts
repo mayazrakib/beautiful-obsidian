@@ -90,10 +90,12 @@ export async function upgrade_inbox_base(
 >> {
     const before = await app.vault.read(file);
     const configuration = parse_configuration(before);
+
     const renamed_views = new Map<
         string,
         string
     >();
+
     const has_legacy = configuration.views.some((view) => view.type === "beautiful_inbox_list" || is_generated_fallback(
         configuration,
         view
@@ -106,6 +108,7 @@ export async function upgrade_inbox_base(
         string,
         unknown
     >[] = [];
+
     const existing_names = new Set(configuration.views.filter((view) => view.type !== "beautiful_inbox_list").map((view) => String(view.name)));
 
     for (const view of configuration.views) {
@@ -118,7 +121,9 @@ export async function upgrade_inbox_base(
                 type: "beautiful_inbox_cards"
 
             };
+
             const generated_name = view.name === "List";
+
             const comparable = (candidate: Record<
                 string,
                 unknown
@@ -129,6 +134,7 @@ export async function upgrade_inbox_base(
 
                 return JSON.stringify(remaining);
             };
+
             const equivalent = generated_name ? configuration.views.find((candidate) => candidate.type === "beautiful_inbox_cards" && comparable(candidate) === comparable(view)) : undefined;
 
             if (equivalent) {
@@ -136,6 +142,7 @@ export async function upgrade_inbox_base(
                     String(view.name),
                     String(equivalent.name)
                 );
+
                 continue;
             }
 
@@ -149,6 +156,7 @@ export async function upgrade_inbox_base(
 
                 migrated.name = name;
                 existing_names.add(name);
+
                 renamed_views.set(
                     "List",
                     name
@@ -169,15 +177,18 @@ export async function upgrade_inbox_base(
         0,
         -1
     ).join("/");
+
     const backup_folder = parent ? `${parent}/Backups` : "Backups";
     await ensure_folder(
         app,
         backup_folder
     );
+
     const backup_name = `${backup_folder}/${sanitize_filename(file.basename)} pre-canvas ${Date.now()} ${crypto.randomUUID().slice(
         0,
         8
     )}.base.bak`;
+
     await app.vault.create(
         backup_name,
         before
@@ -209,10 +220,12 @@ export async function ensure_inbox_base(
         settings.base_folder,
         true
     );
+
     const requested_name = settings.base_name.replace(
         /\.base$/i,
         ""
     ).trim();
+
     const name = sanitize_filename(requested_name);
 
     if (name !== requested_name)

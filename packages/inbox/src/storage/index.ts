@@ -1117,6 +1117,7 @@ export class InboxStore implements InboxRepository {
     private clear_undo_history(): void {
         this.undo_batches.length = 0;
         this.undo_bytes = 0;
+
         this.diagnostics.set(
             "undo",
             "The last operation was saved, but exceeds the 8 MB undo budget. Recover earlier contents through Obsidian file recovery if needed."
@@ -1157,6 +1158,7 @@ export class InboxStore implements InboxRepository {
             id,
             content
         );
+
         this.snapshot_bytes += bytes;
 
         while (this.snapshots.size > MAX_SNAPSHOT_ENTRIES || this.snapshot_bytes > MAX_SNAPSHOT_BYTES) {
@@ -1182,6 +1184,7 @@ export class InboxStore implements InboxRepository {
 
             return undefined;
         });
+
         this.content_fingerprints.set(
             item.id,
             {

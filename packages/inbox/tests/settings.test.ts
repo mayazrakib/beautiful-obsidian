@@ -29,6 +29,7 @@ describe(
             () => {
                 expect(validate_base_name("Capture.base")).toBe("Capture");
                 expect(() => validate_base_name("folder/Inbox")).toThrow();
+
                 const settings = load_settings({
                     card_columns: -1,
                     should_snap_cards: false,
@@ -38,6 +39,7 @@ describe(
                     base_folder: "../escape"
 
                 });
+
                 expect(settings.card_columns).toBe(1);
                 expect(settings.should_snap_cards).toBe(false);
                 expect(settings.should_show_grid).toBe(true);
@@ -63,6 +65,7 @@ describe(
                     }]
 
                 });
+
                 const serialized = JSON.stringify(settings);
                 expect(serialized).not.toContain("sensitive");
                 expect(serialized).not.toContain("should-never-be-saved");

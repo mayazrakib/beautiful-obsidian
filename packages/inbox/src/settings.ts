@@ -24,6 +24,7 @@ export class InboxSettingTab extends PluginSettingTab {
             app,
             plugin
         );
+
         this.host = host;
         this.owner_plugin = plugin;
     }
@@ -75,6 +76,7 @@ export class InboxSettingTab extends PluginSettingTab {
     ): void {
         new Setting(container).setName(name).setDesc(description).addText((input) => {
             input.setValue(value).onChange((next_value) => this.save_change(() => update(next_value)));
+
             input.inputEl.setAttribute(
                 "aria-label",
                 name
@@ -91,11 +93,13 @@ export class InboxSettingTab extends PluginSettingTab {
         new Setting(container).setName(name).setDesc(description).addToggle((toggle) => {
             toggle.setValue(Boolean(this.host.get_settings()[key])).onChange((value) => this.save_change(() => {
                 const settings = this.host.get_settings();
+
                 Object.assign(
                     settings,
                     { [key]: value }
                 );
             }));
+
             toggle.toggleEl.setAttribute(
                 "aria-label",
                 name
@@ -131,10 +135,12 @@ export class InboxSettingTab extends PluginSettingTab {
 
     private render_storage(container: HTMLElement): void {
         const settings = this.host.get_settings();
+
         this.add_heading(
             container,
             "Storage"
         );
+
         this.add_text(
             container,
             "Base folder",
@@ -142,6 +148,7 @@ export class InboxSettingTab extends PluginSettingTab {
             settings.base_folder,
             (value) => { settings.base_folder = validate_vault_folder(value); }
         );
+
         this.add_text(
             container,
             "Base name",
@@ -149,6 +156,7 @@ export class InboxSettingTab extends PluginSettingTab {
             settings.base_name,
             (value) => { settings.base_name = validate_base_name(value); }
         );
+
         this.add_text(
             container,
             "Capture folder",
@@ -156,6 +164,7 @@ export class InboxSettingTab extends PluginSettingTab {
             settings.capture_folder,
             (value) => { settings.capture_folder = validate_vault_folder(value); }
         );
+
         this.add_text(
             container,
             "Attachment folder",
@@ -163,6 +172,7 @@ export class InboxSettingTab extends PluginSettingTab {
             settings.attachment_folder,
             (value) => { settings.attachment_folder = validate_vault_folder(value); }
         );
+
         this.add_text(
             container,
             "Filename template",
@@ -180,10 +190,12 @@ export class InboxSettingTab extends PluginSettingTab {
 
     private render_capture(container: HTMLElement): void {
         const settings = this.host.get_settings();
+
         this.add_heading(
             container,
             "Capture"
         );
+
         this.add_text(
             container,
             "Default tags",
@@ -196,24 +208,28 @@ export class InboxSettingTab extends PluginSettingTab {
                 )).filter(Boolean));
             }
         );
+
         this.add_toggle(
             container,
             "Show capture composer",
             "Show an optional inline capture disclosure. The Capture button remains available when this is off.",
             "should_show_capture"
         );
+
         this.add_toggle(
             container,
             "Clear after capture",
             "Clear the composer after a successful capture. Drafts survive unsuccessful saves.",
             "should_clear_after_capture"
         );
+
         this.add_toggle(
             container,
             "Open Inbox after capture",
             "Reveal Inbox after captures made through commands or automation.",
             "should_open_after_capture"
         );
+
         this.add_toggle(
             container,
             "Save URI captures automatically",
@@ -224,10 +240,12 @@ export class InboxSettingTab extends PluginSettingTab {
 
     private render_presentation(container: HTMLElement): void {
         const settings = this.host.get_settings();
+
         this.add_heading(
             container,
             "Presentation"
         );
+
         this.add_number(
             container,
             "Auto arrange columns",
@@ -237,6 +255,7 @@ export class InboxSettingTab extends PluginSettingTab {
             8,
             (value) => { settings.card_columns = value; }
         );
+
         this.add_number(
             container,
             "Snap grid size",
@@ -246,24 +265,28 @@ export class InboxSettingTab extends PluginSettingTab {
             64,
             (value) => { settings.snap_grid_size = value; }
         );
+
         this.add_toggle(
             container,
             "Enable Shift snapping",
             "Hold Shift while moving or resizing to align cards to the grid and nearby card edges. Movement is free-form otherwise.",
             "should_snap_cards"
         );
+
         this.add_toggle(
             container,
             "Show canvas grid",
             "Show subtle alignment dots behind cards.",
             "should_show_grid"
         );
+
         this.add_toggle(
             container,
             "Show previews",
             "Display bounded text and attachment previews where supported.",
             "should_show_previews"
         );
+
         this.add_toggle(
             container,
             "Show metadata",
@@ -277,12 +300,14 @@ export class InboxSettingTab extends PluginSettingTab {
             container,
             "Processing and audio"
         );
+
         this.add_toggle(
             container,
             "Return due items to Inbox",
             "Deferred items become unprocessed when their review date arrives, while Obsidian runs or on launch.",
             "should_restore_due"
         );
+
         this.add_toggle(
             container,
             "Enable core audio capture",
@@ -296,6 +321,7 @@ export class InboxSettingTab extends PluginSettingTab {
             container,
             "Email integrations"
         );
+
         new Setting(container).setName("Add email account").setDesc("Read-only imports. Supply your own public OAuth client ID; refresh credentials use Obsidian SecretStorage.").addButton((button) => button.setButtonText("Gmail").onClick(() => this.add_account("gmail"))).addButton((button) => button.setButtonText("Outlook").onClick(() => this.add_account("outlook")));
 
         for (const account of this.host.get_settings().email_accounts) {
@@ -322,6 +348,7 @@ export class InboxSettingTab extends PluginSettingTab {
 
             });
         });
+
         this.display();
     }
 
@@ -333,6 +360,7 @@ export class InboxSettingTab extends PluginSettingTab {
             container,
             account.label
         );
+
         this.add_text(
             container,
             "Account label",
@@ -340,6 +368,7 @@ export class InboxSettingTab extends PluginSettingTab {
             account.label,
             (value) => { account.label = value; }
         );
+
         this.add_text(
             container,
             "Public client ID",
@@ -365,6 +394,7 @@ export class InboxSettingTab extends PluginSettingTab {
             account.folder,
             (value) => { account.folder = value.trim(); }
         );
+
         this.add_text(
             container,
             "Import filter",
@@ -372,6 +402,7 @@ export class InboxSettingTab extends PluginSettingTab {
             account.query,
             (value) => { account.query = value; }
         );
+
         this.add_number(
             container,
             "Initial import days",
@@ -381,6 +412,7 @@ export class InboxSettingTab extends PluginSettingTab {
             36500,
             (value) => { account.initial_days = value; }
         );
+
         this.add_number(
             container,
             "Polling interval in minutes",
@@ -390,7 +422,9 @@ export class InboxSettingTab extends PluginSettingTab {
             1440,
             (value) => { account.poll_interval_minutes = value; }
         );
+
         new Setting(container).setName("Enable polling").addToggle((toggle) => toggle.setValue(account.is_polling_enabled).onChange((value) => this.save_change(() => { account.is_polling_enabled = value; })));
+
         new Setting(container).setName(account.account_address ?? "Connection").setDesc(account.last_sync_at ? `Last sync: ${account.last_sync_at}` : "Not synced yet.").addButton((button) => button.setButtonText("Connect").onClick(() => {
             void this.host.email.connect(account.id).then(() => this.display()).catch((error: unknown) => this.host.notify(error instanceof Error ? error.message : "Connection failed."));
         })).addButton((button) => button.setButtonText("Preview").onClick(() => {
@@ -411,6 +445,7 @@ export class InboxSettingTab extends PluginSettingTab {
         try {
             const first_page = await this.host.email.preview(account.id);
             this.preview_modal?.close();
+
             const modal = new BeautifulModal(
                 this.app,
                 `Preview ${account.label}`,
@@ -420,15 +455,18 @@ export class InboxSettingTab extends PluginSettingTab {
                     const summary = surface.element.ownerDocument.createElement("p");
                     const list = surface.element.ownerDocument.createElement("ol");
                     const feedback = surface.element.ownerDocument.createElement("p");
+
                     feedback.setAttribute(
                         "role",
                         "status"
                     );
+
                     surface.element.append(
                         summary,
                         list,
                         feedback
                     );
+
                     const render = (): void => {
                         const existing = new Set(this.host.repository.list_items().map((item) => `${item.source_id ?? ""}\u0000${item.external_id ?? ""}`));
                         const duplicates = captures.filter((capture) => capture.source_id && capture.external_id && existing.has(`${capture.source_id}\u0000${capture.external_id}`)).length;
@@ -441,6 +479,7 @@ export class InboxSettingTab extends PluginSettingTab {
                             list.append(item);
                         }
                     };
+
                     const more = create_button(
                         surface,
                         {
@@ -464,6 +503,7 @@ export class InboxSettingTab extends PluginSettingTab {
 
                         }
                     );
+
                     const import_button = create_button(
                         surface,
                         {
@@ -479,6 +519,7 @@ export class InboxSettingTab extends PluginSettingTab {
 
                         }
                     );
+
                     create_button(
                         surface,
                         {
@@ -487,14 +528,18 @@ export class InboxSettingTab extends PluginSettingTab {
 
                         }
                     );
+
                     render();
                 }
             );
+
             this.preview_modal = modal;
+
             modal.setCloseCallback(() => {
                 if (this.preview_modal === modal)
                     this.preview_modal = undefined;
             });
+
             modal.open();
         } catch (error) {
             this.host.notify(error instanceof Error ? error.message : "Preview failed.");
@@ -503,10 +548,12 @@ export class InboxSettingTab extends PluginSettingTab {
 
     private render_advanced(container: HTMLElement): void {
         const settings = this.host.get_settings();
+
         this.add_heading(
             container,
             "Advanced"
         );
+
         this.add_number(
             container,
             "Attachment limit in MB",
@@ -516,6 +563,7 @@ export class InboxSettingTab extends PluginSettingTab {
             250,
             (value) => { settings.attachment_limit_mb = value; }
         );
+
         this.add_number(
             container,
             "Import limit",
@@ -525,8 +573,10 @@ export class InboxSettingTab extends PluginSettingTab {
             10000,
             (value) => { settings.import_limit = value; }
         );
+
         new Setting(container).setName("Storage diagnostics").setDesc("Malformed records and duplicate IDs are reported without rewriting your notes.").addButton((button) => button.setButtonText("Check records").onClick(() => {
             const diagnostics = this.host.repository.get_diagnostics();
+
             this.host.notify(diagnostics.length ? diagnostics.slice(
                 0,
                 10

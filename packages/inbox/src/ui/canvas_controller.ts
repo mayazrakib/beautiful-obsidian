@@ -325,6 +325,7 @@ export class InboxCanvas {
 
                 this.schedule_render();
             });
+
             observer.observe(this.element);
             this.surface.register(() => observer.disconnect());
         }
@@ -333,6 +334,7 @@ export class InboxCanvas {
             "css-change",
             () => this.schedule_render()
         );
+
         this.surface.register(() => this.host.app.workspace.offref(theme_event));
 
         this.surface.register(() => {
@@ -838,6 +840,7 @@ export class InboxCanvas {
         const style = this.get_window().getComputedStyle(this.element);
         const foreground = style.getPropertyValue("--text-muted").trim() || style.color;
         const accent = style.getPropertyValue("--interactive-accent").trim() || style.color;
+
         const clusters = new Map<
             string,
             { x: number; y: number; count: number; selected: boolean; }
@@ -1203,10 +1206,12 @@ export class InboxCanvas {
         }
 
         const ids = mode === "resize" ? [id] : [...this.bindings.selected];
+
         const originals = new Map<
             string,
             CanvasFrame
         >();
+
         const original_overrides = new Map<
             string,
             CanvasFrame | undefined
@@ -1582,6 +1587,7 @@ export class InboxCanvas {
             return;
 
         const latest = parse_canvas_layout(this.bindings.read("beautiful_canvas_layout"));
+
         const before = new Map<
             string,
             CanvasFrame | undefined
@@ -1776,6 +1782,7 @@ export class InboxCanvas {
             const step = this.grid_size() * (event.shiftKey && !event.ctrlKey && !event.metaKey ? 4 : 1);
             const should_resize = handle === "resize" || Boolean((event.ctrlKey || event.metaKey) && event.shiftKey);
             const ids = should_resize ? [node.item.id] : this.bindings.selected.has(node.item.id) ? [...this.bindings.selected] : [node.item.id];
+
             const updates = new Map<
                 string,
                 CanvasFrame

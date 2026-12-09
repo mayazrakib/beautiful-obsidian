@@ -54,18 +54,23 @@ describe(
                 const source = JSON.parse('{"version":1,"cards":{"valid":{"x":20000000,"y":-20000000,"width":1,"height":9000},"__proto__":{"x":0,"y":0,"width":320,"height":200},"invalid":{"x":"1","y":0,"width":320,"height":200}}}') as unknown;
                 const original = JSON.stringify(source);
                 const layout = parse_canvas_layout(source);
+
                 expect([...layout]).toEqual([["valid", {
                     x: 10_000_000,
                     y: -10_000_000,
                     width: 220,
                     height: 1600
                 }]]);
+
                 expect(JSON.stringify(source)).toBe(original);
+
                 expect(parse_canvas_layout({
                     version: 2,
                     cards: {}
                 }).size).toBe(0);
+
                 expect(parse_canvas_layout(null).size).toBe(0);
+
                 expect(parse_canvas_layout({
                     version: 1,
                     cards: {
@@ -95,6 +100,7 @@ describe(
                         height: 200
                     }]
                 ));
+
                 expect(parse_canvas_layout({
                     version: 1,
                     cards
@@ -111,6 +117,7 @@ describe(
                     width: 320,
                     height: 200
                 };
+
                 const overrides = new Map([["b", frame], ["a", frame], ["__proto__", frame]]);
                 const serialized = serialize_canvas_layout(overrides);
                 expect(Object.getPrototypeOf(serialized.cards)).toBeNull();
@@ -132,13 +139,16 @@ describe(
                 const first = create_item("first");
                 const second = create_item("second");
                 const third = create_item("third");
+
                 const manual = {
                     x: -900,
                     y: -500,
                     width: 420,
                     height: 280
                 };
+
                 const overrides = new Map([[second.id, manual]]);
+
                 const groups = [{
                     key: "one",
                     label: "One",
@@ -148,22 +158,26 @@ describe(
                     label: "Two",
                     items: [third]
                 }];
+
                 const geometry = create_canvas_geometry(
                     groups,
                     overrides,
                     2
                 );
+
                 expect(geometry.nodes.map((node) => node.item.id)).toEqual(["first", "second", "third"]);
                 expect(geometry.by_id.get(second.id)?.frame).toEqual(manual);
                 expect(geometry.by_id.get(second.id)?.group_key).toBe("one");
                 expect(geometry.groups[0]?.frame.y).toBe(-532);
                 expect(geometry.bounds.x).toBe(-900);
                 second.path = "renamed.md";
+
                 expect(create_canvas_geometry(
                     groups,
                     overrides,
                     2
                 ).by_id.get(second.id)?.frame).toEqual(manual);
+
                 create_canvas_geometry(
                     [{
                         key: "one",
@@ -173,6 +187,7 @@ describe(
                     overrides,
                     2
                 );
+
                 expect(overrides.get(second.id)).toBe(manual);
             }
         );
@@ -181,6 +196,7 @@ describe(
             "reserves manual occupied slots and keeps automatic groups disjoint",
             () => {
                 const manual = create_item("manual");
+
                 const geometry = create_canvas_geometry(
                     [
                         {
@@ -202,6 +218,7 @@ describe(
                     }]]),
                     2
                 );
+
                 expect(geometry.by_id.get("auto")?.frame.x).toBe(384);
 
                 for (const node of geometry.nodes) {
@@ -221,6 +238,7 @@ describe(
             "deduplicates stable IDs and normalizes invalid default dimensions and columns",
             () => {
                 const item = create_item("one");
+
                 const geometry = create_canvas_geometry(
                     [{
                         key: "all",
@@ -232,13 +250,16 @@ describe(
                     NaN,
                     Infinity
                 );
+
                 expect(geometry.nodes).toHaveLength(1);
+
                 expect(geometry.nodes[0]?.frame).toEqual({
                     x: 32,
                     y: 32,
                     width: 320,
                     height: 200
                 });
+
                 expect(create_canvas_geometry(
                     [],
                     new Map(),
@@ -267,6 +288,7 @@ describe(
                         index
                     ) => create_item(`item-${index}`)
                 );
+
                 const geometry = create_canvas_geometry(
                     [{
                         key: "all",
@@ -297,6 +319,7 @@ describe(
                         index
                     ) => create_item(`item-${index}`)
                 );
+
                 const geometry = create_canvas_geometry(
                     [{
                         key: "all",
@@ -306,6 +329,7 @@ describe(
                     new Map(),
                     8
                 );
+
                 const started = performance.now();
                 let maximum_visible = 0;
 
@@ -316,11 +340,14 @@ describe(
                         width: 1200,
                         height: 900
                     };
+
                     const visible = geometry.index.query(rectangle);
+
                     expect(visible).toEqual(geometry.nodes.filter((node) => intersects(
                         node.frame,
                         rectangle
                     )));
+
                     maximum_visible = Math.max(
                         maximum_visible,
                         visible.length
@@ -344,6 +371,7 @@ describe(
                         height: 200
                     }
                 );
+
                 const giant = create_node(
                     "giant",
                     {
@@ -353,6 +381,7 @@ describe(
                         height: 2e12
                     }
                 );
+
                 const extreme = create_node(
                     "extreme",
                     {
@@ -362,31 +391,37 @@ describe(
                         height: 1e308
                     }
                 );
+
                 const index = new CanvasSpatialIndex([ordinary, giant, extreme, ordinary]);
+
                 expect(index.query({
                     x: 0,
                     y: 0,
                     width: 1,
                     height: 1
                 }).map((node) => node.item.id)).toEqual(["giant"]);
+
                 expect(index.query({
                     x: -400,
                     y: -300,
                     width: 200,
                     height: 200
                 }).map((node) => node.item.id)).toEqual(["ordinary", "giant"]);
+
                 expect(index.query({
                     x: -1e13,
                     y: -1e13,
                     width: 2e13,
                     height: 2e13
                 })).toHaveLength(2);
+
                 expect(index.query({
                     x: NaN,
                     y: 0,
                     width: 1,
                     height: 1
                 })).toEqual([]);
+
                 expect(index.query({
                     x: 0,
                     y: 0,
@@ -410,6 +445,7 @@ describe(
                     width: 320,
                     height: 200
                 };
+
                 expect(snap_frame(
                     original,
                     [],
@@ -420,6 +456,7 @@ describe(
                     x: 16,
                     y: 32
                 });
+
                 const guided = snap_frame(
                     original,
                     [{
@@ -431,11 +468,13 @@ describe(
                     0,
                     8
                 );
+
                 expect(guided.frame).toEqual({
                     ...original,
                     x: 18,
                     y: 36
                 });
+
                 expect(guided.guides).toEqual([{
                     axis: "x",
                     value: 338
@@ -443,12 +482,14 @@ describe(
                     axis: "y",
                     value: 236
                 }]);
+
                 expect(original).toEqual({
                     x: 17,
                     y: 35,
                     width: 320,
                     height: 200
                 });
+
                 expect(snap_frame(
                     original,
                     [{
@@ -472,6 +513,7 @@ describe(
                     width: 323,
                     height: 203
                 };
+
                 expect(snap_frame(
                     original,
                     [],
@@ -484,6 +526,7 @@ describe(
                     width: 320,
                     height: 208
                 });
+
                 const normalized = snap_frame(
                     {
                         x: 2e7,
@@ -496,12 +539,14 @@ describe(
                     8,
                     true
                 );
+
                 expect(normalized.frame).toEqual({
                     x: 1e7,
                     y: -1e7,
                     width: 220,
                     height: 1600
                 });
+
                 expect(normalized.guides).toEqual([]);
             }
         );
@@ -516,6 +561,7 @@ describe(
                         index
                     ) => create_item(`item-${index}`)
                 );
+
                 const { bounds } = create_canvas_geometry(
                     [{
                         key: "all",
@@ -525,11 +571,13 @@ describe(
                     new Map(),
                     3
                 );
+
                 const camera = fit_camera(
                     bounds,
                     1200,
                     800
                 );
+
                 expect(camera.zoom).toBeLessThan(0.01);
                 expect(camera.zoom).toBeGreaterThanOrEqual(0.0001);
                 expect(bounds.x * camera.zoom + camera.x).toBeGreaterThanOrEqual(31.99);
@@ -552,6 +600,7 @@ describe(
                     1200,
                     800
                 ).zoom).toBe(2);
+
                 expect(fit_camera(
                     {
                         x: 0,
@@ -562,6 +611,7 @@ describe(
                     1200,
                     800
                 ).zoom).toBe(0.0001);
+
                 expect(fit_camera(
                     {
                         x: 0,
@@ -576,6 +626,7 @@ describe(
                     y: 32,
                     zoom: 1
                 });
+
                 expect(fit_camera(
                     {
                         x: 0,

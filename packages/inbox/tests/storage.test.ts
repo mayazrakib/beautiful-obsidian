@@ -34,6 +34,7 @@ beforeEach(async () => {
         "crypto",
         webcrypto
     );
+
     fixture = create_test_app();
     settings = structuredClone(DEFAULT_SETTINGS);
 
@@ -165,13 +166,16 @@ describe(
                     body: "Keep this note"
 
                 });
+
                 const file = fixture.vault.getAbstractFileByPath(result.item.path) as MockFile;
                 const document = parse_document(await fixture.vault.read(file));
                 document.metadata.beautiful_inbox = false;
+
                 fixture.vault.contents.set(
                     file.path,
                     serialize_document(document)
                 );
+
                 const report = await store.trash_items([result.item.id]);
                 expect(report.succeeded).toHaveLength(0);
                 expect(report.failed[0]?.message).toContain("same Inbox item");
@@ -188,6 +192,7 @@ describe(
                     body: "Initial content"
 
                 });
+
                 const revision = first.item.revision;
 
                 for (let index = 0; index < 130; index++) {
@@ -204,12 +209,14 @@ describe(
                         string
                     >; snapshot_bytes: number;
                 };
+
                 expect(cache.snapshots.has(first.item.id)).toBe(false);
                 expect(cache.snapshots.size).toBeLessThanOrEqual(128);
                 expect(cache.snapshot_bytes).toBeLessThanOrEqual(8 * 1024 * 1024);
 
                 const file = fixture.vault.getAbstractFileByPath(first.item.path) as MockFile;
                 const original = fixture.vault.contents.get(file.path) as string;
+
                 fixture.vault.contents.set(
                     file.path,
                     original.replace(
@@ -217,6 +224,7 @@ describe(
                         "Changed content"
                     )
                 );
+
                 await expect(store.update_item(
                     first.item.id,
                     { title: "Unsafe overwrite" },
@@ -381,14 +389,17 @@ describe(
                     body: "Original body"
 
                 });
+
                 const file = fixture.vault.getAbstractFileByPath(result.item.path) as MockFile;
                 const read_body = store.read_body.bind(store);
+
                 vi.spyOn(
                     store,
                     "read_body"
                 ).mockImplementationOnce(async (id) => {
                     const body = await read_body(id);
                     const original = fixture.vault.contents.get(file.path) as string;
+
                     fixture.vault.set_content(
                         file,
                         original + "\nConcurrent edit"
@@ -415,12 +426,14 @@ describe(
                 const [attachment] = await store.list_attachments(result!.item.id);
                 const file = fixture.vault.getAbstractFileByPath(result!.item.path) as MockFile;
                 const read_body = store.read_body.bind(store);
+
                 vi.spyOn(
                     store,
                     "read_body"
                 ).mockImplementationOnce(async (id) => {
                     const body = await read_body(id);
                     const original = fixture.vault.contents.get(file.path) as string;
+
                     fixture.vault.set_content(
                         file,
                         original + "\nConcurrent edit"
@@ -460,10 +473,12 @@ describe(
 
                 await store.ensure_base();
                 expect(await fixture.vault.read(file as unknown as MockFile)).toBe(custom);
+
                 fixture.vault.set_content(
                     file as unknown as MockFile,
                     "Malformed YAML"
                 );
+
                 await expect(store.ensure_base()).rejects.toThrow("invalid YAML");
                 expect(await fixture.vault.read(file as unknown as MockFile)).toBe("Malformed YAML");
             }
@@ -499,12 +514,15 @@ describe(
                     ]
 
                 });
+
                 await fixture.vault.createFolder("Beautiful");
                 await fixture.vault.createFolder("Beautiful/Inbox");
+
                 const file = await fixture.vault.create(
                     "Beautiful/Inbox/Inbox.base",
                     original
                 );
+
                 await store.ensure_base();
                 const migrated = JSON.parse(await fixture.vault.read(file));
                 expect(migrated.custom).toBe("preserved");

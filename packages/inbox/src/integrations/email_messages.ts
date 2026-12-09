@@ -187,6 +187,7 @@ export function parse_email_capture(
         /\s+/g,
         " "
     ).trim();
+
     let display_title = "";
 
     for (const character of normalized_title) {
@@ -206,6 +207,7 @@ export function parse_email_capture(
         0,
         MAX_EMAIL_HEADER_CHARACTERS
     );
+
     const full_subject = title.slice(
         0,
         MAX_EMAIL_HEADER_CHARACTERS

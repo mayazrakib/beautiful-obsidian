@@ -18,11 +18,13 @@ function create_fixture() {
         revision: "r1"
 
     };
+
     const process_items = vi.fn(async () => ({
         succeeded: [],
         failed: []
 
     }));
+
     const repository = {
         list_items: () => [item],
         get_item: () => item,
@@ -56,6 +58,7 @@ describe(
             "returns detached records and tags across every public read and write result",
             async () => {
                 const { api, item } = create_fixture();
+
                 const records = [api.list().items[0], api.get_item("capture"), (await api.read("capture")).item, (await api.capture({ title: "Capture" })).item, await api.update(
                     "capture",
                     { title: "Updated" }
@@ -78,19 +81,24 @@ describe(
             "waits for the initial index before accepting a capture",
             async () => {
                 const { repository } = create_fixture();
+
                 const capture = vi.spyOn(
                     repository,
                     "capture"
                 );
+
                 let finish_indexing: () => void = () => { };
+
                 const ready = new Promise<void>((resolve) => {
                     finish_indexing = resolve;
                 });
+
                 const api = create_inbox_api(
                     repository,
                     () => DEFAULT_SETTINGS,
                     () => ready
                 );
+
                 const pending = api.capture({ title: "Early capture" });
 
                 await Promise.resolve();
@@ -105,10 +113,12 @@ describe(
             "rejects writes after initialization fails without creating a record",
             async () => {
                 const { repository } = create_fixture();
+
                 const capture = vi.spyOn(
                     repository,
                     "capture"
                 );
+
                 const api = create_inbox_api(
                     repository,
                     () => DEFAULT_SETTINGS,

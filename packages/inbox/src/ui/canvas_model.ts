@@ -247,10 +247,12 @@ export class CanvasSpatialIndex {
             }
 
             seen.add(node.item.id);
+
             this.order.set(
                 node,
                 this.nodes.length
             );
+
             this.nodes.push(node);
             const bounds = get_cell_bounds(node.frame);
 
@@ -264,6 +266,7 @@ export class CanvasSpatialIndex {
                     const key = `${cell_x}:${cell_y}`;
                     const bucket = this.cells.get(key) ?? [];
                     bucket.push(node);
+
                     this.cells.set(
                         key,
                         bucket
@@ -365,15 +368,18 @@ export function create_canvas_geometry(
         width: default_width,
         height: default_height
     });
+
     const block_height = Math.max(
         1,
         Math.floor((COORDINATE_LIMIT - CANVAS_PADDING - defaults.height) / (defaults.height + CARD_GAP))
     ) * (defaults.height + CARD_GAP);
+
     const column_count = Number.isFinite(columns) ? clamp_number(
         Math.floor(columns),
         1,
         32
     ) : 3;
+
     const manual_nodes: CanvasNode[] = [];
     const seen_manual = new Set<string>();
 
@@ -383,6 +389,7 @@ export function create_canvas_geometry(
 
             if (frame && is_finite_frame(frame) && !seen_manual.has(item.id)) {
                 seen_manual.add(item.id);
+
                 manual_nodes.push({
                     item,
                     frame: normalize_frame(frame),
@@ -396,10 +403,12 @@ export function create_canvas_geometry(
     const manual_index = new CanvasSpatialIndex(manual_nodes);
     const manual_by_id = new Map(manual_nodes.map((node) => [node.item.id, node]));
     const nodes: CanvasNode[] = [];
+
     const by_id = new Map<
         string,
         CanvasNode
     >();
+
     const group_regions: CanvasGeometry["groups"] = [];
     let group_top = CANVAS_PADDING;
 
@@ -443,6 +452,7 @@ export function create_canvas_geometry(
 
             nodes.push(node);
             group_nodes.push(node);
+
             by_id.set(
                 item.id,
                 node
@@ -451,6 +461,7 @@ export function create_canvas_geometry(
 
         if (group_nodes.length) {
             const bounds = get_bounds(group_nodes.map((node) => node.frame));
+
             group_regions.push({
                 key: group.key,
                 label: group.label,
@@ -461,6 +472,7 @@ export function create_canvas_geometry(
                     height: bounds.height + label_height
                 }
             });
+
             group_top += label_height + Math.max(
                 1,
                 Math.ceil(slot / column_count)
@@ -514,10 +526,12 @@ export function snap_frame(
 ): { frame: CanvasFrame; guides: SnapGuide[] } {
     const normalized = normalize_frame(frame);
     const grid = Number.isFinite(grid_size) && grid_size > 0 ? grid_size : 0;
+
     const threshold = Number.isFinite(threshold_world) ? Math.max(
         0,
         threshold_world
     ) : 0;
+
     const horizontal_targets: number[] = [];
     const vertical_targets: number[] = [];
 
@@ -528,6 +542,7 @@ export function snap_frame(
                 other.x + other.width / 2,
                 other.x + other.width
             );
+
             vertical_targets.push(
                 other.y,
                 other.y + other.height / 2,
@@ -542,6 +557,7 @@ export function snap_frame(
     const grid_y_anchor = is_resize ? normalized.y + normalized.height : normalized.y;
     const grid_x_delta = grid ? Math.round(grid_x_anchor / grid) * grid - grid_x_anchor : 0;
     const grid_y_delta = grid ? Math.round(grid_y_anchor / grid) * grid - grid_y_anchor : 0;
+
     const horizontal = find_axis_snap(
         horizontal_anchors,
         horizontal_targets,
@@ -549,6 +565,7 @@ export function snap_frame(
         grid_x_delta,
         grid > 0
     );
+
     const vertical = find_axis_snap(
         vertical_anchors,
         vertical_targets,
@@ -556,12 +573,14 @@ export function snap_frame(
         grid_y_delta,
         grid > 0
     );
+
     const snapped = normalize_frame({
         x: normalized.x + (is_resize ? 0 : horizontal.delta),
         y: normalized.y + (is_resize ? 0 : vertical.delta),
         width: normalized.width + (is_resize ? horizontal.delta : 0),
         height: normalized.height + (is_resize ? vertical.delta : 0)
     });
+
     const guides: SnapGuide[] = [];
     const applied_x = is_resize ? snapped.width - normalized.width : snapped.x - normalized.x;
     const applied_y = is_resize ? snapped.height - normalized.height : snapped.y - normalized.y;
@@ -603,10 +622,12 @@ export function fit_camera(
         1,
         viewport_width - CANVAS_PADDING * 2
     );
+
     const available_height = Math.max(
         1,
         viewport_height - CANVAS_PADDING * 2
     );
+
     const zoom = clamp_number(
         Math.min(
             available_width / bounds.width,

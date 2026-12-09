@@ -575,16 +575,20 @@ export class InboxInspector {
                 },
                 submitted.revision
             );
+
             const has_newer_edits = !has_matching_fields(
                 draft,
                 submitted
             );
+
             const saved: unknown = this.host.app.loadLocalStorage(this.get_draft_key(item.id));
             const stored = saved && typeof saved === "object" ? saved as Partial<ItemDraft> : undefined;
+
             const owns_stored_draft = !stored || (stored.revision === submitted.revision && has_matching_fields(
                 stored,
                 draft
             ));
+
             draft.revision = result.revision;
 
             if (has_newer_edits) {

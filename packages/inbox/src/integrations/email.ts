@@ -618,11 +618,13 @@ export class InboxEmailService implements EmailService {
 
                         assert_not_cancelled(signal);
                         const result = await this.host.repository.capture(capture);
+
                         this.set_state({
                             imported: this.state.imported + (result.status === "created" ? 1 : 0),
                             duplicates: this.state.duplicates + (result.status === "duplicate" ? 1 : 0)
 
                         });
+
                         processed_count += 1;
 
                         if (capture.external_id)

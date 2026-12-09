@@ -28,6 +28,7 @@ const LICENSE_TEXT = await readFile(
     "LICENSE",
     "utf8"
 );
+
 assert.ok(LICENSE_TEXT.includes("Copyright (c) 2026 Mayaz Rakib"));
 
 const DESIGN_PACKAGE = JSON.parse(await readFile(
@@ -54,6 +55,7 @@ const CONSUMER_BUILD = await build({
     platform: "node",
     external: ["obsidian"]
 });
+
 const EXPECTED_EXPORTS = [
     "BeautifulModal", "DesignSurface", "create_button", "create_detail_section",
     "create_dropdown", "create_empty_state", "create_feedback", "create_icon_button",
@@ -105,6 +107,7 @@ verify_bundle(
     CONSUMER_BUILD.outputFiles[0].text,
     EXPECTED_EXPORTS
 );
+
 verify_bundle(
     await readFile(
         "design/dist/gallery/main.js",
@@ -117,6 +120,7 @@ const SOURCE_CSS = await readFile(
     "design/src/styles.css",
     "utf8"
 );
+
 assert.equal(
     await readFile(
         "design/dist/styles.css",
@@ -124,6 +128,7 @@ assert.equal(
     ),
     SOURCE_CSS
 );
+
 assert.equal(
     await readFile(
         "design/dist/gallery/styles.css",
@@ -131,6 +136,7 @@ assert.equal(
     ),
     SOURCE_CSS
 );
+
 assert.equal(
     await readFile(
         "design/dist/gallery/manifest.json",
@@ -141,6 +147,7 @@ assert.equal(
         "utf8"
     )
 );
+
 assert.ok(!/(#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\()/i.test(SOURCE_CSS));
 assert.ok(!/(?:^|[},])\s*(?:body|:root|html|\*)\b/m.test(SOURCE_CSS));
 
@@ -150,22 +157,27 @@ const INBOX_SOURCE = await readFile(
     "packages/inbox/dist/main.js",
     "utf8"
 );
+
 verify_bundle(
     INBOX_SOURCE,
     ["default"]
 );
+
 const INBOX_STYLES = await readFile(
     "packages/inbox/dist/styles.css",
     "utf8"
 );
+
 const INBOX_SOURCE_STYLES = await readFile(
     "packages/inbox/src/styles.css",
     "utf8"
 );
+
 assert.equal(
     INBOX_STYLES,
     `${SOURCE_CSS}\n${INBOX_SOURCE_STYLES}`
 );
+
 assert.equal(
     await readFile(
         "packages/inbox/dist/manifest.json",
@@ -176,26 +188,32 @@ assert.equal(
         "utf8"
     )
 );
+
 assert.ok((await readFile(
     "packages/inbox/dist/types/contracts.d.ts",
     "utf8"
 )).includes("interface InboxApi"));
+
 const INBOX_MANIFEST = JSON.parse(await readFile(
     "packages/inbox/dist/manifest.json",
     "utf8"
 ));
+
 assert.equal(
     INBOX_MANIFEST.id,
     "beautiful-inbox"
 );
+
 assert.equal(
     INBOX_MANIFEST.minAppVersion,
     "1.12.2"
 );
+
 assert.equal(
     INBOX_MANIFEST.isDesktopOnly,
     false
 );
+
 assert.ok(!/(#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\()/i.test(INBOX_SOURCE_STYLES));
 assert.ok(!/(?:^|[},])\s*(?:body|:root|html|\*)\b/m.test(INBOX_SOURCE_STYLES));
 console.log("Verified Inbox CommonJS output, shared stylesheet, manifest, and public API declarations.");

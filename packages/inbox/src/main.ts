@@ -41,6 +41,7 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
             () => this.inbox_settings,
             () => this.when_ready()
         );
+
         const has_bases = register_inbox_views(
             this,
             this
@@ -51,12 +52,15 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
             "Inbox",
             () => this.run_action(() => this.open_inbox())
         );
+
         this.addSettingTab(new InboxSettingTab(
             this.app,
             this,
             this
         ));
+
         this.register_commands();
+
         register_capture_entrypoints(
             this,
             this
@@ -152,6 +156,7 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
         }
 
         await this.app.workspace.revealLeaf(leaf);
+
         this.app.workspace.setActiveLeaf(
             leaf,
             { focus: true }
@@ -193,6 +198,7 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
         code: string
     ): void {
         this.auth_modal?.close();
+
         const modal = new BeautifulModal(
             this.app,
             "Connect email account",
@@ -206,11 +212,13 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
                 link.textContent = "Open sign-in page";
                 link.target = "_blank";
                 link.rel = "noopener noreferrer";
+
                 surface.element.append(
                     explanation,
                     code_element,
                     link
                 );
+
                 create_button(
                     surface,
                     {
@@ -221,6 +229,7 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
 
                     }
                 );
+
                 create_button(
                     surface,
                     {
@@ -234,12 +243,15 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
                 );
             }
         );
+
         this.auth_modal = modal;
+
         const unsubscribe = this.email.subscribe(() => {
             if (!this.email.get_state().is_syncing) {
                 modal.close();
             }
         });
+
         modal.setCloseCallback(() => {
             unsubscribe();
 
@@ -249,6 +261,7 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
             if (this.auth_modal === modal)
                 this.auth_modal = undefined;
         });
+
         modal.open();
     }
 
@@ -282,6 +295,7 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
                 this.app,
                 file
             );
+
             const previous_name: unknown = state.state?.viewName;
             const view_name = typeof previous_name === "string" ? renamed_views.get(previous_name) ?? previous_name : "Cards";
             await leaf.setViewState({ type: "empty" });
@@ -312,18 +326,21 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
             callback: () => this.run_action(() => this.open_inbox())
 
         });
+
         this.addCommand({
             id: "open_inbox_new_tab",
             name: "Open Inbox in a new tab",
             callback: () => this.run_action(() => this.open_inbox(true))
 
         });
+
         this.addCommand({
             id: "quick_capture",
             name: "Quick capture",
             callback: () => this.open_capture()
 
         });
+
         this.addCommand({
             id: "capture_selection",
             name: "Capture selection",
@@ -332,6 +349,7 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
                 view
             ) => {
                 const selection = editor.getSelection();
+
                 this.open_capture({
                     body: selection,
                     ...(view.file ? { source_note: view.file.path } : {})
@@ -340,6 +358,7 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
             }
 
         });
+
         this.addCommand({
             id: "capture_note",
             name: "Capture a reference to the current note",
@@ -364,42 +383,49 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
             }
 
         });
+
         this.addCommand({
             id: "capture_clipboard",
             name: "Capture clipboard",
             callback: () => this.run_action(async () => this.open_capture({ body: await navigator.clipboard.readText() }))
 
         });
+
         this.addCommand({
             id: "start_audio_capture",
             name: "Start audio capture",
             callback: () => this.run_action(() => this.audio.start())
 
         });
+
         this.addCommand({
             id: "stop_audio_capture",
             name: "Stop audio capture",
             callback: () => this.run_action(() => this.audio.stop())
 
         });
+
         this.addCommand({
             id: "sync_email",
             name: "Sync email",
             callback: () => this.run_action(() => this.email.sync())
 
         });
+
         this.addCommand({
             id: "cancel_email_sync",
             name: "Cancel email sync",
             callback: () => this.email.cancel()
 
         });
+
         this.addCommand({
             id: "import_captures",
             name: "Import captures from JSON or JSONL",
             callback: () => this.own_modal(open_import_modal(this))
 
         });
+
         this.addCommand({
             id: "undo_last_change",
             name: "Undo the last Inbox change",
@@ -409,6 +435,7 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
             })
 
         });
+
         this.addCommand({
             id: "process_next",
             name: "Process the next item",
@@ -417,6 +444,7 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
             }
 
         });
+
         this.addCommand({
             id: "copy_bookmarklet",
             name: "Copy browser capture bookmarklet",
@@ -428,6 +456,7 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
             })
 
         });
+
         this.registerEvent(this.app.workspace.on(
             "file-menu",
             (

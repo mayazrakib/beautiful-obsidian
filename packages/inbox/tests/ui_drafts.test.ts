@@ -20,6 +20,7 @@ const OWNERS: Component[] = [];
 function create_deferred<Value>(): Deferred<Value> {
     let resolve!: (value: Value) => void;
     let reject!: (error: Error) => void;
+
     const promise = new Promise<Value>((
         accept,
         fail
@@ -47,14 +48,17 @@ function create_fixture() {
         preview: "Original",
         revision: "revision_1"
     };
+
     const result: CaptureResult = {
         status: "created",
         item
     };
+
     const stored = new Map<
         string,
         unknown
     >();
+
     const repository = {
         capture: vi.fn(async (input: CaptureInput) => {
             void input;
@@ -88,6 +92,7 @@ function create_fixture() {
             };
         })
     };
+
     const host = {
         app: {
             loadLocalStorage(key: string): unknown {
@@ -124,11 +129,13 @@ function create_fixture() {
         open_inbox: vi.fn(async () => { }),
         when_ready: vi.fn(async () => { })
     } as unknown as InboxHost;
+
     const owner = new Component();
     owner.load();
     OWNERS.push(owner);
     const container = document.createElement("div");
     document.body.append(container);
+
     const surface = create_surface(
         owner,
         container
@@ -189,6 +196,7 @@ function queue_file(
             value: [file]
         }
     );
+
     input.dispatchEvent(new Event("change"));
 }
 
@@ -217,15 +225,18 @@ describe(
                         on_captured
                     }
                 );
+
                 edit_input(
                     fixture.container,
                     "Capture details",
                     "Submitted thought"
                 );
+
                 click_button(
                     fixture.container,
                     "Capture"
                 );
+
                 expect(fixture.repository.capture).not.toHaveBeenCalled();
                 ready.resolve();
                 await vi.waitFor(() => expect(on_captured).toHaveBeenCalledOnce());
@@ -250,51 +261,63 @@ describe(
                         on_captured
                     }
                 );
+
                 const first_file = new File(
                     ["First"],
                     "first.txt",
                     { type: "text/plain" }
                 );
+
                 const next_file = new File(
                     ["Next"],
                     "next.txt",
                     { type: "text/plain" }
                 );
+
                 const later_file = new File(
                     ["Later"],
                     "later.txt",
                     { type: "text/plain" }
                 );
+
                 edit_input(
                     fixture.container,
                     "Capture details",
                     "Submitted thought"
                 );
+
                 queue_file(
                     fixture.container,
                     first_file
                 );
+
                 click_button(
                     fixture.container,
                     "Capture"
                 );
+
                 await vi.waitFor(() => expect(fixture.repository.capture).toHaveBeenCalledOnce());
+
                 edit_input(
                     fixture.container,
                     "Capture details",
                     "Newer unsaved thought"
                 );
+
                 queue_file(
                     fixture.container,
                     next_file
                 );
+
                 capture.resolve(fixture.result);
                 await vi.waitFor(() => expect(fixture.repository.attach_files).toHaveBeenCalledOnce());
                 expect(fixture.repository.attach_files.mock.calls[0]?.[1]).toEqual([first_file]);
+
                 queue_file(
                     fixture.container,
                     later_file
                 );
+
                 attachments.resolve(fixture.item);
                 await vi.waitFor(() => expect(fixture.container.textContent).toContain("newer edits"));
                 expect(fixture.stored.get("capture_draft")).toMatchObject({ body: "Newer unsaved thought" });
@@ -321,16 +344,20 @@ describe(
                         on_captured
                     }
                 );
+
                 edit_input(
                     fixture.container,
                     "Capture details",
                     "Submitted first-window thought"
                 );
+
                 click_button(
                     fixture.container,
                     "Capture"
                 );
+
                 await vi.waitFor(() => expect(fixture.repository.capture).toHaveBeenCalledOnce());
+
                 fixture.stored.set(
                     "capture_draft",
                     {
@@ -341,6 +368,7 @@ describe(
                         kind: "text"
                     }
                 );
+
                 capture.resolve(fixture.result);
                 await vi.waitFor(() => expect(fixture.container.textContent).toContain("another window"));
                 expect(fixture.stored.get("capture_draft")).toMatchObject({ body: "Another window's newer thought" });
@@ -363,20 +391,24 @@ describe(
                         on_captured
                     }
                 );
+
                 edit_input(
                     fixture.container,
                     "Capture details",
                     "First version"
                 );
+
                 click_button(
                     fixture.container,
                     "Capture"
                 );
+
                 edit_input(
                     fixture.container,
                     "Capture details",
                     "Second version"
                 );
+
                 ready.resolve();
                 await vi.waitFor(() => expect(fixture.repository.capture).toHaveBeenCalledOnce());
                 await vi.waitFor(() => expect(fixture.container.textContent).toContain("newer edits"));
@@ -397,36 +429,46 @@ describe(
                 const fixture = create_fixture();
                 const save = create_deferred<InboxItem>();
                 fixture.repository.update_item.mockImplementation(() => save.promise);
+
                 const inspector = new InboxInspector(
                     fixture.surface,
                     fixture.host,
                     () => { }
                 );
+
                 await inspector.open_item(fixture.item);
+
                 edit_input(
                     fixture.container,
                     "Item details",
                     "Submitted edit"
                 );
+
                 click_button(
                     fixture.container,
                     "Save changes"
                 );
+
                 expect(fixture.repository.update_item.mock.calls[0]?.[1].body).toBe("Submitted edit");
+
                 edit_input(
                     fixture.container,
                     "Item details",
                     "Newer unsaved edit"
                 );
+
                 save.resolve({
                     ...fixture.item,
                     revision: "revision_2"
                 });
+
                 await vi.waitFor(() => expect(fixture.container.textContent).toContain("newer edits"));
+
                 expect(fixture.stored.get("beautiful_inbox_item_draft_capture_1")).toMatchObject({
                     body: "Newer unsaved edit",
                     revision: "revision_2"
                 });
+
                 inspector.close();
                 await inspector.open_item({
                     ...fixture.item,
@@ -442,31 +484,39 @@ describe(
                 const fixture = create_fixture();
                 const save = create_deferred<InboxItem>();
                 fixture.repository.update_item.mockImplementation(() => save.promise);
+
                 const inspector = new InboxInspector(
                     fixture.surface,
                     fixture.host,
                     () => { }
                 );
+
                 await inspector.open_item(fixture.item);
+
                 edit_input(
                     fixture.container,
                     "Item details",
                     "Submitted edit"
                 );
+
                 click_button(
                     fixture.container,
                     "Save changes"
                 );
+
                 edit_input(
                     fixture.container,
                     "Item details",
                     "Later edit"
                 );
+
                 inspector.close();
+
                 save.resolve({
                     ...fixture.item,
                     revision: "revision_2"
                 });
+
                 await vi.waitFor(() => expect(fixture.stored.get("beautiful_inbox_item_draft_capture_1")).toMatchObject({
                     body: "Later edit",
                     revision: "revision_2"
@@ -479,22 +529,28 @@ describe(
             async () => {
                 const fixture = create_fixture();
                 fixture.repository.update_item.mockRejectedValue(new Error("This note changed elsewhere."));
+
                 const inspector = new InboxInspector(
                     fixture.surface,
                     fixture.host,
                     () => { }
                 );
+
                 await inspector.open_item(fixture.item);
+
                 edit_input(
                     fixture.container,
                     "Item details",
                     "Local edit"
                 );
+
                 click_button(
                     fixture.container,
                     "Save changes"
                 );
+
                 await vi.waitFor(() => expect(fixture.container.textContent).toContain("changed elsewhere"));
+
                 expect(fixture.stored.get("beautiful_inbox_item_draft_capture_1")).toMatchObject({
                     body: "Local edit",
                     revision: "revision_1"

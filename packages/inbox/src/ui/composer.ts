@@ -117,10 +117,12 @@ export class CaptureComposer {
         options_summary.textContent = "Details and actions";
         options_details.append(options_summary);
         this.surface.element.append(options_details);
+
         const options_surface = create_surface(
             this.surface,
             options_details
         );
+
         const metadata = options_surface.create_region("beautiful_inbox_capture_metadata");
 
         this.tags_input = create_text_input(
@@ -181,10 +183,12 @@ export class CaptureComposer {
             toolbar.surface.element,
             options_details
         );
+
         const extra_toolbar = create_toolbar(
             options_surface,
             "Additional capture actions"
         );
+
         const help = options_surface.element.ownerDocument.createElement("p");
         help.className = "beautiful_secondary_text";
         help.textContent = "Text drafts are saved locally. Capture pending files before closing this window. Ctrl/Cmd+Enter captures the draft.";
@@ -259,10 +263,12 @@ export class CaptureComposer {
         );
 
         this.feedback.element.hidden = true;
+
         this.capture_button.buttonEl.setAttribute(
             "aria-keyshortcuts",
             "Control+Enter Meta+Enter"
         );
+
         this.surface.register(host.audio.subscribe(() => this.update_audio()));
         this.surface.register(() => { this.is_alive = false; });
 
@@ -359,6 +365,7 @@ export class CaptureComposer {
             id: ++this.next_file_id,
             file
         })));
+
         this.edit_version += 1;
         this.render_files();
     }
@@ -431,6 +438,7 @@ export class CaptureComposer {
 
         this.is_busy = true;
         this.capture_button.setDisabled(true);
+
         this.surface.element.setAttribute(
             "aria-busy",
             "true"
@@ -441,9 +449,11 @@ export class CaptureComposer {
             const source_url = submitted_draft.source_url.trim();
             const first_file = submitted_files[0]?.file;
             const title = submitted_draft.title.trim() || first_file?.name;
+
             const kind = submitted_draft.kind === "text" && !submitted_draft.body.trim() && first_file
                 ? first_file.type.startsWith("image/") ? "image" : first_file.type.startsWith("audio/") ? "audio" : "file"
                 : submitted_draft.kind;
+
             const result = retry_id ? undefined : await this.host.repository.capture({
                 ...input_context,
                 ...(title ? { title } : {}),
@@ -452,6 +462,7 @@ export class CaptureComposer {
                 kind,
                 ...(source_url ? { source_url } : {})
             });
+
             const id = retry_id ?? result?.item.id;
 
             if (!id)
@@ -466,19 +477,23 @@ export class CaptureComposer {
                 );
                 const saved_ids = new Set(submitted_files.map((queued) => queued.id));
                 const remaining = this.files.filter((queued) => !saved_ids.has(queued.id));
+
                 this.files.splice(
                     0,
                     this.files.length,
                     ...remaining
                 );
+
                 this.render_files();
             }
 
             const saved: unknown = this.host.app.loadLocalStorage(this.options.draft_key);
+
             const owns_saved_draft = saved === null || has_matching_capture_fields(
                 saved,
                 this.draft
             );
+
             const has_newer_draft = this.edit_version !== submitted_version || this.files.length > 0 || !owns_saved_draft;
             this.captured_id = undefined;
 

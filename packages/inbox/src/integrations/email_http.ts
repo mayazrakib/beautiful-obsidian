@@ -4,6 +4,7 @@ import type { RequestUrlParam } from "obsidian";
 const REQUEST_TIMEOUT_MS = 30_000;
 const MAX_RETRIES = 3;
 const MAX_RETRY_DELAY_MS = 30_000;
+
 const ALLOWED_HOSTS = new Set([
     "gmail.googleapis.com",
     "oauth2.googleapis.com",
