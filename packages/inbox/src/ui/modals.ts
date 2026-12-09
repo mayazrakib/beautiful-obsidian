@@ -335,7 +335,9 @@ export function open_import_modal(host: InboxHost): BeautifulModal {
                         void host.repository.import_files(files).then((results) => {
                             feedback.element.textContent = `Imported ${results.length} files.`;
                             file_input.value = "";
-                        }).catch((error: unknown) => { feedback.element.textContent = error instanceof Error ? error.message : "File import failed."; }).finally(() => file_button.setDisabled(false));
+                        }).catch((error: unknown) => {
+                            feedback.element.textContent = error instanceof Error ? error.message : "File import failed.";
+                        }).finally(() => file_button.setDisabled(false));
                     }
                 }
             );
@@ -426,7 +428,9 @@ export function open_import_modal(host: InboxHost): BeautifulModal {
 
                             feedback.element.textContent = `Imported ${created} captures; skipped ${duplicates} duplicates.`;
                             approved = [];
-                        })().catch((error: unknown) => { feedback.element.textContent = error instanceof Error ? error.message : "JSON import failed. Saved captures remain in your vault."; });
+                        })().catch((error: unknown) => {
+                            feedback.element.textContent = error instanceof Error ? error.message : "JSON import failed. Saved captures remain in your vault.";
+                        });
                     }
                 }
             );
@@ -447,7 +451,9 @@ export function open_import_modal(host: InboxHost): BeautifulModal {
                         label: "Email account",
                         value: account_id,
                         options: Object.fromEntries(accounts.map((account) => [account.id, account.label || account.provider])),
-                        on_change: (value) => { account_id = value; }
+                        on_change: (value) => {
+                            account_id = value;
+                        }
                     }
                 );
 
@@ -472,7 +478,9 @@ export function open_import_modal(host: InboxHost): BeautifulModal {
                                     entry.textContent = capture.title ?? "Untitled message";
                                     preview_region.element.append(entry);
                                 }
-                            }).catch((error: unknown) => { feedback.element.textContent = error instanceof Error ? error.message : "Email preview failed."; });
+                            }).catch((error: unknown) => {
+                                feedback.element.textContent = error instanceof Error ? error.message : "Email preview failed.";
+                            });
                         }
                     }
                 );
@@ -483,7 +491,9 @@ export function open_import_modal(host: InboxHost): BeautifulModal {
                         label: "Import matching mail",
                         on_click: () => {
                             sync.setDisabled(true);
-                            void host.email.sync(account_id).catch((error: unknown) => { feedback.element.textContent = error instanceof Error ? error.message : "Email import failed."; }).finally(() => sync.setDisabled(false));
+                            void host.email.sync(account_id).catch((error: unknown) => {
+                                feedback.element.textContent = error instanceof Error ? error.message : "Email import failed.";
+                            }).finally(() => sync.setDisabled(false));
                         }
                     }
                 );
@@ -496,7 +506,9 @@ export function open_import_modal(host: InboxHost): BeautifulModal {
                     }
                 );
 
-                surface.register(host.email.subscribe(() => { feedback.element.textContent = host.email.get_state().message; }));
+                surface.register(host.email.subscribe(() => {
+                    feedback.element.textContent = host.email.get_state().message;
+                }));
             } else {
                 create_feedback(
                     email_region,
@@ -604,7 +616,9 @@ export function open_process_next(host: InboxHost): BeautifulModal {
                 {
                     label: "Mark processed",
                     is_primary: true,
-                    on_click: () => { void process("processed").catch((error: unknown) => { feedback.element.textContent = error instanceof Error ? error.message : "The capture could not be processed."; }); }
+                    on_click: () => { void process("processed").catch((error: unknown) => {
+                        feedback.element.textContent = error instanceof Error ? error.message : "The capture could not be processed.";
+                    }); }
                 }
             );
 
@@ -626,7 +640,9 @@ export function open_process_next(host: InboxHost): BeautifulModal {
                 actions.actions,
                 {
                     label: "Archive",
-                    on_click: () => { void process("archived").catch((error: unknown) => { feedback.element.textContent = error instanceof Error ? error.message : "The capture could not be archived."; }); }
+                    on_click: () => { void process("archived").catch((error: unknown) => {
+                        feedback.element.textContent = error instanceof Error ? error.message : "The capture could not be archived.";
+                    }); }
                 }
             );
 

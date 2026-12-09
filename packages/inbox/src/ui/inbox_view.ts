@@ -36,14 +36,17 @@ export class InboxBasesView extends BasesView {
     private readonly selection_action_button;
     private readonly feedback: DesignSurface;
     private readonly selected_ids = new Set<string>();
+
     private readonly search_cache = new Map<
         string,
         { revision: string; text: string; }
     >();
+
     private readonly index_by_id = new Map<
         string,
         { index: number; }
     >();
+
     private groups: InboxGroup[] = [];
     private filtered: InboxGroup[] = [];
     private query = "";
@@ -159,7 +162,9 @@ export class InboxBasesView extends BasesView {
                 {
                     label: "Import…",
                     icon: "download",
-                    on_click: () => { open_import_modal(host); }
+                    on_click: () => {
+                        open_import_modal(host);
+                    }
                 },
                 {
                     label: "Start / stop audio recording",
@@ -194,7 +199,9 @@ export class InboxBasesView extends BasesView {
                 {
                     label: "Undo last Inbox operation",
                     icon: "undo-2",
-                    on_click: () => { void this.run_operation(() => host.repository.undo()); }
+                    on_click: () => {
+                        void this.run_operation(() => host.repository.undo());
+                    }
                 },
                 {
                     label: "Zoom in",
@@ -422,7 +429,9 @@ export class InboxBasesView extends BasesView {
                 ),
                 selected: this.selected_ids,
                 on_selection: () => this.update_selection(),
-                on_open: (item) => { void this.inspector.open_item(item); }
+                on_open: (item) => {
+                    void this.inspector.open_item(item);
+                }
             }
         );
 
@@ -579,7 +588,9 @@ export class InboxBasesView extends BasesView {
                             processed: "Processed",
                             archived: "Archived"
                         },
-                        on_change: (value) => { status = value as StatusFilter; }
+                        on_change: (value) => {
+                            status = value as StatusFilter;
+                        }
                     }
                 );
 
@@ -598,7 +609,9 @@ export class InboxBasesView extends BasesView {
                             audio: "Audio",
                             email: "Email"
                         },
-                        on_change: (value) => { kind = value as KindFilter; }
+                        on_change: (value) => {
+                            kind = value as KindFilter;
+                        }
                     }
                 );
 

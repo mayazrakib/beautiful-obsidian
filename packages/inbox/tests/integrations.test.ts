@@ -161,7 +161,9 @@ function create_fixture(accounts: EmailAccount[] = []) {
         save_settings: vi.fn(async () => { }),
         open_inbox: vi.fn(async () => { }),
         open_capture: vi.fn(),
-        open_note: vi.fn(async (id: string) => { active_item = items.get(id); }),
+        open_note: vi.fn(async (id: string) => {
+            active_item = items.get(id);
+        }),
         notify: vi.fn(),
         show_auth_code: vi.fn()
 

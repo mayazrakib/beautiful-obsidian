@@ -43,7 +43,9 @@ function create_fixture() {
     vi.spyOn(
         window,
         "cancelAnimationFrame"
-    ).mockImplementation((id) => { callbacks.delete(id); });
+    ).mockImplementation((id) => {
+        callbacks.delete(id);
+    });
 
     const item: InboxItem = {
         id: "capture_1",
@@ -90,7 +92,9 @@ function create_fixture() {
 
             return { event };
         }),
-        offref: vi.fn((reference: { event: string }) => { listeners.delete(reference.event); })
+        offref: vi.fn((reference: { event: string }) => {
+            listeners.delete(reference.event);
+        })
 
     };
 
@@ -133,9 +137,13 @@ function create_fixture() {
     Object.assign(
         canvas.element,
         {
-            setPointerCapture: (id: number) => { captured.add(id); },
+            setPointerCapture: (id: number) => {
+                captured.add(id);
+            },
             hasPointerCapture: (id: number) => captured.has(id),
-            releasePointerCapture: (id: number) => { captured.delete(id); }
+            releasePointerCapture: (id: number) => {
+                captured.delete(id);
+            }
 
         }
     );

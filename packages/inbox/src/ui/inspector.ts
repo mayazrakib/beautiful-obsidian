@@ -120,7 +120,9 @@ export class InboxInspector {
             toolbar.actions,
             {
                 label: "Open note",
-                on_click: () => { void this.host.open_note(item.id); }
+                on_click: () => {
+                    void this.host.open_note(item.id);
+                }
             }
         );
 

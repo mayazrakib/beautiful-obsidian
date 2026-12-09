@@ -24,7 +24,11 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
     private is_disposed = false;
     private initialization_error: Error | undefined;
     private resolve_ready: (() => void) | undefined;
-    private readonly ready_promise = new Promise<void>((resolve) => { this.resolve_ready = resolve; });
+
+    private readonly ready_promise = new Promise<void>((resolve) => {
+        this.resolve_ready = resolve;
+    });
+
     private auth_modal: BeautifulModal | undefined;
     private readonly active_modals = new Set<Modal>();
 

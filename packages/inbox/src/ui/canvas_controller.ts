@@ -118,39 +118,49 @@ export class InboxCanvas {
     private readonly announcer: HTMLElement;
     private readonly guides: DesignSurface;
     private readonly empty_state: DesignSurface;
+
     private readonly mounted = new Map<
         string,
         MountedCard
     >();
+
     private readonly thumbnail_cache = new Map<
         string,
         { revision: string; promise: Promise<InboxAttachment[]>; }
     >();
+
     private readonly preview_frames = new Map<
         string,
         CanvasFrame
     >();
+
     private pending_pointer: CanvasPointerSample | undefined;
     private gesture_frame_id: number | undefined;
+
     private move_delta = {
         x: 0,
         y: 0
     };
+
     private viewport_width = 800;
     private viewport_height = 500;
     private deferred_groups: { groups: CanvasGroup[]; should_reveal: boolean } | undefined;
     private readonly history: LayoutUndo[] = [];
+
     private overrides = new Map<
         string,
         CanvasFrame
     >();
+
     private groups: CanvasGroup[] = [];
     private geometry: CanvasGeometry;
+
     private camera: CanvasCamera = {
         x: 16,
         y: 16,
         zoom: 1
     };
+
     private layout_signature = "";
     private camera_signature = "";
     private focused_id: string | undefined;
@@ -971,7 +981,9 @@ export class InboxCanvas {
         surface.registerDomEvent(
             title,
             "focus",
-            () => { this.focused_id = item.id; }
+            () => {
+                this.focused_id = item.id;
+            }
         );
 
         const tools = header.create_region("beautiful_inbox_card_tools");
@@ -1019,7 +1031,9 @@ export class InboxCanvas {
                 {
                     label: "Open note",
                     icon: "file-text",
-                    on_click: () => { void this.host.open_note(item.id); }
+                    on_click: () => {
+                        void this.host.open_note(item.id);
+                    }
                 },
                 {
                     label: "Position and size…",
@@ -1986,7 +2000,9 @@ export class InboxCanvas {
                         {
                             label: key,
                             value: String(values[key]),
-                            on_change: (value) => { values[key] = Number(value); }
+                            on_change: (value) => {
+                                values[key] = Number(value);
+                            }
                         }
                     );
 

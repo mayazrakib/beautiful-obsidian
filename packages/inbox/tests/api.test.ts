@@ -122,7 +122,9 @@ describe(
                 const api = create_inbox_api(
                     repository,
                     () => DEFAULT_SETTINGS,
-                    async () => { throw new Error("Index unavailable"); }
+                    async () => {
+                        throw new Error("Index unavailable");
+                    }
                 );
 
                 await expect(api.capture({ title: "Early capture" })).rejects.toThrow("Index unavailable");

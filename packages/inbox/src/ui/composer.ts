@@ -198,7 +198,9 @@ export class CaptureComposer {
             {
                 label: "Capture",
                 is_primary: true,
-                on_click: () => { void this.capture(); }
+                on_click: () => {
+                    void this.capture();
+                }
             }
         );
 
@@ -229,7 +231,9 @@ export class CaptureComposer {
             extra_toolbar.filters,
             {
                 label: "Preview",
-                on_click: () => { void this.toggle_preview(); }
+                on_click: () => {
+                    void this.toggle_preview();
+                }
             }
         );
 
@@ -245,7 +249,9 @@ export class CaptureComposer {
             extra_toolbar.actions,
             {
                 label: "Record audio",
-                on_click: () => { void this.toggle_recording(); }
+                on_click: () => {
+                    void this.toggle_recording();
+                }
             }
         );
 
@@ -270,7 +276,10 @@ export class CaptureComposer {
         );
 
         this.surface.register(host.audio.subscribe(() => this.update_audio()));
-        this.surface.register(() => { this.is_alive = false; });
+
+        this.surface.register(() => {
+            this.is_alive = false;
+        });
 
         this.surface.registerDomEvent(
             this.surface.element,

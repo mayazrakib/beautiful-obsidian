@@ -146,7 +146,9 @@ export class InboxSettingTab extends PluginSettingTab {
             "Base folder",
             "Vault-relative location. Changing this does not move existing files.",
             settings.base_folder,
-            (value) => { settings.base_folder = validate_vault_folder(value); }
+            (value) => {
+                settings.base_folder = validate_vault_folder(value);
+            }
         );
 
         this.add_text(
@@ -154,7 +156,9 @@ export class InboxSettingTab extends PluginSettingTab {
             "Base name",
             "Name of the Inbox Base, without its extension.",
             settings.base_name,
-            (value) => { settings.base_name = validate_base_name(value); }
+            (value) => {
+                settings.base_name = validate_base_name(value);
+            }
         );
 
         this.add_text(
@@ -162,7 +166,9 @@ export class InboxSettingTab extends PluginSettingTab {
             "Capture folder",
             "New captures are ordinary Markdown notes. Existing captures remain in their current locations.",
             settings.capture_folder,
-            (value) => { settings.capture_folder = validate_vault_folder(value); }
+            (value) => {
+                settings.capture_folder = validate_vault_folder(value);
+            }
         );
 
         this.add_text(
@@ -170,7 +176,9 @@ export class InboxSettingTab extends PluginSettingTab {
             "Attachment folder",
             "Destination for files imported through Inbox. Core audio uses Obsidian's attachment setting.",
             settings.attachment_folder,
-            (value) => { settings.attachment_folder = validate_vault_folder(value); }
+            (value) => {
+                settings.attachment_folder = validate_vault_folder(value);
+            }
         );
 
         this.add_text(
@@ -253,7 +261,9 @@ export class InboxSettingTab extends PluginSettingTab {
             settings.card_columns,
             1,
             8,
-            (value) => { settings.card_columns = value; }
+            (value) => {
+                settings.card_columns = value;
+            }
         );
 
         this.add_number(
@@ -263,7 +273,9 @@ export class InboxSettingTab extends PluginSettingTab {
             settings.snap_grid_size,
             8,
             64,
-            (value) => { settings.snap_grid_size = value; }
+            (value) => {
+                settings.snap_grid_size = value;
+            }
         );
 
         this.add_toggle(
@@ -366,7 +378,9 @@ export class InboxSettingTab extends PluginSettingTab {
             "Account label",
             "A local name for this connection.",
             account.label,
-            (value) => { account.label = value; }
+            (value) => {
+                account.label = value;
+            }
         );
 
         this.add_text(
@@ -374,7 +388,9 @@ export class InboxSettingTab extends PluginSettingTab {
             "Public client ID",
             account.provider === "gmail" ? "Google Desktop app client ID. Gmail sign-in is supported on desktop." : "Microsoft public-client application ID with device-code flow enabled.",
             account.client_id,
-            (value) => { account.client_id = value.trim(); }
+            (value) => {
+                account.client_id = value.trim();
+            }
         );
 
         if (account.provider === "outlook") {
@@ -383,7 +399,9 @@ export class InboxSettingTab extends PluginSettingTab {
                 "Tenant",
                 "Use common, consumers, organizations, or your tenant ID.",
                 account.tenant,
-                (value) => { account.tenant = value.trim() || "common"; }
+                (value) => {
+                    account.tenant = value.trim() || "common";
+                }
             );
         }
 
@@ -392,7 +410,9 @@ export class InboxSettingTab extends PluginSettingTab {
             "Folder or label",
             account.provider === "gmail" ? "Gmail label ID, such as INBOX." : "Outlook folder ID or well-known folder name, such as inbox.",
             account.folder,
-            (value) => { account.folder = value.trim(); }
+            (value) => {
+                account.folder = value.trim();
+            }
         );
 
         this.add_text(
@@ -400,7 +420,9 @@ export class InboxSettingTab extends PluginSettingTab {
             "Import filter",
             account.provider === "gmail" ? "Optional Gmail search expression." : "Optional Outlook message search text.",
             account.query,
-            (value) => { account.query = value; }
+            (value) => {
+                account.query = value;
+            }
         );
 
         this.add_number(
@@ -410,7 +432,9 @@ export class InboxSettingTab extends PluginSettingTab {
             account.initial_days,
             1,
             36500,
-            (value) => { account.initial_days = value; }
+            (value) => {
+                account.initial_days = value;
+            }
         );
 
         this.add_number(
@@ -420,10 +444,14 @@ export class InboxSettingTab extends PluginSettingTab {
             account.poll_interval_minutes,
             1,
             1440,
-            (value) => { account.poll_interval_minutes = value; }
+            (value) => {
+                account.poll_interval_minutes = value;
+            }
         );
 
-        new Setting(container).setName("Enable polling").addToggle((toggle) => toggle.setValue(account.is_polling_enabled).onChange((value) => this.save_change(() => { account.is_polling_enabled = value; })));
+        new Setting(container).setName("Enable polling").addToggle((toggle) => toggle.setValue(account.is_polling_enabled).onChange((value) => this.save_change(() => {
+            account.is_polling_enabled = value;
+        })));
 
         new Setting(container).setName(account.account_address ?? "Connection").setDesc(account.last_sync_at ? `Last sync: ${account.last_sync_at}` : "Not synced yet.").addButton((button) => button.setButtonText("Connect").onClick(() => {
             void this.host.email.connect(account.id).then(() => this.display()).catch((error: unknown) => this.host.notify(error instanceof Error ? error.message : "Connection failed."));
@@ -435,7 +463,10 @@ export class InboxSettingTab extends PluginSettingTab {
             void this.host.email.disconnect(account.id).then(() => this.display()).catch((error: unknown) => this.host.notify(error instanceof Error ? error.message : "Disconnect failed."));
         })).addButton((button) => button.setButtonText("Remove").onClick(() => {
             void this.host.email.disconnect(account.id).then(() => {
-                this.save_change(() => { this.host.get_settings().email_accounts = this.host.get_settings().email_accounts.filter((candidate) => candidate.id !== account.id); });
+                this.save_change(() => {
+                    this.host.get_settings().email_accounts = this.host.get_settings().email_accounts.filter((candidate) => candidate.id !== account.id);
+                });
+
                 this.display();
             }).catch((error: unknown) => this.host.notify(error instanceof Error ? error.message : "Account could not be removed."));
         }));
@@ -561,7 +592,9 @@ export class InboxSettingTab extends PluginSettingTab {
             settings.attachment_limit_mb,
             1,
             250,
-            (value) => { settings.attachment_limit_mb = value; }
+            (value) => {
+                settings.attachment_limit_mb = value;
+            }
         );
 
         this.add_number(
@@ -571,7 +604,9 @@ export class InboxSettingTab extends PluginSettingTab {
             settings.import_limit,
             1,
             10000,
-            (value) => { settings.import_limit = value; }
+            (value) => {
+                settings.import_limit = value;
+            }
         );
 
         new Setting(container).setName("Storage diagnostics").setDesc("Malformed records and duplicate IDs are reported without rewriting your notes.").addButton((button) => button.setButtonText("Check records").onClick(() => {
