@@ -3,7 +3,15 @@ import type { CaptureInput, EmailAccount, EmailPreview, EmailService, EmailSyncS
 import type { EmailTokens } from "./email_auth";
 
 import { connect_email_account, refresh_tokens } from "./email_auth";
-import { assert_not_cancelled, EmailRequestError, read_object, read_objects, read_string, request_email_json, validate_email_url } from "./email_http";
+import {
+    assert_not_cancelled,
+    EmailRequestError,
+    read_object,
+    read_objects,
+    read_string,
+    request_email_json,
+    validate_email_url
+} from "./email_http";
 import { decode_base64_url, get_email_attachment_descriptors, parse_email_capture, read_email_identity } from "./email_messages";
 
 const PAGE_SIZE = 25;
