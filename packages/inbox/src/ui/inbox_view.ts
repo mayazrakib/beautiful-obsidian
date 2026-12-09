@@ -512,11 +512,13 @@ export class InboxBasesView extends BasesView {
         const by_path = new Map(all_items.map((item) => [item.path, item]));
         const all_ids = new Set(all_items.map((item) => item.id));
 
-        for (const id of this.selected_ids) if (!all_ids.has(id))
-            this.selected_ids.delete(id);
+        for (const id of this.selected_ids)
+            if (!all_ids.has(id))
+                this.selected_ids.delete(id);
 
-        for (const id of this.search_cache.keys()) if (!all_ids.has(id))
-            this.search_cache.delete(id);
+        for (const id of this.search_cache.keys())
+            if (!all_ids.has(id))
+                this.search_cache.delete(id);
 
         this.groups = this.data.groupedData.map((group) => ({
             label: group.hasKey() ? group.key?.toString() ?? "" : "",
@@ -680,10 +682,11 @@ export class InboxBasesView extends BasesView {
             this.index_by_id.clear();
             let index = 0;
 
-            for (const group of this.filtered) for (const item of group.items) this.index_by_id.set(
-                item.id,
-                { index: index++ }
-            );
+            for (const group of this.filtered) for (const item of group.items)
+                this.index_by_id.set(
+                    item.id,
+                    { index: index++ }
+                );
         }
 
         const count = this.filtered.reduce(

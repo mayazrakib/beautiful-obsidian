@@ -64,10 +64,11 @@ export class InboxInspector {
         if (!item) {
             this.close();
         } else if (item.revision !== this.revision) {
-            if (this.is_dirty) this.set_message(
-                "This note changed elsewhere. Your draft is preserved. Saving will check for a conflict.",
-                true
-            );
+            if (this.is_dirty)
+                this.set_message(
+                    "This note changed elsewhere. Your draft is preserved. Saving will check for a conflict.",
+                    true
+                );
             else void this.open_item(item);
         }
     }
@@ -323,10 +324,11 @@ export class InboxInspector {
             {
                 label: "Reload saved note",
                 on_click: () => {
-                    if (this.is_dirty && this.draft) this.host.app.saveLocalStorage(
-                        `${this.get_draft_key(item.id)}_previous`,
-                        this.draft
-                    );
+                    if (this.is_dirty && this.draft)
+                        this.host.app.saveLocalStorage(
+                            `${this.get_draft_key(item.id)}_previous`,
+                            this.draft
+                        );
 
                     this.host.app.saveLocalStorage(
                         this.get_draft_key(item.id),
@@ -382,36 +384,38 @@ export class InboxInspector {
             }
         }
 
-        if (item.source_note) create_button(
-            surface,
-            {
-                label: "Open source note",
-                on_click: () => {
-                    void this.host.app.workspace.openLinkText(
-                        item.source_note ?? "",
-                        item.path,
-                        true
-                    );
+        if (item.source_note)
+            create_button(
+                surface,
+                {
+                    label: "Open source note",
+                    on_click: () => {
+                        void this.host.app.workspace.openLinkText(
+                            item.source_note ?? "",
+                            item.path,
+                            true
+                        );
+                    }
                 }
-            }
-        );
+            );
 
-        if (item.kind === "email") create_button(
-            surface,
-            {
-                label: "Import email attachments",
-                on_click: () => {
-                    void this.host.email.import_attachments(item.id).then(() => {
-                        this.revision = "";
+        if (item.kind === "email")
+            create_button(
+                surface,
+                {
+                    label: "Import email attachments",
+                    on_click: () => {
+                        void this.host.email.import_attachments(item.id).then(() => {
+                            this.revision = "";
 
-                        return this.open_item(this.host.repository.get_item(item.id) ?? item);
-                    }).catch((error: unknown) => this.set_message(
-                        error instanceof Error ? error.message : "Email attachments could not be imported.",
-                        true
-                    ));
+                            return this.open_item(this.host.repository.get_item(item.id) ?? item);
+                        }).catch((error: unknown) => this.set_message(
+                            error instanceof Error ? error.message : "Email attachments could not be imported.",
+                            true
+                        ));
+                    }
                 }
-            }
-        );
+            );
     }
 
     private render_attachments(
@@ -583,10 +587,11 @@ export class InboxInspector {
             draft.revision = result.revision;
 
             if (has_newer_edits) {
-                if (owns_stored_draft) this.host.app.saveLocalStorage(
-                    this.get_draft_key(item.id),
-                    draft
-                );
+                if (owns_stored_draft)
+                    this.host.app.saveLocalStorage(
+                        this.get_draft_key(item.id),
+                        draft
+                    );
             } else if (owns_stored_draft) {
                 this.host.app.saveLocalStorage(
                     this.get_draft_key(item.id),

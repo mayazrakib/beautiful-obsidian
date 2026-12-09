@@ -306,10 +306,11 @@ export class InboxCanvas {
             this.element,
             "click",
             (event) => {
-                if (this.is_overview && performance.now() > this.ignore_click_until) this.reveal_at(
-                    event.clientX,
-                    event.clientY
-                );
+                if (this.is_overview && performance.now() > this.ignore_click_until)
+                    this.reveal_at(
+                        event.clientX,
+                        event.clientY
+                    );
             }
         );
 
@@ -344,10 +345,11 @@ export class InboxCanvas {
             if (this.camera_timer !== undefined)
                 this.get_window().clearTimeout(this.camera_timer);
 
-            if (this.gesture) this.finish_gesture(
-                this.gesture.pointer_id,
-                true
-            );
+            if (this.gesture)
+                this.finish_gesture(
+                    this.gesture.pointer_id,
+                    true
+                );
         });
     }
 
@@ -361,10 +363,11 @@ export class InboxCanvas {
                 groups,
                 should_reveal: should_reveal || Boolean(this.deferred_groups?.should_reveal)
             };
-            if (this.gesture.item_id && !this.host.repository.get_item(this.gesture.item_id)) this.finish_gesture(
-                this.gesture.pointer_id,
-                true
-            );
+            if (this.gesture.item_id && !this.host.repository.get_item(this.gesture.item_id))
+                this.finish_gesture(
+                    this.gesture.pointer_id,
+                    true
+                );
 
             return;
         }
@@ -388,11 +391,12 @@ export class InboxCanvas {
 
         this.rebuild_geometry();
 
-        if (should_reveal && this.geometry.nodes[0]) this.reveal_node(
-            this.geometry.nodes[0],
-            false,
-            0.8
-        );
+        if (should_reveal && this.geometry.nodes[0])
+            this.reveal_node(
+                this.geometry.nodes[0],
+                false,
+                0.8
+            );
 
         this.schedule_render();
     }
@@ -494,10 +498,11 @@ export class InboxCanvas {
             CanvasFrame | undefined
         >();
 
-        for (const id of this.overrides.keys()) updates.set(
-            id,
-            undefined
-        );
+        for (const id of this.overrides.keys())
+            updates.set(
+                id,
+                undefined
+            );
 
         this.commit_frames(updates);
 
@@ -669,10 +674,11 @@ export class InboxCanvas {
             const node = this.geometry.by_id.get(id);
             const is_visible = frame.x <= bounds.x + bounds.width && frame.x + frame.width >= bounds.x && frame.y <= bounds.y + bounds.height && frame.y + frame.height >= bounds.y;
 
-            if (node && is_visible) visible_map.set(
-                id,
-                node
-            );
+            if (node && is_visible)
+                visible_map.set(
+                    id,
+                    node
+                );
             else visible_map.delete(id);
         }
 
@@ -719,10 +725,11 @@ export class InboxCanvas {
                 pinned
             ).map((node) => [node.item.id, node]));
 
-            for (const [id, card] of this.mounted) if (!wanted.has(id)) {
-                card.surface.dispose();
-                this.mounted.delete(id);
-            }
+            for (const [id, card] of this.mounted)
+                if (!wanted.has(id)) {
+                    card.surface.dispose();
+                    this.mounted.delete(id);
+                }
 
             for (const node of wanted.values()) {
                 const settings = this.host.get_settings();
@@ -1327,10 +1334,11 @@ export class InboxCanvas {
                 this.guide_values = snapped.guides;
             }
 
-            if (gesture.mode === "resize") this.preview_frames.set(
-                gesture.item_id ?? "",
-                frame
-            );
+            if (gesture.mode === "resize")
+                this.preview_frames.set(
+                    gesture.item_id ?? "",
+                    frame
+                );
             else this.move_delta = {
                 x: frame.x - primary.x,
                 y: frame.y - primary.y
@@ -1388,14 +1396,15 @@ export class InboxCanvas {
             this.persist_camera();
         else if (gesture.has_moved && gesture.mode !== "pan") {
             if (gesture.mode === "move") {
-                for (const [id, original] of gesture.originals) this.preview_frames.set(
-                    id,
-                    {
-                        ...original,
-                        x: original.x + this.move_delta.x,
-                        y: original.y + this.move_delta.y
-                    }
-                );
+                for (const [id, original] of gesture.originals)
+                    this.preview_frames.set(
+                        id,
+                        {
+                            ...original,
+                            x: original.x + this.move_delta.x,
+                            y: original.y + this.move_delta.y
+                        }
+                    );
             }
             const latest = parse_canvas_layout(this.bindings.read("beautiful_canvas_layout"));
 
@@ -1413,15 +1422,16 @@ export class InboxCanvas {
             card.surface.element.style.transform = "";
             card.surface.element.classList.remove("is_dragging");
             const frame = this.geometry.by_id.get(id)?.frame;
-            if (frame) Object.assign(
-                card.surface.element.style,
-                {
-                    left: `${frame.x}px`,
-                    top: `${frame.y}px`,
-                    width: `${frame.width}px`,
-                    height: `${frame.height}px`
-                }
-            );
+            if (frame)
+                Object.assign(
+                    card.surface.element.style,
+                    {
+                        left: `${frame.x}px`,
+                        top: `${frame.y}px`,
+                        width: `${frame.width}px`,
+                        height: `${frame.height}px`
+                    }
+                );
         }
         this.preview_frames.clear();
         this.move_delta = {
@@ -1442,10 +1452,11 @@ export class InboxCanvas {
 
         const deferred = this.deferred_groups;
         this.deferred_groups = undefined;
-        if (deferred) this.set_groups(
-            deferred.groups,
-            deferred.should_reveal
-        );
+        if (deferred)
+            this.set_groups(
+                deferred.groups,
+                deferred.should_reveal
+            );
         this.schedule_render();
     }
 
@@ -1458,11 +1469,12 @@ export class InboxCanvas {
 
         const bounds = this.element.getBoundingClientRect();
 
-        if (event.ctrlKey || event.metaKey) this.zoom_at(
-            event.clientX - bounds.left,
-            event.clientY - bounds.top,
-            Math.exp(-event.deltaY * 0.002)
-        );
+        if (event.ctrlKey || event.metaKey)
+            this.zoom_at(
+                event.clientX - bounds.left,
+                event.clientY - bounds.top,
+                Math.exp(-event.deltaY * 0.002)
+            );
         else {
             const scale = event.deltaMode === 1 ? 16 : 1;
             this.camera.x -= (event.shiftKey ? event.deltaY : event.deltaX) * scale;
@@ -1524,10 +1536,11 @@ export class InboxCanvas {
         >
     ): void {
         for (const [id, frame] of updates) {
-            if (frame) target.set(
-                id,
-                { ...frame }
-            ); else target.delete(id);
+            if (frame)
+                target.set(
+                    id,
+                    { ...frame }
+                ); else target.delete(id);
         }
     }
 
@@ -1544,10 +1557,11 @@ export class InboxCanvas {
             CanvasFrame | undefined
         >();
 
-        for (const id of updates.keys()) before.set(
-            id,
-            latest.get(id)
-        );
+        for (const id of updates.keys())
+            before.set(
+                id,
+                latest.get(id)
+            );
 
         this.history.push({
             before,

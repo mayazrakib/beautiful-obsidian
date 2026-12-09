@@ -230,12 +230,13 @@ describe(
                     100,
                     100
                 );
-                for (let index = 1; index <= 40; index++) send_pointer(
-                    fixture.canvas.element,
-                    "pointermove",
-                    100 + index + 0.25,
-                    111.5
-                );
+                for (let index = 1; index <= 40; index++)
+                    send_pointer(
+                        fixture.canvas.element,
+                        "pointermove",
+                        100 + index + 0.25,
+                        111.5
+                    );
                 expect(fixture.callbacks.size).toBe(1);
                 expect(fixture.card.style.transform).toBe("");
                 expect(fixture.write).not.toHaveBeenCalled();
