@@ -447,10 +447,53 @@ finally{try{await send('touchCancel');}catch(e){if(!String(e).includes('Must sen
 
         source = r"""
 VISIBLE
-const [x,y]=POINT,debug=window.electron.remote.getCurrentWebContents().debugger;
-let down=true;
-try{await debug.sendCommand('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',buttons:1,clickCount:1});await debug.sendCommand('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',buttons:0,clickCount:1});down=false;SETTLE return true;}
-finally{if(down)await debug.sendCommand('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',buttons:0});}
+const [x, y] = POINT;
+const debug = window.electron.remote.getCurrentWebContents().debugger;
+let down = true;
+
+try {
+    await debug.sendCommand(
+        'Input.dispatchMouseEvent',
+        {
+            type: 'mousePressed',
+            x,
+            y,
+            button: 'left',
+            buttons: 1,
+            clickCount: 1
+        }
+    );
+
+    await debug.sendCommand(
+        'Input.dispatchMouseEvent',
+        {
+            type: 'mouseReleased',
+            x,
+            y,
+            button: 'left',
+            buttons: 0,
+            clickCount: 1
+        }
+    );
+
+    down = false;
+    SETTLE
+
+    return true;
+} finally {
+    if (down) {
+        await debug.sendCommand(
+            'Input.dispatchMouseEvent',
+            {
+                type: 'mouseReleased',
+                x,
+                y,
+                button: 'left',
+                buttons: 0
+            }
+        );
+    }
+}
 """.replace(
     "VISIBLE",
     VISIBLE_SOURCE
@@ -538,18 +581,39 @@ SETTLE return result;
         delta,
         canvas_only=True
     ):
-        options = json.dumps({"start": start, "delta": delta, "canvas_only": canvas_only})
+        options = json.dumps(
+            {"start": start, "delta": delta, "canvas_only": canvas_only},
+            indent=4
+        )
 
         source = r"""
-const o=OPTIONS,root=app.workspace.activeLeaf.view.containerEl,doc=root.ownerDocument;
-if(doc!==document)throw Error('Active leaf uses another WebContents; transport refused');
-const c=root.querySelector('.beautiful_inbox_canvas'),r=c?.getBoundingClientRect();
-for(const [x,y] of [o.start,[o.start[0]+o.delta[0],o.start[1]+o.delta[1]]]){
-if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>=innerWidth||y>=innerHeight)throw Error('Pointer segment leaves the visible renderer');
-if(o.canvas_only&&(!r||x<r.left||x>=r.right||y<r.top||y>=r.bottom))throw Error('Pointer segment leaves the active canvas');
+const o = OPTIONS;
+const root = app.workspace.activeLeaf.view.containerEl;
+const doc = root.ownerDocument;
+
+if (doc !== document) {
+    throw Error('Active leaf uses another WebContents; transport refused');
 }
-const hit=doc.elementFromPoint(...o.start);
-if(!hit||(o.canvas_only&&!c.contains(hit)))throw Error('Pointer start is obstructed or outside the active canvas');
+
+const c = root.querySelector('.beautiful_inbox_canvas');
+const r = c?.getBoundingClientRect();
+
+for (const [x, y] of [o.start, [o.start[0] + o.delta[0], o.start[1] + o.delta[1]]]) {
+    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) {
+        throw Error('Pointer segment leaves the visible renderer');
+    }
+
+    if (o.canvas_only && (!r || x < r.left || x >= r.right || y < r.top || y >= r.bottom)) {
+        throw Error('Pointer segment leaves the active canvas');
+    }
+}
+
+const hit = doc.elementFromPoint(...o.start);
+
+if (!hit || (o.canvas_only && !c.contains(hit))) {
+    throw Error('Pointer start is obstructed or outside the active canvas');
+}
+
 return true;
 """.replace(
     "OPTIONS",
