@@ -539,7 +539,15 @@ return {
         finally:
             try:
                 self.native.key("Escape")
-                self.native.evaluate(f"app.saveLocalStorage({json.dumps(DRAFT_KEY)},{json.dumps(original_draft)});return true;")
+
+                self.native.evaluate(f"""
+app.saveLocalStorage(
+    {json.dumps(DRAFT_KEY)},
+    {json.dumps(original_draft)}
+);
+
+return true;
+""")
             except Exception as error:
                 self.report["draft_cleanup_error"] = str(error)
 
@@ -548,7 +556,14 @@ return {
         scheme
     ):
         value = "moonstone" if scheme == "light" else "obsidian"
-        self.native.evaluate(VISIBLE_SOURCE + f"app.changeTheme({json.dumps(value)});" + SETTLE_SOURCE + "return true;")
+
+        self.native.evaluate(
+            VISIBLE_SOURCE
+            + f"\napp.changeTheme({json.dumps(value)});\n"
+            + SETTLE_SOURCE
+            + "\nreturn true;"
+        )
+
         self.report["color_scheme_setup"] = "Scoped native app.changeTheme, the installed Appearance control's handler; core Settings UI selectors were not tested."
 
         self.wait_for(
@@ -620,7 +635,15 @@ return {
 """)
 
     def narrow(self):
-        original = self.native.evaluate("const w=window.electron.remote.getCurrentWindow();return {bounds:w.getBounds(),maximized:w.isMaximized(),fullscreen:w.isFullScreen()};")
+        original = self.native.evaluate("""
+const w = window.electron.remote.getCurrentWindow();
+
+return {
+    bounds: w.getBounds(),
+    maximized: w.isMaximized(),
+    fullscreen: w.isFullScreen()
+};
+""")
 
         if original["fullscreen"]:
             self.report["narrow_skipped"] = "The test window was fullscreen; its state was preserved."
@@ -628,7 +651,25 @@ return {
             return
 
         try:
-            self.native.evaluate(VISIBLE_SOURCE + "const w=window.electron.remote.getCurrentWindow();if(w.isMaximized())w.unmaximize();w.setBounds({...w.getBounds(),width:680,height:900});" + SETTLE_SOURCE + "return true;")
+            self.native.evaluate(
+                VISIBLE_SOURCE
+                + """
+const w = window.electron.remote.getCurrentWindow();
+
+if (w.isMaximized()) {
+    w.unmaximize();
+}
+
+w.setBounds({
+    ...w.getBounds(),
+    width: 680,
+    height: 900
+});
+"""
+                + SETTLE_SOURCE
+                + "\nreturn true;"
+            )
+
             snapshot = self.visual_snapshot()
             self.report["narrow"] = snapshot
 
@@ -640,8 +681,31 @@ return {
 
             self.report["screenshots"].append(self.native.screenshot("ui-narrow-default-dark.png"))
         finally:
-            self.native.evaluate("const w=window.electron.remote.getCurrentWindow();w.setBounds(" + json.dumps(original["bounds"]) + ");" + ("w.maximize();" if original["maximized"] else "") + SETTLE_SOURCE + "return true;")
-            restored = self.native.evaluate("const w=window.electron.remote.getCurrentWindow();return {bounds:w.getBounds(),maximized:w.isMaximized()};")
+            bounds = json.dumps(
+                original["bounds"],
+                indent=4
+            ).replace(
+                "\n",
+                "\n    "
+            )
+
+            self.native.evaluate(
+                "const w = window.electron.remote.getCurrentWindow();\n"
+                + "\nw.setBounds(\n    " + bounds + "\n);\n"
+                + ("w.maximize();\n" if original["maximized"] else "")
+                + SETTLE_SOURCE
+                + "\nreturn true;"
+            )
+
+            restored = self.native.evaluate("""
+const w = window.electron.remote.getCurrentWindow();
+
+return {
+    bounds: w.getBounds(),
+    maximized: w.isMaximized()
+};
+""")
+
             self.report["window_restore"] = {"original": original, "restored": restored}
 
             self.check(
@@ -652,11 +716,27 @@ return {
     def appearance(self):
         self.native.guard()
         self.open_inbox()
-        self.native.evaluate("if(typeof app.setting?.close==='function')app.setting.close();return true;")
+
+        self.native.evaluate("""
+if (typeof app.setting?.close === 'function') {
+    app.setting.close();
+}
+
+return true;
+""")
+
         appearance_path = MOUNTED_VAULT / ".obsidian" / "appearance.json"
         original_file = appearance_path.read_text(encoding="utf-8")
         self.report["original_appearance_file"] = original_file
-        original = self.native.evaluate("return {base:app.vault.getConfig('theme'),community:app.customCss.theme||'',body:document.body.className};")
+
+        original = self.native.evaluate("""
+return {
+    base: app.vault.getConfig('theme'),
+    community: app.customCss.theme || '',
+    body: document.body.className
+};
+""")
+
         self.report["original_appearance"] = original
         self.report["themes"] = []
         self.report["screenshots"] = []
