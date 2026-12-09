@@ -455,7 +455,10 @@ export class InboxSettingTab extends PluginSettingTab {
                                     cursor = page.next_cursor;
                                     more.setDisabled(!cursor || captures.length >= this.host.get_settings().import_limit);
                                     render();
-                                }).catch(() => { feedback.textContent = "More messages could not be loaded. Try the preview again."; more.setDisabled(false); });
+                                }).catch(() => {
+                                    feedback.textContent = "More messages could not be loaded. Try the preview again.";
+                                    more.setDisabled(false);
+                                });
                             }
 
                         }

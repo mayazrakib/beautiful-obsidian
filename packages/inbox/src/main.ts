@@ -213,7 +213,10 @@ export default class BeautifulInboxPlugin extends Plugin implements InboxHost {
                     surface,
                     {
                         label: "Cancel sign-in",
-                        on_click: () => { this.email.cancel(); modal.close(); }
+                        on_click: () => {
+                            this.email.cancel();
+                            modal.close();
+                        }
 
                     }
                 );

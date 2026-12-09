@@ -813,14 +813,18 @@ describe(
                 registerObsidianProtocolHandler: (
                     action: string,
                     callback: typeof uri_handler
-                ) => { void action; uri_handler = callback; },
+                ) => {
+                    void action;
+                    uri_handler = callback;
+                },
                 registerCliHandler: (
                     name: string,
                     description: string,
                     flags: unknown,
                     callback: (params: CliData) => string | Promise<string>
                 ) => {
-                    void description; void flags;
+                    void description;
+                    void flags;
 
                     cli.set(
                         name,
