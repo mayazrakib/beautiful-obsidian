@@ -178,7 +178,10 @@ RENDERER_SOURCE = r"""
         if (!count && !overview)
             throw new Error("Canvas rendered neither interactive cards nor an explicit overview.");
 
-        if (overview) report.overview_dom_checks++; else report.interactive_dom_checks++;
+        if (overview)
+            report.overview_dom_checks++;
+        else
+            report.interactive_dom_checks++;
 
         return count;
     };
@@ -279,10 +282,11 @@ RENDERER_SOURCE = r"""
                     } else if (performance.now() - started >= 2000) {
                         state.cancel_waiters.delete(cancel);
                         reject(new Error(`Native focus did not settle within 2000ms: visibility=${doc.visibilityState}, focus=${doc.hasFocus()}.`));
-                    } else timer = owner_window.setTimeout(
-                        poll,
-                        25
-                    );
+                    } else
+                        timer = owner_window.setTimeout(
+                            poll,
+                            25
+                        );
                 } catch (error) {
                     state.cancel_waiters.delete(cancel);
                     reject(error);
@@ -565,7 +569,8 @@ RENDERER_SOURCE = r"""
 
                 if (visible_count !== matching_ids.size)
                     throw new Error(`Overview result count differs for '${query}'.`);
-            } else if (!mounted.length) throw new Error(`Search rendered no interactive results for '${query}'.`);
+            } else if (!mounted.length)
+                throw new Error(`Search rendered no interactive results for '${query}'.`);
 
             collect_dom_bound();
             current_sample = undefined;

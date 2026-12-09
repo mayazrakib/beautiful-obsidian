@@ -13,7 +13,25 @@ MOUNTED_VAULT = Path("/mnt/c/Users/Mayaz/OneDrive/Tests/Obsidian_Tests")
 MAX_EVAL_CHARACTERS = 3500
 RESULT_MARKER = "BEAUTIFUL_CANVAS_RESULT:"
 DEFAULT_CLI = "/mnt/c/Users/Mayaz/AppData/Local/Programs/Obsidian/Obsidian.com"
-VISIBLE_SOURCE = "const bw=window.electron.remote.getCurrentWindow();if(bw.isMinimized())bw.restore();bw.show();bw.focus();for(let deadline=Date.now()+1500;document.visibilityState!=='visible'||!document.hasFocus();){if(Date.now()>deadline)throw Error('Renderer hidden or unfocused');await new Promise(r=>setTimeout(r,10));}"
+VISIBLE_SOURCE = """
+const bw = window.electron.remote.getCurrentWindow();
+
+if (bw.isMinimized())
+    bw.restore();
+
+bw.show();
+bw.focus();
+
+for (let deadline = Date.now() + 1500; document.visibilityState !== 'visible' || !document.hasFocus();) {
+    if (Date.now() > deadline)
+        throw Error('Renderer hidden or unfocused');
+
+    await new Promise(r => setTimeout(
+        r,
+        10
+    ));
+}
+"""
 SETTLE_SOURCE = "for(let i=0;i<2;i++)await new Promise((resolve,reject)=>{let id;const timer=setTimeout(()=>{cancelAnimationFrame(id);reject(Error('Native UI frame timed out'));},1500);id=requestAnimationFrame(()=>{clearTimeout(timer);resolve();});});"
 
 FOREGROUND_SOURCE = r"""
