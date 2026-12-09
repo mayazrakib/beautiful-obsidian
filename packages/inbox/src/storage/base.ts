@@ -160,7 +160,8 @@ export async function upgrade_inbox_base(
             if (!is_generated_fallback(
                 configuration,
                 view
-            )) views.push(view);
+            ))
+                views.push(view);
         }
     }
 

@@ -564,7 +564,8 @@ export class CaptureComposer {
         try {
             if (this.host.audio.get_state().phase === "recording")
                 await this.host.audio.stop();
-            else await this.host.audio.start();
+            else
+                await this.host.audio.start();
         } catch (error) {
             this.set_message(
                 error instanceof Error ? error.message : "Audio recording could not start.",

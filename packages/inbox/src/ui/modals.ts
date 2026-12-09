@@ -420,7 +420,8 @@ export function open_import_modal(host: InboxHost): BeautifulModal {
 
                                 if (result.status === "duplicate")
                                     duplicates += 1;
-                                else created += 1;
+                                else
+                                    created += 1;
                             }
 
                             feedback.element.textContent = `Imported ${created} captures; skipped ${duplicates} duplicates.`;
@@ -634,7 +635,8 @@ export function open_process_next(host: InboxHost): BeautifulModal {
 
                 if (current_id && (!item || item.status !== "unprocessed"))
                     open_next();
-                else inspector.refresh();
+                else
+                    inspector.refresh();
             }));
 
             open_next();

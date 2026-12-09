@@ -69,7 +69,8 @@ export class InboxInspector {
                     "This note changed elsewhere. Your draft is preserved. Saving will check for a conflict.",
                     true
                 );
-            else void this.open_item(item);
+            else
+                void this.open_item(item);
         }
     }
 

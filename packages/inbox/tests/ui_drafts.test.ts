@@ -101,10 +101,11 @@ function create_fixture() {
             ): void {
                 if (value === null)
                     stored.delete(key);
-                else stored.set(
-                    key,
-                    structuredClone(value)
-                );
+                else
+                    stored.set(
+                        key,
+                        structuredClone(value)
+                    );
             }
         },
         repository,

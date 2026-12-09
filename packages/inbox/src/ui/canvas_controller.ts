@@ -679,7 +679,8 @@ export class InboxCanvas {
                     id,
                     node
                 );
-            else visible_map.delete(id);
+            else
+                visible_map.delete(id);
         }
 
         const visible = [...visible_map.values()];
@@ -922,7 +923,8 @@ export class InboxCanvas {
                 value: this.bindings.selected.has(item.id),
                 on_change: (value) => {
                     if (value)
-                        this.bindings.selected.add(item.id); else this.bindings.selected.delete(item.id);
+                        this.bindings.selected.add(item.id); else
+                        this.bindings.selected.delete(item.id);
 
                     this.selection_anchor = item.id;
                     this.bindings.on_selection();
@@ -1288,7 +1290,8 @@ export class InboxCanvas {
         if (!gesture.has_moved && Math.hypot(
             screen_x,
             screen_y
-        ) < 4) return;
+        ) < 4)
+            return;
 
         gesture.has_moved = true;
 
@@ -1339,15 +1342,17 @@ export class InboxCanvas {
                     gesture.item_id ?? "",
                     frame
                 );
-            else this.move_delta = {
-                x: frame.x - primary.x,
-                y: frame.y - primary.y
-            };
+            else
+                this.move_delta = {
+                    x: frame.x - primary.x,
+                    y: frame.y - primary.y
+                };
         }
 
         if (gesture.mode === "pan")
             this.render();
-        else this.paint_gesture(gesture);
+        else
+            this.paint_gesture(gesture);
     }
 
     private paint_gesture(gesture: CanvasGesture): void {
@@ -1415,7 +1420,8 @@ export class InboxCanvas {
 
             if (has_conflict)
                 this.host.notify("The layout changed elsewhere. This gesture was canceled to preserve that change.");
-            else this.commit_frames(new Map(this.preview_frames));
+            else
+                this.commit_frames(new Map(this.preview_frames));
         }
 
         for (const [id, card] of this.mounted) {
@@ -1540,7 +1546,8 @@ export class InboxCanvas {
                 target.set(
                     id,
                     { ...frame }
-                ); else target.delete(id);
+                ); else
+                target.delete(id);
         }
     }
 
@@ -1574,7 +1581,8 @@ export class InboxCanvas {
                 entry
             ) => count + entry.before.size,
             0
-        ) > 50000) this.history.shift();
+        ) > 50000)
+            this.history.shift();
 
         this.apply_frames(
             latest,
@@ -1716,10 +1724,12 @@ export class InboxCanvas {
                         first,
                         last
                     ) + 1
-                )) this.bindings.selected.add(item_id);
+                ))
+                    this.bindings.selected.add(item_id);
             } else {
                 if (this.bindings.selected.has(node.item.id))
-                    this.bindings.selected.delete(node.item.id); else this.bindings.selected.add(node.item.id);
+                    this.bindings.selected.delete(node.item.id); else
+                    this.bindings.selected.add(node.item.id);
 
                 this.selection_anchor = node.item.id;
             }
@@ -1874,11 +1884,12 @@ export class InboxCanvas {
 
         if (nearest)
             this.reveal_node(nearest);
-        else this.zoom_at(
-            client_x - bounds.left,
-            client_y - bounds.top,
-            2
-        );
+        else
+            this.zoom_at(
+                client_x - bounds.left,
+                client_y - bounds.top,
+                2
+            );
     }
 
     private paint_guides(): void {

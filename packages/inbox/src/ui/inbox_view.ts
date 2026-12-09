@@ -682,11 +682,12 @@ export class InboxBasesView extends BasesView {
             this.index_by_id.clear();
             let index = 0;
 
-            for (const group of this.filtered) for (const item of group.items)
-                this.index_by_id.set(
-                    item.id,
-                    { index: index++ }
-                );
+            for (const group of this.filtered)
+                for (const item of group.items)
+                    this.index_by_id.set(
+                        item.id,
+                        { index: index++ }
+                    );
         }
 
         const count = this.filtered.reduce(
@@ -776,7 +777,8 @@ export class InboxBasesView extends BasesView {
 
                     if (next)
                         void this.inspector.open_item(next);
-                    else this.inspector.close();
+                    else
+                        this.inspector.close();
                 }
             }
         } catch (error) {
@@ -801,7 +803,8 @@ export class InboxBasesView extends BasesView {
             void this.inspector.open_item(first);
             this.update_selection();
         }
-        else this.host.notify("There are no captures to process in these results.");
+        else
+            this.host.notify("There are no captures to process in these results.");
     }
 
     private step_processing(direction: number): void {
@@ -821,7 +824,8 @@ export class InboxBasesView extends BasesView {
             void this.inspector.open_item(next);
             this.update_selection();
         }
-        else this.inspector.close();
+        else
+            this.inspector.close();
     }
 }
 

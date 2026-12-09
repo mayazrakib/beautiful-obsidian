@@ -81,10 +81,11 @@ export function select_interactive_nodes<Node extends { item: { id: string; }; }
     for (const node of pinned.slice(
         0,
         MAX_INTERACTIVE_CARDS
-    )) chosen.set(
-        node.item.id,
-        node
-    );
+    ))
+        chosen.set(
+            node.item.id,
+            node
+        );
 
     for (const node of visible) {
         if (chosen.size >= MAX_INTERACTIVE_CARDS)
