@@ -169,6 +169,7 @@ class NativeVault:
             raise ValueError("Could not verify the native test vault path.")
 
         validate_vault_path(paths[0])
+
         self.evaluate("""
 return {
     name: app.vault.getName(),
@@ -205,6 +206,7 @@ return {
 
         key = "__beautiful_native_" + uuid.uuid4().hex
         encoded_key = json.dumps(key)
+
         self.evaluate(f"""
 if (Object.hasOwn(
     globalThis,
@@ -225,6 +227,7 @@ return true;
                 1000
             ):
                 chunk = json.dumps(source[offset:offset + 1000])
+
                 self.evaluate(f"""
 globalThis[{encoded_key}] += {chunk};
 
@@ -317,22 +320,46 @@ return true;
 
         commands = {"commands": ["selectAll"]} if key.lower() == "a" and modifiers & 2 else {}
 
-        source = (
-            VISIBLE_SOURCE
-            + "const d=window.electron.remote.getCurrentWebContents().debugger;await d.sendCommand('Input.dispatchKeyEvent',"
-            + json.dumps({
+        down = json.dumps(
+            {
                 "type": "keyDown",
                 **parameters,
                 **commands
-            })
-            + ");await d.sendCommand('Input.dispatchKeyEvent',"
-            + json.dumps({
+            },
+            indent=4
+        ).replace(
+            "\n",
+            "\n    "
+        )
+
+        up = json.dumps(
+            {
                 "type": "keyUp",
                 **parameters
-            })
-            + ");"
+            },
+            indent=4
+        ).replace(
+            "\n",
+            "\n    "
+        )
+
+        source = (
+            VISIBLE_SOURCE
+            + f"""
+const d = window.electron.remote.getCurrentWebContents().debugger;
+
+await d.sendCommand(
+    'Input.dispatchKeyEvent',
+    {down}
+);
+
+await d.sendCommand(
+    'Input.dispatchKeyEvent',
+    {up}
+);
+"""
             + SETTLE_SOURCE
-            + "return true;"
+            + "\nreturn true;"
         )
 
         self.evaluate(source)
@@ -448,9 +475,34 @@ finally{if(down)await debug.sendCommand('Input.dispatchMouseEvent',{type:'mouseR
             (0, 0)
         )
 
-        parameters = {"type": "mouseWheel", "x": point[0], "y": point[1], "deltaX": 0, "deltaY": delta_y, "modifiers": modifiers}
+        parameters = json.dumps(
+            {
+                "type": "mouseWheel",
+                "x": point[0],
+                "y": point[1],
+                "deltaX": 0,
+                "deltaY": delta_y,
+                "modifiers": modifiers
+            },
+            indent=4
+        ).replace(
+            "\n",
+            "\n    "
+        )
 
-        return self.evaluate(VISIBLE_SOURCE + "await window.electron.remote.getCurrentWebContents().debugger.sendCommand('Input.dispatchMouseEvent'," + json.dumps(parameters) + ");" + SETTLE_SOURCE + "return true;")
+        source = (
+            VISIBLE_SOURCE
+            + f"""
+await window.electron.remote.getCurrentWebContents().debugger.sendCommand(
+    'Input.dispatchMouseEvent',
+    {parameters}
+);
+"""
+            + SETTLE_SOURCE
+            + "\nreturn true;"
+        )
+
+        return self.evaluate(source)
 
     def input_fields(
         self,
