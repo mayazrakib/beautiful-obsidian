@@ -876,26 +876,240 @@ try {
             delta
         )
 
-        options = json.dumps({"start": start, "delta": delta, "steps": steps, "pointer_type": pointer_type})
+        options = json.dumps(
+            {"start": start, "delta": delta, "steps": steps, "pointer_type": pointer_type},
+            indent=4
+        )
 
         source = r"""
-const o=OPTIONS,debug=window.electron.remote.getCurrentWebContents().debugger;
-const result={raf_intervals_ms:[],pointer_intervals_ms:[],input_to_next_frame_ms:[],input_to_second_frame_ms:[],received_first_ms:[],received_second_ms:[],dispatch_delay_ms:[],cdp_command_ms:[],long_tasks:[],trusted_moves:0,mounted_max:0,phases:{}};
-const bounded=async p=>{let t;try{return await Promise.race([p,new Promise((_,r)=>{t=setTimeout(()=>r(Error('Native stream timed out')),2000);})]);}finally{clearTimeout(t);}};
-const frame=()=>{let id;return bounded(new Promise(r=>{id=requestAnimationFrame(r);})).finally(()=>cancelAnimationFrame(id));};
-const root=app.workspace.activeLeaf.view.containerEl;
-if(root.ownerDocument!==document)throw Error('Wrong WebContents');
+const o = OPTIONS;
+const debug = window.electron.remote.getCurrentWebContents().debugger;
+const result = {
+    raf_intervals_ms: [],
+    pointer_intervals_ms: [],
+    input_to_next_frame_ms: [],
+    input_to_second_frame_ms: [],
+    received_first_ms: [],
+    received_second_ms: [],
+    dispatch_delay_ms: [],
+    cdp_command_ms: [],
+    long_tasks: [],
+    trusted_moves: 0,
+    mounted_max: 0,
+    phases: {}
+};
+
+const bounded = async p => {
+    let t;
+
+    try {
+        return await Promise.race([
+            p,
+            new Promise((
+                _,
+                r
+            ) => {
+                t = setTimeout(
+                    () => r(Error('Native stream timed out')),
+                    2000
+                );
+            })
+        ]);
+    } finally {
+        clearTimeout(t);
+    }
+};
+
+const frame = () => {
+    let id;
+
+    return bounded(new Promise(r => {
+        id = requestAnimationFrame(r);
+    })).finally(() => cancelAnimationFrame(id));
+};
+
+const root = app.workspace.activeLeaf.view.containerEl;
+
+if (root.ownerDocument !== document) {
+    throw Error('Wrong WebContents');
+}
+
 VISIBLE
-let active=true,last_frame,last_pointer,frame_id;
-const sample=t=>{if(!active)return;if(last_frame!==undefined)result.raf_intervals_ms.push(t-last_frame);last_frame=t;result.mounted_max=Math.max(result.mounted_max,root.querySelectorAll('.beautiful_inbox_item').length);frame_id=requestAnimationFrame(sample);};
-const pending=new Set();
-const listener=e=>{if(e.pointerType!==o.pointer_type)return;const received=performance.now();result.dispatch_delay_ms.push(received-e.timeStamp);if(e.isTrusted)result.trusted_moves++;if(last_pointer!==undefined)result.pointer_intervals_ms.push(e.timeStamp-last_pointer);last_pointer=e.timeStamp;const stamp=e.timeStamp;const id=requestAnimationFrame(()=>{pending.delete(id);result.input_to_next_frame_ms.push(performance.now()-stamp);result.received_first_ms.push(performance.now()-received);const next=requestAnimationFrame(()=>{pending.delete(next);result.input_to_second_frame_ms.push(performance.now()-stamp);result.received_second_ms.push(performance.now()-received);});pending.add(next);});pending.add(id);};
-const observer=new PerformanceObserver(list=>{for(const e of list.getEntries())result.long_tasks.push({start:e.startTime,duration:e.duration});});
-let last=[...o.start];
-const send=async(type,x,y)=>{const begin=performance.now();if(x!==undefined)last=[x,y];if(o.pointer_type==='mouse'){const end=type==='touchEnd'||type==='touchCancel';await bounded(debug.sendCommand('Input.dispatchMouseEvent',{type:end?'mouseReleased':type==='touchStart'?'mousePressed':'mouseMoved',x:last[0],y:last[1],button:'left',buttons:end?0:1,clickCount:1}));}else await bounded(debug.sendCommand('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'||type==='touchCancel'?[]:[{x,y,id:91}]}));result.cdp_command_ms.push(performance.now()-begin);};
-document.addEventListener('pointermove',listener,true);
-try{observer.observe({entryTypes:['longtask']});frame_id=requestAnimationFrame(sample);result.phases.down=performance.now();await send('touchStart',...o.start);result.phases.drag=performance.now();for(let i=1;i<=o.steps;i++){await frame();await send('touchMove',o.start[0]+o.delta[0]*i/o.steps,o.start[1]+o.delta[1]*i/o.steps);}result.phases.up=performance.now();await send('touchEnd');result.phases.up_ack=performance.now();await frame();result.phases.end=performance.now();return result;}catch(e){result.error=String(e);return result;}
-finally{active=false;cancelAnimationFrame(frame_id);for(const id of pending)cancelAnimationFrame(id);for(const e of observer.takeRecords())result.long_tasks.push({start:e.startTime,duration:e.duration});observer.disconnect();document.removeEventListener('pointermove',listener,true);try{await send('touchCancel');}catch(e){if(!String(e).includes('Must send a TouchStart'))throw e;}}
+let active = true;
+let last_frame;
+let last_pointer;
+let frame_id;
+
+const sample = t => {
+    if (!active) {
+        return;
+    }
+
+    if (last_frame !== undefined) {
+        result.raf_intervals_ms.push(t - last_frame);
+    }
+
+    last_frame = t;
+    result.mounted_max = Math.max(
+        result.mounted_max,
+        root.querySelectorAll('.beautiful_inbox_item').length
+    );
+    frame_id = requestAnimationFrame(sample);
+};
+
+const pending = new Set();
+const listener = e => {
+    if (e.pointerType !== o.pointer_type) {
+        return;
+    }
+
+    const received = performance.now();
+    result.dispatch_delay_ms.push(received - e.timeStamp);
+
+    if (e.isTrusted) {
+        result.trusted_moves++;
+    }
+
+    if (last_pointer !== undefined) {
+        result.pointer_intervals_ms.push(e.timeStamp - last_pointer);
+    }
+
+    last_pointer = e.timeStamp;
+    const stamp = e.timeStamp;
+    const id = requestAnimationFrame(() => {
+        pending.delete(id);
+        result.input_to_next_frame_ms.push(performance.now() - stamp);
+        result.received_first_ms.push(performance.now() - received);
+        const next = requestAnimationFrame(() => {
+            pending.delete(next);
+            result.input_to_second_frame_ms.push(performance.now() - stamp);
+            result.received_second_ms.push(performance.now() - received);
+        });
+
+        pending.add(next);
+    });
+
+    pending.add(id);
+};
+
+const observer = new PerformanceObserver(list => {
+    for (const e of list.getEntries()) {
+        result.long_tasks.push({
+            start: e.startTime,
+            duration: e.duration
+        });
+    }
+});
+let last = [...o.start];
+
+const send = async (
+    type,
+    x,
+    y
+) => {
+    const begin = performance.now();
+
+    if (x !== undefined) {
+        last = [x, y];
+    }
+
+    if (o.pointer_type === 'mouse') {
+        const end = type === 'touchEnd' || type === 'touchCancel';
+
+        await bounded(debug.sendCommand(
+            'Input.dispatchMouseEvent',
+            {
+                type: end ? 'mouseReleased' : type === 'touchStart' ? 'mousePressed' : 'mouseMoved',
+                x: last[0],
+                y: last[1],
+                button: 'left',
+                buttons: end ? 0 : 1,
+                clickCount: 1
+            }
+        ));
+    } else {
+        await bounded(debug.sendCommand(
+            'Input.dispatchTouchEvent',
+            {
+                type,
+                touchPoints: type === 'touchEnd' || type === 'touchCancel' ? [] : [{
+                    x,
+                    y,
+                    id: 91
+                }]
+            }
+        ));
+    }
+
+    result.cdp_command_ms.push(performance.now() - begin);
+};
+
+document.addEventListener(
+    'pointermove',
+    listener,
+    true
+);
+
+try {
+    observer.observe({entryTypes: ['longtask']});
+    frame_id = requestAnimationFrame(sample);
+    result.phases.down = performance.now();
+    await send(
+        'touchStart',
+        ...o.start
+    );
+    result.phases.drag = performance.now();
+
+    for (let i = 1; i <= o.steps; i++) {
+        await frame();
+        await send(
+            'touchMove',
+            o.start[0] + o.delta[0] * i / o.steps,
+            o.start[1] + o.delta[1] * i / o.steps
+        );
+    }
+
+    result.phases.up = performance.now();
+    await send('touchEnd');
+    result.phases.up_ack = performance.now();
+    await frame();
+    result.phases.end = performance.now();
+
+    return result;
+} catch (e) {
+    result.error = String(e);
+
+    return result;
+} finally {
+    active = false;
+    cancelAnimationFrame(frame_id);
+
+    for (const id of pending) {
+        cancelAnimationFrame(id);
+    }
+
+    for (const e of observer.takeRecords()) {
+        result.long_tasks.push({
+            start: e.startTime,
+            duration: e.duration
+        });
+    }
+
+    observer.disconnect();
+    document.removeEventListener(
+        'pointermove',
+        listener,
+        true
+    );
+
+    try {
+        await send('touchCancel');
+    } catch (e) {
+        if (!String(e).includes('Must send a TouchStart')) {
+            throw e;
+        }
+    }
+}
 """.replace(
     "OPTIONS",
     options
@@ -920,10 +1134,7 @@ finally{active=false;cancelAnimationFrame(frame_id);for(const id of pending)canc
                 transport_name
             )
 
-        result = self.evaluate_script(source.replace(
-            "\n",
-            ""
-        ))
+        result = self.evaluate_script(source)
 
         return {next(
             (public_name for public_name, transport_name in transport_names.items() if key == transport_name),
