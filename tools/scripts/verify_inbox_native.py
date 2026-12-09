@@ -20,17 +20,30 @@ RENDERER_SOURCE = r"""
     const options = __OPTIONS__;
     const state = window[options.state_key];
     const report = {
-        kind: "native Electron renderer benchmark", vault: options.vault,
-        run_id: options.run_id, layout: "cards canvas", started_at: new Date().toISOString(),
+        kind: "native Electron renderer benchmark",
+        vault: options.vault,
+        run_id: options.run_id,
+        layout: "cards canvas",
+        started_at: new Date().toISOString(),
         thresholds_ms: {
             warm_open: 250,
             metadata_search: 150,
             capture_to_visible: 300
         },
-        sample_count: options.samples, required_items: options.minimum_items,
-        acceptance_target_items: 10000, captures_are_retained: true,
-        groups: {}, capture_ids: [], search_states: [], failed_samples: [], errors: [],
-        maximum_mounted_items: 0, overview_samples: 0, overview_dom_checks: 0, interactive_dom_checks: 0, passed: false
+        sample_count: options.samples,
+        required_items: options.minimum_items,
+        acceptance_target_items: 10000,
+        captures_are_retained: true,
+        groups: {},
+        capture_ids: [],
+        search_states: [],
+        failed_samples: [],
+        errors: [],
+        maximum_mounted_items: 0,
+        overview_samples: 0,
+        overview_dom_checks: 0,
+        interactive_dom_checks: 0,
+        passed: false
     };
     const check_running = () => {
         if (options.vault !== "Obsidian_Tests" || app.vault.getName() !== "Obsidian_Tests") {
@@ -68,11 +81,14 @@ RENDERER_SOURCE = r"""
                     reject(new Error("Benchmark cancelled while awaiting a renderer frame."));
                 };
                 state.cancel_waiters.add(cancel);
-                timer = win.setTimeout(() => {
-                    state.cancel_waiters.delete(cancel);
-                    win.cancelAnimationFrame(frame_id);
-                    reject(new Error(`Renderer frame exceeded 1500ms; visibility=${doc.visibilityState}, focus=${doc.hasFocus()}.`));
-                }, 1500);
+                timer = win.setTimeout(
+                    () => {
+                        state.cancel_waiters.delete(cancel);
+                        win.cancelAnimationFrame(frame_id);
+                        reject(new Error(`Renderer frame exceeded 1500ms; visibility=${doc.visibilityState}, focus=${doc.hasFocus()}.`));
+                    },
+                    1500
+                );
                 frame_id = win.requestAnimationFrame(() => {
                     win.clearTimeout(timer);
                     state.cancel_waiters.delete(cancel);
@@ -89,20 +105,24 @@ RENDERER_SOURCE = r"""
         const started = performance.now();
         while (true) {
             check_running();
-            if (predicate()) return;
-            if (performance.now() - started > timeout_ms) throw new Error(`Timed out waiting for ${description}.`);
+            if (predicate())
+                return;
+            if (performance.now() - started > timeout_ms)
+                throw new Error(`Timed out waiting for ${description}.`);
             await wait_frames(1);
         }
     };
     const find_root = () => app.workspace.activeLeaf?.view?.containerEl.querySelector(".beautiful_inbox");
     const get_root = () => {
         const root = find_root();
-        if (!root) throw new Error("The active tab does not contain Beautiful Inbox.");
+        if (!root)
+            throw new Error("The active tab does not contain Beautiful Inbox.");
         return root;
     };
     const get_canvas = () => {
         const canvas = get_root().querySelector(".beautiful_inbox_canvas");
-        if (!canvas) throw new Error("Cards canvas is unavailable; this harness does not accept legacy layouts.");
+        if (!canvas)
+            throw new Error("Cards canvas is unavailable; this harness does not accept legacy layouts.");
         return canvas;
     };
     const is_overview = () => {
@@ -115,15 +135,18 @@ RENDERER_SOURCE = r"""
             report.maximum_mounted_items,
             count
         );
-        if (count > 200) throw new Error(`Inbox mounted ${count} interactive cards; maximum is 200.`);
+        if (count > 200)
+            throw new Error(`Inbox mounted ${count} interactive cards; maximum is 200.`);
         const overview = is_overview();
-        if (!count && !overview) throw new Error("Canvas rendered neither interactive cards nor an explicit overview.");
+        if (!count && !overview)
+            throw new Error("Canvas rendered neither interactive cards nor an explicit overview.");
         if (overview) report.overview_dom_checks++; else report.interactive_dom_checks++;
         return count;
     };
     const get_search = () => {
         const input = get_root().querySelector('input[aria-label="Search Inbox"]');
-        if (!input) throw new Error("Inbox search is unavailable.");
+        if (!input)
+            throw new Error("Inbox search is unavailable.");
         return input;
     };
     const set_search = (query) => {
@@ -145,8 +168,11 @@ RENDERER_SOURCE = r"""
         ) => first - second);
         const p95_ms = ordered[Math.ceil(ordered.length * 0.95) - 1] ?? null;
         return {
-            samples_ms: [...samples], p95_ms, minimum_ms: ordered[0] ?? null,
-            maximum_ms: ordered[ordered.length - 1] ?? null, threshold_ms,
+            samples_ms: [...samples],
+            p95_ms,
+            minimum_ms: ordered[0] ?? null,
+            maximum_ms: ordered[ordered.length - 1] ?? null,
+            threshold_ms,
             slow_samples: samples.map((
                 duration_ms,
                 index
@@ -161,15 +187,18 @@ RENDERER_SOURCE = r"""
         check_running();
         const doc = render_document();
         const owner_window = doc.defaultView ?? window;
-        if (owner_window !== window) throw new Error("Native benchmark requires the active Inbox in the CLI renderer window; move the popout tab back before retrying.");
+        if (owner_window !== window)
+            throw new Error("Native benchmark requires the active Inbox in the CLI renderer window; move the popout tab back before retrying.");
         const native_window = owner_window.electron?.remote?.getCurrentWindow?.();
-        if (!native_window || native_window.isDestroyed()) throw new Error("The native test-vault window bridge is unavailable.");
+        if (!native_window || native_window.isDestroyed())
+            throw new Error("The native test-vault window bridge is unavailable.");
         const before = {
             visibility: doc.visibilityState,
             has_focus: doc.hasFocus(),
             was_minimized: native_window.isMinimized()
         };
-        if (before.was_minimized) native_window.restore();
+        if (before.was_minimized)
+            native_window.restore();
         native_window.show();
         native_window.focus();
         const started = performance.now();
@@ -204,10 +233,15 @@ RENDERER_SOURCE = r"""
             state.cancel_waiters.add(cancel);
             poll();
         });
-        (report.native_focus_interventions ??= []).push({ scenario, before, after: {
-            visibility: doc.visibilityState,
-            has_focus: doc.hasFocus()
-        }, settled_ms: performance.now() - started });
+        (report.native_focus_interventions ??= []).push({
+            scenario,
+            before,
+            after: {
+                visibility: doc.visibilityState,
+                has_focus: doc.hasFocus()
+            },
+            settled_ms: performance.now() - started
+        });
     };
     const on_error = (event) => report.errors.push({
         type: "renderer error",
@@ -232,7 +266,8 @@ RENDERER_SOURCE = r"""
         );
         await focus_render_window("initial setup");
         const plugin = app.plugins.plugins["beautiful-inbox"];
-        if (!plugin?.api?.capture || !plugin.repository || typeof plugin.open_inbox !== "function") throw new Error("Beautiful Inbox public API is unavailable.");
+        if (!plugin?.api?.capture || !plugin.repository || typeof plugin.open_inbox !== "function")
+            throw new Error("Beautiful Inbox public API is unavailable.");
         await wait_until(
             () => plugin.api.list({ limit: 1 }).total >= options.minimum_items,
             "the required indexed fixture"
@@ -254,11 +289,14 @@ RENDERER_SOURCE = r"""
             obsidian_version: typeof app.version === "string" ? app.version : null,
             electron_version: win.process?.versions?.electron ?? null,
             chromium_version: win.process?.versions?.chrome ?? null,
-            platform: win.navigator.platform, user_agent: win.navigator.userAgent,
+            platform: win.navigator.platform,
+            user_agent: win.navigator.userAgent,
             theme: doc.body.classList.contains("theme-dark") ? "dark" : "light",
             community_theme: app.customCss?.theme ?? null,
-            document_visibility: doc.visibilityState, document_has_focus: doc.hasFocus(),
-            main_document_visibility: document.visibilityState, main_document_has_focus: document.hasFocus(),
+            document_visibility: doc.visibilityState,
+            document_has_focus: doc.hasFocus(),
+            main_document_visibility: document.visibilityState,
+            main_document_has_focus: document.hasFocus(),
             owner_is_main_document: doc === document,
             viewport: {
                 width: win.innerWidth,
@@ -284,10 +322,12 @@ RENDERER_SOURCE = r"""
         await wait_frames();
         collect_dom_bound();
         const welcome = app.vault.getAbstractFileByPath("Welcome.md");
-        if (!welcome) throw new Error("Fixture requires Welcome.md for warm Base reopen measurements.");
+        if (!welcome)
+            throw new Error("Fixture requires Welcome.md for warm Base reopen measurements.");
         const initial_inbox_leaf = app.workspace.activeLeaf;
         const inbox_base_path = initial_inbox_leaf?.getViewState().state?.file;
-        if (initial_inbox_leaf?.getViewState().type !== "bases" || typeof inbox_base_path !== "string") throw new Error("Warm reopen requires the native Inbox Base leaf.");
+        if (initial_inbox_leaf?.getViewState().type !== "bases" || typeof inbox_base_path !== "string")
+            throw new Error("Warm reopen requires the native Inbox Base leaf.");
         const focus_leaf = app.workspace.getLeavesOfType("markdown").find((leaf) => leaf.getViewState().state?.file === "Welcome.md") ?? app.workspace.getLeaf("tab");
         await focus_leaf.openFile(welcome);
         await app.workspace.revealLeaf(initial_inbox_leaf);
@@ -306,7 +346,8 @@ RENDERER_SOURCE = r"""
             await focus_render_window(`warm reopen sample ${index + 1} setup`);
             const inbox_leaves = get_inbox_leaves();
             const previous_leaf = app.workspace.activeLeaf;
-            if (inbox_leaves.length !== 1 || inbox_leaves[0] !== previous_leaf) throw new Error("Warm reopen requires exactly one active Inbox Base tab. Close duplicate Inbox tabs before retrying; other tabs are preserved.");
+            if (inbox_leaves.length !== 1 || inbox_leaves[0] !== previous_leaf)
+                throw new Error("Warm reopen requires exactly one active Inbox Base tab. Close duplicate Inbox tabs before retrying; other tabs are preserved.");
             const preserved_leaves = [];
             app.workspace.iterateAllLeaves((leaf) => { if (leaf !== previous_leaf) preserved_leaves.push(leaf); });
             const previous_leaf_id = previous_leaf.id;
@@ -323,18 +364,23 @@ RENDERER_SOURCE = r"""
                 started
             };
             await plugin.open_inbox();
-            await wait_until(() => {
-                const inbox = find_root();
-                const overview = inbox?.querySelector(".beautiful_inbox_overview");
-                return Boolean(inbox?.querySelector(".beautiful_inbox_item") || (overview && !overview.hidden));
-            }, "new native Base cards or overview readiness");
+            await wait_until(
+                () => {
+                    const inbox = find_root();
+                    const overview = inbox?.querySelector(".beautiful_inbox_overview");
+                    return Boolean(inbox?.querySelector(".beautiful_inbox_item") || (overview && !overview.hidden));
+                },
+                "new native Base cards or overview readiness"
+            );
             await wait_frames();
             warm.push(performance.now() - started);
             const reopened_leaf = app.workspace.activeLeaf;
-            if (get_inbox_leaves().length !== 1 || get_inbox_leaves()[0] !== reopened_leaf || reopened_leaf === previous_leaf) throw new Error("Warm open reused a cached leaf instead of constructing a new native Inbox Base view.");
+            if (get_inbox_leaves().length !== 1 || get_inbox_leaves()[0] !== reopened_leaf || reopened_leaf === previous_leaf)
+                throw new Error("Warm open reused a cached leaf instead of constructing a new native Inbox Base view.");
             const remaining_leaves = new Set();
             app.workspace.iterateAllLeaves((leaf) => { remaining_leaves.add(leaf); });
-            if (preserved_leaves.some((leaf) => !remaining_leaves.has(leaf))) throw new Error("A non-Inbox leaf changed during warm reopen verification.");
+            if (preserved_leaves.some((leaf) => !remaining_leaves.has(leaf)))
+                throw new Error("A non-Inbox leaf changed during warm reopen verification.");
             report.warm_open_leaf_ids.push({
                 previous: previous_leaf_id,
                 reopened: reopened_leaf.id
@@ -386,15 +432,18 @@ RENDERER_SOURCE = r"""
                 expected_matches: matching_ids.size,
                 overview_label
             });
-            if (!matching_ids.size) throw new Error(`Fixture has no results for '${query}'.`);
-            if (mounted.some((card) => !matching_ids.has(card.dataset.itemId))) throw new Error(`Search rendered a card outside '${query}' results.`);
+            if (!matching_ids.size)
+                throw new Error(`Fixture has no results for '${query}'.`);
+            if (mounted.some((card) => !matching_ids.has(card.dataset.itemId)))
+                throw new Error(`Search rendered a card outside '${query}' results.`);
             if (overview) {
                 report.overview_samples++;
                 const visible_count = Number(overview_label.split(" captures")[0].replace(
                     /[^0-9]/g,
                     ""
                 ));
-                if (visible_count !== matching_ids.size) throw new Error(`Overview result count differs for '${query}'.`);
+                if (visible_count !== matching_ids.size)
+                    throw new Error(`Overview result count differs for '${query}'.`);
             } else if (!mounted.length) throw new Error(`Search rendered no interactive results for '${query}'.`);
             collect_dom_bound();
             current_sample = undefined;
@@ -403,12 +452,16 @@ RENDERER_SOURCE = r"""
         await wait_frames();
         const canvas = get_canvas();
         canvas.focus();
-        canvas.dispatchEvent(new (canvas.ownerDocument.defaultView.KeyboardEvent)("keydown", {
-            key: "Home",
-            bubbles: true
-        }));
+        canvas.dispatchEvent(new (canvas.ownerDocument.defaultView.KeyboardEvent)(
+            "keydown",
+            {
+                key: "Home",
+                bubbles: true
+            }
+        ));
         await wait_frames();
-        if (is_overview()) throw new Error("Home keyboard action did not restore an interactive origin view before capture measurements.");
+        if (is_overview())
+            throw new Error("Home keyboard action did not restore an interactive origin view before capture measurements.");
         await focus_render_window("capture to visible");
         const capture = [];
         report.groups.capture_to_visible = summarize(
@@ -448,7 +501,8 @@ RENDERER_SOURCE = r"""
         report.final_item_count = plugin.api.list({ limit: 1 }).total;
         report.passed = report.qualifies_for_10k_acceptance && Object.values(report.groups).length === 3 && Object.values(report.groups).every((group) => group.passed) && report.maximum_mounted_items <= 200 && report.errors.length === 0;
     } catch (error) {
-        if (current_sample) report.failed_samples.push({
+        if (current_sample)
+            report.failed_samples.push({
             group: current_sample.group,
             index: current_sample.index,
             duration_ms: performance.now() - current_sample.started,
